@@ -7,6 +7,13 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.39] - 2026-09-23
+
+### Removed
+- `engagement:seed-random` is no longer scheduled, so view, like and
+  site-visit counts now only reflect real activity. The command is kept
+  for manual use; existing synthetic data was left in place
+
 ## [1.0.38] - 2026-08-16
 
 ### Added

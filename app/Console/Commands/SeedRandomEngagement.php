@@ -12,8 +12,8 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Cron job: sprinkle a small batch of synthetic views and likes across
- * public posts so the gallery doesn't look frozen.
+ * Manual-only (no longer scheduled): sprinkle a small batch of synthetic
+ * views and likes across public posts.
  */
 class SeedRandomEngagement extends Command
 {
