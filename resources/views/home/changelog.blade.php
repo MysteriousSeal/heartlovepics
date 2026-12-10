@@ -24,6 +24,34 @@
                 <div class="changelog-entry-marker" aria-hidden="true"></div>
                 <div class="changelog-entry-card">
                     <header class="changelog-entry-heading">
+                        <span class="changelog-version">v1.0.40</span>
+                        <time class="changelog-date" datetime="2026-12-10">December 10, 2026</time>
+                    </header>
+                    <ul class="changelog-list">
+                        <li>
+                            <span class="changelog-tag changelog-tag-feature">New</span>
+                            <span class="changelog-text">Tag, artist and parody pages now show related tags, so it's easier to find similar work.</span>
+                        </li>
+                        <li>
+                            <span class="changelog-tag changelog-tag-change">Change</span>
+                            <span class="changelog-text">Tag links are tidier, like /tags/big-tits. Old links still work.</span>
+                        </li>
+                        <li>
+                            <span class="changelog-tag changelog-tag-polish">Polish</span>
+                            <span class="changelog-text">Better page titles, descriptions and image text, so posts and artists are easier to find in search engines.</span>
+                        </li>
+                        <li>
+                            <span class="changelog-tag changelog-tag-fix">Fix</span>
+                            <span class="changelog-text">Fixed a bug that made posts look recently updated every time someone viewed them.</span>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <li class="changelog-entry">
+                <div class="changelog-entry-marker" aria-hidden="true"></div>
+                <div class="changelog-entry-card">
+                    <header class="changelog-entry-heading">
                         <span class="changelog-version">v1.0.39</span>
                         <time class="changelog-date" datetime="2026-09-23">September 23, 2026</time>
                     </header>

@@ -7,6 +7,39 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.40] - 2026-12-10
+
+### Added
+- Crawlable Previous/numbered/Next pagination links under every gallery
+  (hidden by `gallery.js` once infinite scroll takes over); page 2+ gets
+  its own title/description and `rel=prev/next`; past-the-end pages 404
+- `<image:image>` entries in `sitemap-posts.xml` for each post's main and
+  additional images
+- Tag, artist and parody pages: image counts in titles, descriptions from
+  the bio or related tags, a related-tags link row, and `CollectionPage` +
+  `BreadcrumbList` JSON-LD
+- Post pages: artist credited as JSON-LD `creator` (linked) with
+  `creditText`, `keywords` and `BreadcrumbList`; `og:type=article` with
+  `og:image` width/height/alt; alt text defaults to "Title by Artist"
+- `<meta name="rating" content="adult">` site-wide
+- `Image::seoDescription()` fallback ("Title by Artist on HeartLovePics.
+  Tags: …") for meta/OG/JSON-LD descriptions
+
+### Changed
+- Tag URLs use a hyphenated slug (`/tags/big-tits`) from a new
+  `tags.slug` column (migration backfills it); old name-based URLs 301
+- NSFW posts are now included in the image sitemap and ImageObject
+  structured data, marked `isFamilyFriendly: false`; OG/Twitter previews
+  still never show NSFW images
+- One `<h1>` per page: the site logo is a `div`, and the side-by-side
+  layout's duplicate post title is a `p`
+- `/random` and `/search` (both `noindex`) removed from `sitemap-pages.xml`
+
+### Fixed
+- Counting a view no longer bumps `images.updated_at`, which made the
+  sitemap `<lastmod>` and JSON-LD `dateModified` always equal the last
+  view time
+
 ## [1.0.39] - 2026-09-23
 
 ### Removed
