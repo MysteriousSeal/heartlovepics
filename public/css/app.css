@@ -2795,6 +2795,17 @@ a.gallery-pagination-link:hover {
     color: var(--text-muted);
 }
 
+.related-tags {
+    margin: 1rem 0 1.25rem;
+}
+
+.related-tags-title {
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
 .gallery-heading {
     font-size: 1.125rem;
     font-weight: 500;

@@ -16,7 +16,7 @@
             >
                 <img
                     src="{{ $image->thumbnail_url }}"
-                    alt="{{ $image->alt_text ?? $image->title }}"
+                    alt="{{ $image->seo_alt }}"
                     @if ($isLcp)
                         fetchpriority="high"
                         loading="eager"

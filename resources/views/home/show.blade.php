@@ -28,6 +28,10 @@
         // unfurls on Discord/Slack/iMessage/X would otherwise expose the
         // unblurred image outside the site's own age-gate.
         'image' => $image->is_nsfw ? null : $image->direct_url,
+        'imageWidth' => $image->width,
+        'imageHeight' => $image->height,
+        'imageAlt' => $image->seo_alt,
+        'type' => 'article',
     ])
 
     @if ($imageSchema ?? null)

@@ -1,6 +1,6 @@
 @php
     $extraImages = $image->additionalImages ?? collect();
-    $altText = $image->alt_text ?? $image->title;
+    $altText = $image->seo_alt;
     $allImages = collect([$image])->concat($extraImages);
 @endphp
 
@@ -41,13 +41,13 @@
                 tabindex="0"
                 aria-label="Show image {{ $loop->iteration }} of {{ $allImages->count() }}"
                 data-full-src="{{ $item->url }}"
-                data-full-alt="{{ $altText }}"
+                data-full-alt="{{ $loop->first ? $altText : $altText.' (image '.$loop->iteration.' of '.$allImages->count().')' }}"
                 data-full-width="{{ $item->width }}"
                 data-full-height="{{ $item->height }}"
             >
                 <img
                     src="{{ $item->thumbnail_url }}"
-                    alt="{{ $altText }}"
+                    alt="{{ $loop->first ? $altText : $altText.' (image '.$loop->iteration.' of '.$allImages->count().')' }}"
                     loading="lazy"
                     @if ($item->width && $item->height)
                         width="{{ $item->width }}"

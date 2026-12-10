@@ -54,7 +54,7 @@
                     <ul class="site-footer-tag-list">
                         @foreach ($footerPopularTags as $tag)
                             <li>
-                                <a href="{{ route('gallery.tag', $tag['name']) }}" class="site-footer-tag">
+                                <a href="{{ route('gallery.tag', $tag['slug']) }}" class="site-footer-tag">
                                     <span class="site-footer-tag-name">{{ $tag['name'] }}</span>
                                     @if (! empty($tag['count']))
                                         <span class="site-footer-tag-count">{{ number_format($tag['count']) }}</span>

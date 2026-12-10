@@ -41,6 +41,14 @@
     @endif
 @endpush
 
+@if ($collectionSchema ?? null)
+    @push('meta')
+        <script type="application/ld+json">
+            {!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        </script>
+    @endpush
+@endif
+
 @if ($images->previousPageUrl())
     @push('meta')
         <link rel="prev" href="{{ $images->currentPage() === 2 ? rtrim(preg_replace('/([?&])page=1(&|$)/', '$1', $images->url(1)), '?&') : $images->previousPageUrl() }}">
@@ -139,6 +147,7 @@
                 ])
             @else
                 <p class="search-results-count">{{ number_format($images->total()) }} {{ \Illuminate\Support\Str::plural('image', $images->total()) }} found</p>
+                @include('partials.related-tags', ['relatedTags' => $relatedTags, 'title' => 'Related tags'])
             @endif
         </div>
     @endif
@@ -149,6 +158,8 @@
             'parody' => $parodyModel ?? null,
             'postCount' => $images->total(),
         ])
+
+        @include('partials.related-tags', ['relatedTags' => $relatedTags, 'title' => 'Popular tags'])
 
         @if ($images->total() === 0)
             @include('partials.empty-state-suggestions', [
@@ -167,6 +178,8 @@
             'artist' => $artistModel ?? null,
             'postCount' => $images->total(),
         ])
+
+        @include('partials.related-tags', ['relatedTags' => $relatedTags, 'title' => 'Popular tags'])
 
         @if ($images->total() === 0)
             @include('partials.empty-state-suggestions', [

@@ -153,7 +153,8 @@ class Image extends Model
             .($this->hasArtistCredit() ? ' by '.$this->artist_name : '')
             .' on HeartLovePics.';
 
-        $tags = $this->relationLoaded('tags') ? $this->tags : $this->tags()->orderBy('name')->get();
+        // Only when already eager-loaded: gallery lists call this per image.
+        $tags = $this->relationLoaded('tags') ? $this->tags : collect();
         $included = [];
 
         foreach ($tags as $tag) {
@@ -169,6 +170,16 @@ class Image extends Model
         }
 
         return Str::limit($text, $limit);
+    }
+
+    /** Alt text: the uploader's own alt text, else "Title by Artist". */
+    public function getSeoAltAttribute(): string
+    {
+        if (filled($this->alt_text)) {
+            return $this->alt_text;
+        }
+
+        return $this->title.($this->hasArtistCredit() ? ' by '.$this->artist_name : '');
     }
 
     public function hasArtistCredit(): bool

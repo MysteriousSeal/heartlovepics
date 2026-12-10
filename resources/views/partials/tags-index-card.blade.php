@@ -1,7 +1,7 @@
 @php
     $rank = $rank ?? null;
 @endphp
-<a href="{{ route('gallery.tag', $tag->name) }}" class="tags-index-card{{ $rank ? ' tags-index-card-ranked' : '' }}">
+<a href="{{ route('gallery.tag', $tag) }}" class="tags-index-card{{ $rank ? ' tags-index-card-ranked' : '' }}">
     @if ($rank)
         <span class="tags-index-card-rank" aria-hidden="true">{{ $rank }}</span>
     @endif

@@ -106,9 +106,9 @@ class SitemapController extends Controller
             ->whereHas('images', fn ($query) => $query->where('is_published', true)->where('is_private', false))
             ->withMax(['images as last_image_updated_at' => fn ($query) => $query->where('is_published', true)->where('is_private', false)], 'updated_at')
             ->orderBy('name')
-            ->get(['id', 'name', 'updated_at'])
+            ->get(['id', 'name', 'slug', 'updated_at'])
             ->map(fn (Tag $tag) => [
-                'loc' => url(route('gallery.tag', $tag->name, absolute: false)),
+                'loc' => url(route('gallery.tag', $tag, absolute: false)),
                 'lastmod' => $tag->last_image_updated_at
                     ? Carbon::parse($tag->last_image_updated_at)->toAtomString()
                     : $tag->updated_at?->toAtomString(),
@@ -178,9 +178,8 @@ class SitemapController extends Controller
                 'changefreq' => 'weekly',
                 'priority' => '0.6',
                 // Image-sitemap entries so Google Images finds every file in a
-                // post. NSFW posts keep their page URL but don't list raw
-                // images, matching the OG/JSON-LD policy on the post page.
-                'images' => $image->is_nsfw ? [] : [
+                // post, NSFW included (the site is served with rating=adult).
+                'images' => [
                     $image->direct_url,
                     ...$image->additionalImages->map(fn ($file) => $file->direct_url)->all(),
                 ],
