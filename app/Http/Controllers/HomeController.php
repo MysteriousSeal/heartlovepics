@@ -25,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -394,6 +395,12 @@ class HomeController extends Controller
     ): View|JsonResponse {
         $images = $query->paginate(20)->withQueryString();
 
+        // Past-the-end pages (?page=999) would otherwise be empty, indexable
+        // soft-404s that crawlers keep requesting.
+        if ($images->currentPage() > 1 && $images->currentPage() > $images->lastPage()) {
+            abort(404);
+        }
+
         $likedMap = $likes->likedMapForImages($images, $request);
         $bookmarkMap = $bookmarks->bookmarkedMapForImages($images, $request);
         $offset = ($images->currentPage() - 1) * $images->perPage();
@@ -419,6 +426,14 @@ class HomeController extends Controller
         $lcpImage = $images->getCollection()->get(self::LCP_IMAGE_INDEX) ?? $images->first();
         $isFirstPage = $images->currentPage() === 1;
         $pageMeta = $this->pageMeta($sort, $searchQuery, $images, $tag, $artistName, $parodyName);
+
+        // Paginated pages need their own title/description, or every ?page=N
+        // shows up in search as a duplicate of page 1.
+        if (! $isFirstPage) {
+            $page = $images->currentPage();
+            $pageMeta['title'] = Str::replaceLast(' — HeartLovePics', " — Page {$page} — HeartLovePics", $pageMeta['title']);
+            $pageMeta['description'] = "Page {$page} of {$images->lastPage()}. {$pageMeta['description']}";
+        }
         $pageMeta['og_image'] = $lcpImage?->direct_url ?? $activity->defaultOgImageUrl();
 
         // Only computed for the true homepage: real body text + internal links

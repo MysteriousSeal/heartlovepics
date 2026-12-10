@@ -66,18 +66,6 @@ class SitemapController extends Controller
                 'priority' => '0.8',
             ],
             [
-                'loc' => url(route('gallery.random', absolute: false)),
-                'lastmod' => null,
-                'changefreq' => 'daily',
-                'priority' => '0.8',
-            ],
-            [
-                'loc' => url(route('gallery.search', absolute: false)),
-                'lastmod' => null,
-                'changefreq' => 'weekly',
-                'priority' => '0.5',
-            ],
-            [
                 'loc' => url(route('gallery.tags', absolute: false)),
                 'lastmod' => null,
                 'changefreq' => 'weekly',
@@ -181,13 +169,21 @@ class SitemapController extends Controller
         $urls = Image::query()
             ->where('is_published', true)
             ->where('is_private', false)
+            ->with('additionalImages')
             ->orderByDesc('updated_at')
-            ->get(['slug', 'updated_at'])
+            ->get()
             ->map(fn (Image $image) => [
                 'loc' => url(route('images.show', $image->slug, absolute: false)),
                 'lastmod' => $image->updated_at->toAtomString(),
                 'changefreq' => 'weekly',
                 'priority' => '0.6',
+                // Image-sitemap entries so Google Images finds every file in a
+                // post. NSFW posts keep their page URL but don't list raw
+                // images, matching the OG/JSON-LD policy on the post page.
+                'images' => $image->is_nsfw ? [] : [
+                    $image->direct_url,
+                    ...$image->additionalImages->map(fn ($file) => $file->direct_url)->all(),
+                ],
             ])
             ->all();
 

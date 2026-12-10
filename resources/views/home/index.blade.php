@@ -41,6 +41,17 @@
     @endif
 @endpush
 
+@if ($images->previousPageUrl())
+    @push('meta')
+        <link rel="prev" href="{{ $images->currentPage() === 2 ? rtrim(preg_replace('/([?&])page=1(&|$)/', '$1', $images->url(1)), '?&') : $images->previousPageUrl() }}">
+    @endpush
+@endif
+@if ($images->hasMorePages())
+    @push('meta')
+        <link rel="next" href="{{ $images->nextPageUrl() }}">
+    @endpush
+@endif
+
 @if ($lcpImage ?? null)
     @push('preload')
         <link rel="preload" as="image" href="{{ $lcpImage->thumbnail_direct_url }}" fetchpriority="high">
@@ -208,6 +219,8 @@
         </div>
 
         <div id="gallery-sentinel" class="gallery-sentinel" aria-hidden="true"></div>
+
+        @include('partials.gallery-pagination', ['images' => $images])
     @endif
 
     @if ($sort === 'latest' && ($isFirstPage ?? false))
@@ -267,5 +280,5 @@
 
 @push('scripts')
     <script src="{{ asset('js/nsfw-toggle.js') }}" defer></script>
-    <script src="{{ asset('js/gallery.js') }}" defer></script>
+    <script src="{{ asset('js/gallery.js') }}?v={{ config('app.version') }}" defer></script>
 @endpush

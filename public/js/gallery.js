@@ -7,6 +7,13 @@
         return;
     }
 
+    // Crawlable page links stay in the HTML for bots and no-JS visitors;
+    // infinite scroll replaces them for everyone else.
+    const pagination = document.getElementById('gallery-pagination');
+    if (pagination) {
+        pagination.hidden = true;
+    }
+
     let nextPageUrl = gallery.dataset.nextPage || '';
     let hasMore = gallery.dataset.hasMore === 'true';
     let loading = false;
