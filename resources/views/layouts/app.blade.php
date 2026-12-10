@@ -24,6 +24,8 @@
     <title>@yield('title', 'HeartLovePics')</title>
     <meta name="description" content="@yield('meta_description', 'A quiet collection of images. Browse, view, and like photos on HeartLovePics.')">
     <meta name="robots" content="@yield('robots', 'index, follow')">
+    {{-- Site hosts adult content: label every page so SafeSearch classifies it explicitly. --}}
+    <meta name="rating" content="adult">
     @include('partials.favicon')
     @hasSection('canonical')
         <link rel="canonical" href="@yield('canonical')">
@@ -35,13 +37,13 @@
     <header class="site-header">
         <div class="site-header-inner">
             <div class="site-header-main">
-                <h1 class="site-logo">
+                <div class="site-logo">
                     <a href="{{ route('home') }}" class="site-logo-link">
                         <span class="site-logo-wordmark">
                             <span class="logo-primary">HeartLove</span><span class="logo-secondary">Pics</span>
                         </span>
                     </a>
-                </h1>
+                </div>
                 <p class="site-tagline">A quiet collection of images</p>
             </div>
             <div class="site-header-actions">

@@ -66,18 +66,6 @@ class SitemapController extends Controller
                 'priority' => '0.8',
             ],
             [
-                'loc' => url(route('gallery.random', absolute: false)),
-                'lastmod' => null,
-                'changefreq' => 'daily',
-                'priority' => '0.8',
-            ],
-            [
-                'loc' => url(route('gallery.search', absolute: false)),
-                'lastmod' => null,
-                'changefreq' => 'weekly',
-                'priority' => '0.5',
-            ],
-            [
                 'loc' => url(route('gallery.tags', absolute: false)),
                 'lastmod' => null,
                 'changefreq' => 'weekly',
@@ -118,9 +106,9 @@ class SitemapController extends Controller
             ->whereHas('images', fn ($query) => $query->where('is_published', true)->where('is_private', false))
             ->withMax(['images as last_image_updated_at' => fn ($query) => $query->where('is_published', true)->where('is_private', false)], 'updated_at')
             ->orderBy('name')
-            ->get(['id', 'name', 'updated_at'])
+            ->get(['id', 'name', 'slug', 'updated_at'])
             ->map(fn (Tag $tag) => [
-                'loc' => url(route('gallery.tag', $tag->name, absolute: false)),
+                'loc' => url(route('gallery.tag', $tag, absolute: false)),
                 'lastmod' => $tag->last_image_updated_at
                     ? Carbon::parse($tag->last_image_updated_at)->toAtomString()
                     : $tag->updated_at?->toAtomString(),
@@ -181,13 +169,20 @@ class SitemapController extends Controller
         $urls = Image::query()
             ->where('is_published', true)
             ->where('is_private', false)
+            ->with('additionalImages')
             ->orderByDesc('updated_at')
-            ->get(['slug', 'updated_at'])
+            ->get()
             ->map(fn (Image $image) => [
                 'loc' => url(route('images.show', $image->slug, absolute: false)),
                 'lastmod' => $image->updated_at->toAtomString(),
                 'changefreq' => 'weekly',
                 'priority' => '0.6',
+                // Image-sitemap entries so Google Images finds every file in a
+                // post, NSFW included (the site is served with rating=adult).
+                'images' => [
+                    $image->direct_url,
+                    ...$image->additionalImages->map(fn ($file) => $file->direct_url)->all(),
+                ],
             ])
             ->all();
 

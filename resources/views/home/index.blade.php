@@ -41,6 +41,25 @@
     @endif
 @endpush
 
+@if ($collectionSchema ?? null)
+    @push('meta')
+        <script type="application/ld+json">
+            {!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        </script>
+    @endpush
+@endif
+
+@if ($images->previousPageUrl())
+    @push('meta')
+        <link rel="prev" href="{{ $images->currentPage() === 2 ? rtrim(preg_replace('/([?&])page=1(&|$)/', '$1', $images->url(1)), '?&') : $images->previousPageUrl() }}">
+    @endpush
+@endif
+@if ($images->hasMorePages())
+    @push('meta')
+        <link rel="next" href="{{ $images->nextPageUrl() }}">
+    @endpush
+@endif
+
 @if ($lcpImage ?? null)
     @push('preload')
         <link rel="preload" as="image" href="{{ $lcpImage->thumbnail_direct_url }}" fetchpriority="high">
@@ -128,6 +147,7 @@
                 ])
             @else
                 <p class="search-results-count">{{ number_format($images->total()) }} {{ \Illuminate\Support\Str::plural('image', $images->total()) }} found</p>
+                @include('partials.related-tags', ['relatedTags' => $relatedTags, 'title' => 'Related tags'])
             @endif
         </div>
     @endif
@@ -138,6 +158,8 @@
             'parody' => $parodyModel ?? null,
             'postCount' => $images->total(),
         ])
+
+        @include('partials.related-tags', ['relatedTags' => $relatedTags, 'title' => 'Popular tags'])
 
         @if ($images->total() === 0)
             @include('partials.empty-state-suggestions', [
@@ -156,6 +178,8 @@
             'artist' => $artistModel ?? null,
             'postCount' => $images->total(),
         ])
+
+        @include('partials.related-tags', ['relatedTags' => $relatedTags, 'title' => 'Popular tags'])
 
         @if ($images->total() === 0)
             @include('partials.empty-state-suggestions', [
@@ -208,6 +232,8 @@
         </div>
 
         <div id="gallery-sentinel" class="gallery-sentinel" aria-hidden="true"></div>
+
+        @include('partials.gallery-pagination', ['images' => $images])
     @endif
 
     @if ($sort === 'latest' && ($isFirstPage ?? false))
@@ -267,5 +293,5 @@
 
 @push('scripts')
     <script src="{{ asset('js/nsfw-toggle.js') }}" defer></script>
-    <script src="{{ asset('js/gallery.js') }}" defer></script>
+    <script src="{{ asset('js/gallery.js') }}?v={{ config('app.version') }}" defer></script>
 @endpush

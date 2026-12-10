@@ -1,5 +1,5 @@
 <div class="image-detail-header">
-    <h1 class="image-detail-title-inline">{{ $image->title }}</h1>
+    <p class="image-detail-title-inline">{{ $image->title }}</p>
     <div class="image-detail-header-actions">
         @include('partials.image-stats', [
             'image' => $image,

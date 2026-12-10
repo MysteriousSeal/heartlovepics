@@ -52,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('partials.site-footer', function ($view) {
             $footerPopularTags = Cache::remember(
-                'footer.popular_tags',
+                'footer.popular_tags.v2',
                 self::FOOTER_POPULAR_TAGS_CACHE_TTL_SECONDS,
                 function () {
                     return Tag::query()
@@ -61,9 +61,10 @@ class AppServiceProvider extends ServiceProvider
                         ->orderByDesc('images_count')
                         ->orderBy('name')
                         ->limit(self::FOOTER_POPULAR_TAGS_LIMIT)
-                        ->get(['id', 'name'])
+                        ->get(['id', 'name', 'slug'])
                         ->map(fn (Tag $tag) => [
                             'name' => $tag->name,
+                            'slug' => $tag->slug,
                             'count' => (int) $tag->images_count,
                         ])
                         ->values()

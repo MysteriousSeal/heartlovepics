@@ -17,14 +17,17 @@ use App\Services\CommentLikeService;
 use App\Services\LikeService;
 use App\Services\SiteSettingsService;
 use App\Support\GalleryColumns;
+use App\Support\HtmlSanitizer;
 use App\Support\NsfwPreference;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -164,11 +167,20 @@ class HomeController extends Controller
         return view('home.parodies', compact('parodies', 'sort'));
     }
 
-    public function tag(string $tag, Request $request, LikeService $likes, BookmarkService $bookmarks, GalleryActivityService $activity, VisitCounterService $visitCounter): View|JsonResponse
+    public function tag(string $tag, Request $request, LikeService $likes, BookmarkService $bookmarks, GalleryActivityService $activity, VisitCounterService $visitCounter): View|JsonResponse|RedirectResponse
     {
-        $tagModel = Tag::query()
-            ->where('name', Tag::normalizeName(urldecode($tag)))
-            ->firstOrFail();
+        $tagModel = Tag::query()->where('slug', $tag)->first();
+
+        // Old name-based URLs (/tags/big%20tits, /tags/Big-Tits) permanently
+        // redirect to the slug URL so existing links and rankings carry over.
+        if (! $tagModel) {
+            $tagModel = Tag::query()->where('slug', mb_strtolower($tag))->first()
+                ?? Tag::query()->where('name', Tag::normalizeName(urldecode($tag)))->firstOrFail();
+
+            $query = $request->getQueryString();
+
+            return redirect()->to(route('gallery.tag', $tagModel).($query ? '?'.$query : ''), 301);
+        }
 
         $query = $this->publishedImagesQuery($request->user())
             ->whereHas('tags', fn (Builder $builder) => $builder->where('tags.id', $tagModel->id))
@@ -394,6 +406,12 @@ class HomeController extends Controller
     ): View|JsonResponse {
         $images = $query->paginate(20)->withQueryString();
 
+        // Past-the-end pages (?page=999) would otherwise be empty, indexable
+        // soft-404s that crawlers keep requesting.
+        if ($images->currentPage() > 1 && $images->currentPage() > $images->lastPage()) {
+            abort(404);
+        }
+
         $likedMap = $likes->likedMapForImages($images, $request);
         $bookmarkMap = $bookmarks->bookmarkedMapForImages($images, $request);
         $offset = ($images->currentPage() - 1) * $images->perPage();
@@ -418,7 +436,26 @@ class HomeController extends Controller
         $totalImages = $activity->totalPublishedImages();
         $lcpImage = $images->getCollection()->get(self::LCP_IMAGE_INDEX) ?? $images->first();
         $isFirstPage = $images->currentPage() === 1;
+        // Tag/artist/parody pages are landing pages: show the tags that most
+        // often appear alongside, and use them in the meta description.
+        $relatedTags = in_array($sort, ['tag', 'artist', 'parody'], true) && $images->total() > 0
+            ? $this->relatedTags($query, $tag)
+            : collect();
+
         $pageMeta = $this->pageMeta($sort, $searchQuery, $images, $tag, $artistName, $parodyName);
+        $pageMeta = $this->enrichLandingMeta($pageMeta, $sort, $images, $relatedTags, $tag, $artistName, $artistModel, $parodyName, $parodyModel);
+
+        $collectionSchema = $isFirstPage && $images->total() > 0
+            ? $this->collectionSchema($sort, $pageMeta, $tag, $artistName, $parodyName)
+            : null;
+
+        // Paginated pages need their own title/description, or every ?page=N
+        // shows up in search as a duplicate of page 1.
+        if (! $isFirstPage) {
+            $page = $images->currentPage();
+            $pageMeta['title'] = Str::replaceLast(' — HeartLovePics', " — Page {$page} — HeartLovePics", $pageMeta['title']);
+            $pageMeta['description'] = "Page {$page} of {$images->lastPage()}. {$pageMeta['description']}";
+        }
         $pageMeta['og_image'] = $lcpImage?->direct_url ?? $activity->defaultOgImageUrl();
 
         // Only computed for the true homepage: real body text + internal links
@@ -428,7 +465,7 @@ class HomeController extends Controller
             : collect();
 
         $imageListSchema = $sort === 'latest' && $isFirstPage
-            ? $this->sfwImageListSchema($images)
+            ? $this->imageListSchema($images)
             : null;
 
         return view('home.index', compact(
@@ -455,22 +492,21 @@ class HomeController extends Controller
             'ageConfirmed',
             'popularTags',
             'imageListSchema',
+            'relatedTags',
+            'collectionSchema',
         ));
     }
 
     /**
-     * ItemList/ImageObject structured data for Google Images — deliberately
-     * scoped to SFW images only. The site's NSFW blur is a client-side CSS
-     * effect on our own page, not something baked into the file itself;
-     * structured data is a strong signal telling Google to index and surface
-     * the raw image directly in Image Search, which would let people find and
-     * view NSFW images without ever passing through our age-confirmation gate.
+     * ItemList/ImageObject structured data for Google Images on the homepage.
+     * NSFW posts are included (the whole site is served with
+     * rating=adult and each item carries isFamilyFriendly) so they can be
+     * surfaced to SafeSearch-off users; link-preview images (OG/Twitter)
+     * still exclude NSFW files — see home/show.blade.php.
      */
-    private function sfwImageListSchema(LengthAwarePaginator $images): ?array
+    private function imageListSchema(LengthAwarePaginator $images): ?array
     {
-        $items = $images->getCollection()
-            ->reject(fn (Image $image) => $image->is_nsfw)
-            ->values();
+        $items = $images->getCollection()->values();
 
         if ($items->isEmpty()) {
             return null;
@@ -483,58 +519,96 @@ class HomeController extends Controller
                 '@type' => 'ListItem',
                 'position' => $index + 1,
                 'url' => route('images.show', $image->slug),
-                'item' => [
-                    '@type' => 'ImageObject',
-                    'contentUrl' => $image->direct_url,
-                    'thumbnailUrl' => $image->thumbnail_direct_url,
-                    'name' => $image->title,
-                    'description' => $image->hasDescription()
-                        ? \Illuminate\Support\Str::limit($image->description_plain, 200)
-                        : $image->title,
-                    'datePublished' => $image->created_at->toIso8601String(),
-                    ...($image->user ? ['creator' => [
-                        '@type' => 'Person',
-                        'name' => $image->user->username,
-                    ]] : []),
-                ],
+                'item' => $this->imageObjectData($image, withKeywords: false),
             ])->values()->all(),
         ];
     }
 
     /**
-     * ImageObject structured data for a single post's detail page. Same NSFW
-     * safeguard as sfwImageListSchema() above, plus we only ever want this on
-     * genuinely public posts (published, non-private) — a draft or private
-     * image isn't reachable by a crawler anyway (isVisibleTo() 404s it), but
-     * there's no reason to emit "please index this" structured data for it
+     * ImageObject + BreadcrumbList structured data for a post's detail page.
+     * Only for genuinely public posts (published, non-private) — a draft or
+     * private image isn't reachable by a crawler anyway (isVisibleTo() 404s
+     * it), but there's no reason to emit "please index this" data for it
      * even when the owner is the one viewing the page.
+     *
+     * @return list<array<string, mixed>>|null
      */
     private function imageObjectSchema(Image $image): ?array
     {
-        if ($image->is_nsfw || ! $image->is_published || $image->is_private) {
+        if (! $image->is_published || $image->is_private) {
             return null;
         }
 
+        $crumbs = [['HeartLovePics', route('home')]];
+        if ($image->hasArtistCredit()) {
+            $crumbs[] = ['Artists', route('gallery.artists')];
+            $crumbs[] = [$image->artist_name, route('gallery.artist', $image->artist_name)];
+        } elseif ($image->user) {
+            $crumbs[] = ['@'.$image->user->username, route('users.show', $image->user->username)];
+        }
+        $crumbs[] = [$image->title, route('images.show', $image->slug)];
+
         return [
-            '@context' => 'https://schema.org',
+            [
+                '@context' => 'https://schema.org',
+                ...$this->imageObjectData($image),
+                'url' => route('images.show', $image->slug),
+                'dateModified' => $image->updated_at->toIso8601String(),
+            ],
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => collect($crumbs)->map(fn (array $crumb, int $index) => [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $crumb[0],
+                    'item' => $crumb[1],
+                ])->all(),
+            ],
+        ];
+    }
+
+    /**
+     * Shared ImageObject fields. The creator is the credited artist (with a
+     * link to their artist page) when there is one — the uploader is often
+     * just reposting — falling back to the uploader's profile.
+     *
+     * @return array<string, mixed>
+     */
+    private function imageObjectData(Image $image, bool $withKeywords = true): array
+    {
+        $creator = match (true) {
+            $image->hasArtistCredit() => [
+                '@type' => 'Person',
+                'name' => $image->artist_name,
+                'url' => route('gallery.artist', $image->artist_name),
+            ],
+            $image->user !== null => [
+                '@type' => 'Person',
+                'name' => $image->user->username,
+                'url' => route('users.show', $image->user->username),
+            ],
+            default => null,
+        };
+
+        $keywords = $withKeywords && $image->relationLoaded('tags')
+            ? $image->tags->pluck('name')->implode(', ')
+            : '';
+
+        return [
             '@type' => 'ImageObject',
             'contentUrl' => $image->direct_url,
             'thumbnailUrl' => $image->thumbnail_direct_url,
             'name' => $image->title,
-            'description' => $image->hasDescription()
-                ? \Illuminate\Support\Str::limit($image->description_plain, 200)
-                : $image->title,
-            'url' => route('images.show', $image->slug),
+            'description' => $image->seoDescription(200),
             'datePublished' => $image->created_at->toIso8601String(),
-            'dateModified' => $image->updated_at->toIso8601String(),
+            'isFamilyFriendly' => ! $image->is_nsfw,
             ...($image->width && $image->height ? [
                 'width' => $image->width,
                 'height' => $image->height,
             ] : []),
-            ...($image->user ? ['creator' => [
-                '@type' => 'Person',
-                'name' => $image->user->username,
-            ]] : []),
+            ...($creator ? ['creator' => $creator, 'creditText' => $creator['name']] : []),
+            ...($keywords !== '' ? ['keywords' => $keywords] : []),
         ];
     }
 
@@ -653,7 +727,7 @@ class HomeController extends Controller
                 'title' => $title,
                 'heading' => "Tag: {$tag->name}",
                 'description' => $description,
-                'canonical' => $this->canonicalUrl($images, route('gallery.tag', $tag->name)),
+                'canonical' => $this->canonicalUrl($images, route('gallery.tag', $tag)),
                 // Thin/empty tag pages have nothing for a crawler to index.
                 'noindex' => $images->total() === 0,
             ];
@@ -751,6 +825,129 @@ class HomeController extends Controller
             // neither is meaningful to index. Every other sort is real, stable,
             // crawlable content and stays indexable.
             'noindex' => in_array($sort, ['random', 'following'], true),
+        ];
+    }
+
+    /**
+     * Tags most often found on the images in this gallery (excluding the tag
+     * being browsed), for the "related tags" links and meta description.
+     *
+     * @return \Illuminate\Support\Collection<int, Tag>
+     */
+    private function relatedTags(Builder $galleryQuery, ?Tag $exclude = null, int $limit = 12)
+    {
+        $imageIds = (clone $galleryQuery)->reorder()->select('images.id')->toBase();
+
+        return Tag::query()
+            ->select('tags.id', 'tags.name', 'tags.slug')
+            ->selectRaw('count(*) as related_count')
+            ->join('image_tag', 'image_tag.tag_id', '=', 'tags.id')
+            ->whereIn('image_tag.image_id', $imageIds)
+            ->when($exclude, fn (Builder $query) => $query->where('tags.id', '!=', $exclude->id))
+            ->groupBy('tags.id', 'tags.name', 'tags.slug')
+            ->orderByDesc('related_count')
+            ->orderBy('tags.name')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * Titles/descriptions for tag, artist and parody pages: image count in the
+     * title, and a description built from the artist/parody bio when there is
+     * one, otherwise from the related tags.
+     */
+    private function enrichLandingMeta(array $meta, string $sort, LengthAwarePaginator $images, $relatedTags, ?Tag $tag, ?string $artistName, ?Artist $artistModel, ?string $parodyName, ?Parody $parodyModel): array
+    {
+        $total = $images->total();
+        if ($total === 0 || ! in_array($sort, ['tag', 'artist', 'parody'], true)) {
+            return $meta;
+        }
+
+        $count = number_format($total).' '.Str::plural('image', $total);
+        $tagNames = $relatedTags->pluck('name')->all();
+
+        [$title, $intro, $listLabel, $bio] = match ($sort) {
+            'tag' => [
+                Str::ucfirst($tag->name)." — {$count}",
+                "Browse {$count} tagged \"{$tag->name}\" on HeartLovePics.",
+                'Related',
+                null,
+            ],
+            'artist' => [
+                "Art by {$artistName} — {$count}",
+                "Browse {$count} by {$artistName} on HeartLovePics.",
+                'Popular tags',
+                $artistModel?->hasDescription() ? HtmlSanitizer::toPlainText($artistModel->description) : null,
+            ],
+            'parody' => [
+                "{$parodyName} parody — {$count}",
+                "Browse {$count} parodying {$parodyName} on HeartLovePics.",
+                'Popular tags',
+                $parodyModel?->hasDescription() ? HtmlSanitizer::toPlainText($parodyModel->description) : null,
+            ],
+        };
+
+        $meta['title'] = "{$title} — HeartLovePics";
+        $meta['description'] = filled($bio)
+            ? Str::limit(trim($bio), 160)
+            : $this->appendNameList($intro, $listLabel, $tagNames, 160);
+
+        return $meta;
+    }
+
+    /** Appends "Label: a, b, c." adding whole names while under $limit chars. */
+    private function appendNameList(string $text, string $label, array $names, int $limit): string
+    {
+        $included = [];
+        foreach ($names as $name) {
+            if (mb_strlen($text.' '.$label.': '.implode(', ', [...$included, $name]).'.') > $limit) {
+                break;
+            }
+            $included[] = $name;
+        }
+
+        return $included === [] ? $text : $text.' '.$label.': '.implode(', ', $included).'.';
+    }
+
+    /**
+     * CollectionPage + BreadcrumbList for tag/artist/parody landing pages.
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    private function collectionSchema(string $sort, array $meta, ?Tag $tag, ?string $artistName, ?string $parodyName): ?array
+    {
+        $crumbs = match ($sort) {
+            'tag' => [['Tags', route('gallery.tags')], [$tag->name, route('gallery.tag', $tag)]],
+            'artist' => [['Artists', route('gallery.artists')], [$artistName, route('gallery.artist', $artistName)]],
+            'parody' => [['Parodies', route('gallery.parodies')], [$parodyName, route('gallery.parody', $parodyName)]],
+            default => null,
+        };
+
+        if ($crumbs === null) {
+            return null;
+        }
+
+        $crumbs = [['HeartLovePics', route('home')], ...$crumbs];
+
+        return [
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'CollectionPage',
+                'name' => Str::beforeLast($meta['title'], ' — HeartLovePics'),
+                'description' => $meta['description'],
+                'url' => $meta['canonical'],
+                'isPartOf' => ['@type' => 'WebSite', 'name' => 'HeartLovePics', 'url' => route('home')],
+            ],
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => collect($crumbs)->map(fn (array $crumb, int $index) => [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $crumb[0],
+                    'item' => $crumb[1],
+                ])->all(),
+            ],
         ];
     }
 

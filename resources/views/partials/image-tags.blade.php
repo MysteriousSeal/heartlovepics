@@ -4,7 +4,7 @@
         <ul class="image-detail-tags-list">
             @foreach ($image->tags as $tag)
                 <li>
-                    <a href="{{ route('gallery.tag', $tag->name) }}" class="image-tag-badge">{{ $tag->name }}</a>
+                    <a href="{{ route('gallery.tag', $tag) }}" class="image-tag-badge">{{ $tag->name }}</a>
                 </li>
             @endforeach
         </ul>
