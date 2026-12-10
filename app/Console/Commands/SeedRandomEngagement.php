@@ -144,7 +144,7 @@ class SeedRandomEngagement extends Command
         $events = [];
 
         foreach ($hits as $imageId => $count) {
-            Image::query()->whereKey($imageId)->increment('views', $count);
+            Image::query()->whereKey($imageId)->toBase()->increment('views', $count);
             $added += $count;
 
             for ($i = 0; $i < $count; $i++) {

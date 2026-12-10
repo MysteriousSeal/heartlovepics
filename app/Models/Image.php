@@ -137,6 +137,40 @@ class Image extends Model
         return ! HtmlSanitizer::isEmpty($this->description);
     }
 
+    /**
+     * Meta/OG/JSON-LD description. Uses the post's own description when it has
+     * one; otherwise builds "Title by Artist on HeartLovePics. Tags: a, b, …"
+     * so search snippets aren't just the title repeated. Tags are added whole
+     * until the next one would push past the limit.
+     */
+    public function seoDescription(int $limit = 160): string
+    {
+        if ($this->hasDescription()) {
+            return Str::limit($this->description_plain, $limit);
+        }
+
+        $text = $this->title
+            .($this->hasArtistCredit() ? ' by '.$this->artist_name : '')
+            .' on HeartLovePics.';
+
+        $tags = $this->relationLoaded('tags') ? $this->tags : $this->tags()->orderBy('name')->get();
+        $included = [];
+
+        foreach ($tags as $tag) {
+            $candidate = $text.' Tags: '.implode(', ', [...$included, $tag->name]).'.';
+            if (mb_strlen($candidate) > $limit) {
+                break;
+            }
+            $included[] = $tag->name;
+        }
+
+        if ($included !== []) {
+            $text .= ' Tags: '.implode(', ', $included).'.';
+        }
+
+        return Str::limit($text, $limit);
+    }
+
     public function hasArtistCredit(): bool
     {
         return filled($this->artist_name);

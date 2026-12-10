@@ -9,7 +9,13 @@ class ImageViewService
 {
     public function recordDetailView(Image $image): void
     {
-        $image->increment('views');
+        // Bump the counter through the base query builder so updated_at stays
+        // untouched: it feeds the sitemap <lastmod> and JSON-LD dateModified,
+        // which must reflect real content edits, not the last page view.
+        Image::query()->whereKey($image->id)->toBase()->increment('views');
+        $image->views = ($image->views ?? 0) + 1;
+        $image->syncOriginalAttribute('views');
+
         $this->recordViewEvents([$image->id]);
     }
 

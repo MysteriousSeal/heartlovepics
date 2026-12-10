@@ -521,9 +521,7 @@ class HomeController extends Controller
             'contentUrl' => $image->direct_url,
             'thumbnailUrl' => $image->thumbnail_direct_url,
             'name' => $image->title,
-            'description' => $image->hasDescription()
-                ? \Illuminate\Support\Str::limit($image->description_plain, 200)
-                : $image->title,
+            'description' => $image->seoDescription(200),
             'url' => route('images.show', $image->slug),
             'datePublished' => $image->created_at->toIso8601String(),
             'dateModified' => $image->updated_at->toIso8601String(),

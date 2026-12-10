@@ -3,10 +3,7 @@
 @section('title', $image->title . ' — HeartLovePics')
 
 @php
-    $ogDescription = \Illuminate\Support\Str::limit(
-        $image->hasDescription() ? $image->description_plain : $image->title,
-        160
-    );
+    $ogDescription = $image->seoDescription();
 @endphp
 
 @section('meta_description', $ogDescription)

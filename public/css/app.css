@@ -166,6 +166,7 @@ img {
 }
 
 .site-logo {
+    font-size: 2rem;
     line-height: 1;
     flex-shrink: 0;
 }
@@ -3427,7 +3428,8 @@ html[data-image-layout="side_by_side"] .image-detail-title-inline {
     flex-wrap: wrap;
 }
 
-.image-detail-info h1 {
+.image-detail-info h1,
+.image-detail-info .image-detail-title-inline {
     font-size: 1.375rem;
     font-weight: 500;
     letter-spacing: 0.01em;
