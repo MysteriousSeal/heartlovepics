@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.43] - 2026-12-15
+
+### Changed
+- Post pages are side by side only: `data-image-layout="side_by_side"` is set
+  on `<html>` server-side; the layout switch, its localStorage restore and
+  `image-detail-layout.js` include are commented out (stacked CSS kept)
+- Action bar: Like/Save/collections share one full-width row with stats on
+  their own line below; the collections toggle is a square icon button
+  ("Add to collection") and its menu opens right-aligned so it stays on screen
+
 ## [1.0.42] - 2026-12-15
 
 ### Changed

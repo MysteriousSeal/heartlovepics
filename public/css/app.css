@@ -10772,12 +10772,39 @@ a.admin-message-username:hover {
 }
 
 /* ==== Post page: action bar =========================================== */
+/* Buttons share one row; stats sit on their own line below, at any width. */
 .image-detail-actions {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 1rem;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.875rem;
+}
+
+.image-detail-actions .image-detail-header-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+html:not([data-image-layout="side_by_side"]) .image-detail-actions .image-detail-header-actions {
+    max-width: 26rem;
+}
+
+.image-detail-actions .like-btn,
+.image-detail-actions .bookmark-btn {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.image-detail-actions .collection-picker {
+    flex: 0 0 auto;
+}
+
+/* Open the menu leftwards so it never leaves the card. */
+.image-detail-actions .collection-picker-menu {
+    left: auto;
+    right: 0;
 }
 
 .image-detail-actions .stat-btn {
@@ -10852,8 +10879,26 @@ a.admin-message-username:hover {
     border-color: var(--accent);
 }
 
+/* Collections: a square icon button that matches Save. */
+.image-detail-actions .collection-picker-toggle {
+    width: 2.625rem;
+    padding: 0;
+    color: var(--text);
+    background: var(--surface);
+    transition: border-color 0.15s;
+}
+
+.image-detail-actions .collection-picker-toggle:hover,
+.image-detail-actions .collection-picker-toggle[aria-expanded="true"] {
+    border-color: var(--accent);
+}
+
+.image-detail-actions .collection-picker-count {
+    border-radius: 999px;
+}
+
 .image-detail-stats {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 1.125rem;
     font-size: 0.875rem;

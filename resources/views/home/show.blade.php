@@ -53,6 +53,7 @@
         <div class="image-detail-toolbar">
             <a href="{{ route('home') }}" class="back-link">&larr; Back to gallery</a>
 
+            {{-- Layout switch disabled: post pages are side by side only.
             <div class="layout-toggle" role="group" aria-label="Post layout">
                 <button type="button" class="layout-toggle-btn" data-layout-option="stacked" aria-pressed="true" title="Stacked layout">
                     <svg viewBox="0 0 20 16" width="18" height="15" aria-hidden="true">
@@ -72,6 +73,7 @@
                     <span>Side by side</span>
                 </button>
             </div>
+            --}}
         </div>
 
         @include('partials.flash')
@@ -165,7 +167,8 @@
     <script src="{{ asset('js/comments.js') }}" defer></script>
     <script src="{{ asset('js/image-detail-gallery.js') }}" defer></script>
     <script src="{{ asset('js/lightbox.js') }}" defer></script>
-    <script src="{{ asset('js/image-detail-layout.js') }}" defer></script>
+    {{-- Layout switch disabled (see the toolbar above). --}}
+    {{-- <script src="{{ asset('js/image-detail-layout.js') }}" defer></script> --}}
     @if ($image->is_nsfw)
         <script src="{{ asset('js/nsfw-toggle.js') }}" defer></script>
     @endif
