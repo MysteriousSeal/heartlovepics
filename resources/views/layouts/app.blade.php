@@ -2,7 +2,10 @@
 @php
     $theme = \App\Support\ThemePreference::resolve(request());
 @endphp
-<html lang="en" data-theme="{{ $theme }}">
+{{-- Post pages are side by side only. The stacked layout's CSS is kept: to
+     bring the layout switch back, drop this attribute and restore the
+     commented-out code below and in home/show.blade.php. --}}
+<html lang="en" data-theme="{{ $theme }}" data-image-layout="side_by_side">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,10 +17,11 @@
                 document.documentElement.setAttribute('data-theme', match[1]);
             }
 
-            var layout = localStorage.getItem('imageDetailLayout');
-            if (layout === 'side_by_side' || layout === 'stacked') {
-                document.documentElement.setAttribute('data-image-layout', layout);
-            }
+            // Layout switch disabled (side by side only); kept for later.
+            // var layout = localStorage.getItem('imageDetailLayout');
+            // if (layout === 'side_by_side' || layout === 'stacked') {
+            //     document.documentElement.setAttribute('data-image-layout', layout);
+            // }
         })();
     </script>
     @stack('preload')
