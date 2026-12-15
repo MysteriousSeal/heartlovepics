@@ -10,6 +10,12 @@
     const prevButton = document.getElementById('image-lightbox-prev');
     const nextButton = document.getElementById('image-lightbox-next');
     const counter = document.getElementById('image-lightbox-counter');
+    const stage = document.getElementById('image-lightbox-stage');
+    const zoomButton = document.getElementById('image-lightbox-zoom');
+    let zoomed = false;
+    /** @type {{ x: number, y: number, left: number, top: number, moved: boolean } | null} */
+    let pan = null;
+    let suppressClick = false;
     let activeTrigger = null;
     /** @type {{ src: string, alt: string }[]} */
     let items = [];
@@ -34,10 +40,57 @@
         return [];
     }
 
+    // Zoom to full resolution (at least twice the fitted size), keeping the
+    // point under the cursor (or the centre) where it was.
+    function zoomIn(clientX, clientY) {
+        if (zoomed || !lightboxImg.naturalWidth) {
+            return;
+        }
+
+        const rect = lightboxImg.getBoundingClientRect();
+        const pointX = clientX ?? rect.left + rect.width / 2;
+        const pointY = clientY ?? rect.top + rect.height / 2;
+        const fractionX = (pointX - rect.left) / rect.width;
+        const fractionY = (pointY - rect.top) / rect.height;
+        const width = Math.round(Math.max(lightboxImg.naturalWidth, rect.width * 2));
+        const height = width * (rect.height / rect.width);
+
+        zoomed = true;
+        lightbox.classList.add('is-zoomed');
+        lightboxImg.style.width = width + 'px';
+        setZoomButton();
+
+        stage.scrollLeft = lightboxImg.offsetLeft + fractionX * width - pointX;
+        stage.scrollTop = lightboxImg.offsetTop + fractionY * height - pointY;
+    }
+
+    function zoomOut() {
+        if (!zoomed) {
+            return;
+        }
+
+        zoomed = false;
+        pan = null;
+        lightbox.classList.remove('is-zoomed', 'is-panning');
+        lightboxImg.style.width = '';
+        setZoomButton();
+    }
+
+    function setZoomButton() {
+        if (!zoomButton) {
+            return;
+        }
+
+        zoomButton.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+        zoomButton.setAttribute('aria-label', zoomed ? 'Zoom out' : 'Zoom in');
+    }
+
     function showItem(index) {
         if (items.length === 0) {
             return;
         }
+
+        zoomOut();
 
         currentIndex = (index + items.length) % items.length;
         const item = items[currentIndex];
@@ -101,6 +154,7 @@
     }
 
     function closeLightbox() {
+        zoomOut();
         lightbox.classList.add('hidden');
         lightbox.setAttribute('aria-hidden', 'true');
         document.body.classList.remove('modal-open');
@@ -157,7 +211,12 @@
         }
 
         if (event.key === 'Escape') {
-            closeLightbox();
+            if (zoomed) {
+                zoomOut();
+            } else {
+                closeLightbox();
+            }
+
             return;
         }
 
@@ -174,6 +233,68 @@
     });
 
     closeButton.addEventListener('click', closeLightbox);
+
+    lightboxImg.addEventListener('click', function (event) {
+        if (suppressClick) {
+            suppressClick = false;
+            return;
+        }
+
+        if (zoomed) {
+            zoomOut();
+        } else {
+            zoomIn(event.clientX, event.clientY);
+        }
+    });
+
+    zoomButton?.addEventListener('click', function () {
+        if (zoomed) {
+            zoomOut();
+        } else {
+            zoomIn();
+        }
+    });
+
+    // Drag to pan with a mouse; touch and trackpads scroll natively.
+    stage?.addEventListener('pointerdown', function (event) {
+        suppressClick = false;
+
+        if (!zoomed || event.pointerType !== 'mouse' || event.button !== 0) {
+            return;
+        }
+
+        event.preventDefault();
+        pan = { x: event.clientX, y: event.clientY, left: stage.scrollLeft, top: stage.scrollTop, moved: false };
+    });
+
+    window.addEventListener('pointermove', function (event) {
+        if (!pan) {
+            return;
+        }
+
+        const dx = event.clientX - pan.x;
+        const dy = event.clientY - pan.y;
+
+        if (!pan.moved && Math.abs(dx) + Math.abs(dy) > 4) {
+            pan.moved = true;
+            lightbox.classList.add('is-panning');
+        }
+
+        if (pan.moved) {
+            stage.scrollLeft = pan.left - dx;
+            stage.scrollTop = pan.top - dy;
+        }
+    });
+
+    window.addEventListener('pointerup', function () {
+        if (!pan) {
+            return;
+        }
+
+        suppressClick = pan.moved;
+        pan = null;
+        lightbox.classList.remove('is-panning');
+    });
     prevButton?.addEventListener('click', function (event) {
         event.stopPropagation();
         goPrev();

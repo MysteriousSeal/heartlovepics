@@ -3624,6 +3624,7 @@ a.image-detail-creator:hover .image-detail-creator-cta svg {
 }
 
 .image-lightbox-close,
+.image-lightbox-zoom,
 .image-lightbox-nav {
     position: absolute;
     z-index: 2;
@@ -3641,6 +3642,7 @@ a.image-detail-creator:hover .image-detail-creator-cta svg {
 }
 
 .image-lightbox-close svg,
+.image-lightbox-zoom svg,
 .image-lightbox-nav svg {
     display: block;
     flex-shrink: 0;
@@ -3673,8 +3675,68 @@ a.image-detail-creator:hover .image-detail-creator-cta svg {
 }
 
 .image-lightbox-close:hover,
+.image-lightbox-zoom:hover,
 .image-lightbox-nav:hover {
     background: rgba(0, 0, 0, 0.65);
+}
+
+.image-lightbox-close:focus-visible,
+.image-lightbox-zoom:focus-visible,
+.image-lightbox-nav:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* ---- Lightbox zoom: click the image to view it at full resolution ---- */
+.image-lightbox-zoom {
+    top: 1.25rem;
+    right: 4.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+.image-lightbox-zoom[aria-pressed="true"] .image-lightbox-zoom-plus {
+    display: none;
+}
+
+.image-lightbox-img {
+    cursor: zoom-in;
+}
+
+.image-lightbox.is-zoomed {
+    padding: 0;
+}
+
+/* Zoomed, the stage fills the screen and scrolls. Auto margins centre an
+   image smaller than the screen without clipping a larger one. */
+.image-lightbox.is-zoomed .image-lightbox-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    overflow: auto;
+    overscroll-behavior: contain;
+    cursor: grab;
+}
+
+.image-lightbox.is-zoomed .image-lightbox-img {
+    flex-shrink: 0;
+    max-width: none;
+    max-height: none;
+    height: auto;
+    margin: auto;
+    cursor: zoom-out;
+}
+
+.image-lightbox.is-panning .image-lightbox-stage,
+.image-lightbox.is-panning .image-lightbox-img {
+    cursor: grabbing;
+    user-select: none;
+}
+
+.image-lightbox.is-zoomed .image-lightbox-counter {
+    display: none;
 }
 
 @media (max-width: 640px) {

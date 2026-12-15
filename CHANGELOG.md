@@ -7,6 +7,15 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.44] - 2026-12-15
+
+### Added
+- Lightbox zoom: click/tap the image to view it at full resolution (at
+  least 2x the fitted size), anchored on the clicked point; drag to pan
+  with a mouse, native scrolling on touch/trackpad. New zoom button
+  (`aria-pressed`, "Zoom in"/"Zoom out") beside Close; Escape zooms out
+  before closing; zoom resets on image change and close
+
 ## [1.0.43] - 2026-12-15
 
 ### Changed
