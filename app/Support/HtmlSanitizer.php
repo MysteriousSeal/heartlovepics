@@ -168,12 +168,50 @@ class HtmlSanitizer
         }
 
         if ($tag === 'a' && $element->hasAttribute('href')) {
-            $element->setAttribute('rel', 'noopener noreferrer nofollow');
+            // Links to our own pages (e.g. tag links in descriptions) stay
+            // followable so they pass ranking signals; anything external is
+            // still nofollow/noopener.
+            if (self::isInternalHref($element->getAttribute('href'))) {
+                $element->removeAttribute('rel');
+            } else {
+                $element->setAttribute('rel', 'noopener noreferrer nofollow');
+            }
 
             if ($element->getAttribute('target') === '_blank') {
                 $element->setAttribute('target', '_blank');
             }
         }
+    }
+
+    /**
+     * Site-relative paths ("/tags/x", "#top") and absolute URLs on the app's
+     * own host. Protocol-relative ("//host") and backslash tricks ("/\host")
+     * count as external.
+     */
+    private static function isInternalHref(string $href): bool
+    {
+        $href = trim($href);
+
+        if (str_starts_with($href, '#')) {
+            return true;
+        }
+
+        if (str_starts_with($href, '/')) {
+            return ! preg_match('#^/[/\\\\]#', $href);
+        }
+
+        if (! preg_match('#^https?://#i', $href)) {
+            return false;
+        }
+
+        $host = strtolower((string) parse_url($href, PHP_URL_HOST));
+        $appHost = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
+
+        if ($host === '' || $appHost === '') {
+            return false;
+        }
+
+        return $host === $appHost || $host === 'www.'.$appHost || 'www.'.$host === $appHost;
     }
 
     private static function unwrapNode(DOMElement $element): void
