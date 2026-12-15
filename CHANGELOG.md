@@ -7,6 +7,34 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.42] - 2026-12-15
+
+### Changed
+- Post page redesign: single `h1` heading block with a tag/parody eyebrow,
+  "Posted by" meta line and a creator card (`partials/image-detail-byline`);
+  side-by-side layout is now a sticky artwork column plus a reading sidebar,
+  with full-width scrolling for tall comics (`is-tall`)
+- Info card: Like/Save action bar with inline view/comment stats, "Support
+  {artist}" card with platform buttons, parody chip, `#` tags, and a
+  "Liked by" row with overlapping avatars (`partials/liked-by` removed)
+- Comments extracted to `partials/image-comments` with a single composer
+  box, per-comment avatars and an empty state
+- Related sections reworked: eyebrow + avatar headings, "View all" links,
+  4:5 overlay cards with artist avatars, swipeable rows on mobile
+
+### Fixed
+- NSFW thumbnails in related sections were shown unblurred to visitors
+  without age confirmation / NSFW opt-in
+- A post could appear in more than one related section; sections are now
+  de-duplicated (artist → related → uploader)
+- `HtmlSanitizer::toPlainText` joined paragraphs ("interest.Story:") in
+  meta descriptions and excerpts
+- Screen-reader fixes: main image alt kept in the full-size button label,
+  units on view/comment counts, `aria-pressed` on gallery thumbnails;
+  NSFW badge contrast; "Posted by :" typo
+- Removed an unused liked-map query from `HomeController::show`
+- Added `tests/Feature/ImageDetailPageTest.php`
+
 ## [1.0.41] - 2026-12-15
 
 ### Changed

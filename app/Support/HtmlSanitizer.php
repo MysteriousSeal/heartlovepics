@@ -70,6 +70,10 @@ class HtmlSanitizer
             return '';
         }
 
+        // Separate block elements so "<p>One.</p><p>Two.</p>" reads "One. Two.",
+        // not "One.Two." — this text feeds meta descriptions and card excerpts.
+        $html = preg_replace('#<br\b[^>]*>|</(?:p|div|li|h[1-6]|blockquote|ul|ol|tr|td|th)\s*>#i', '$0 ', $html) ?? $html;
+
         $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = str_replace("\xc2\xa0", ' ', $text);
         $text = preg_replace('/\s+/u', ' ', $text) ?? $text;
