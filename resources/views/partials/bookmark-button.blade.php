@@ -21,5 +21,8 @@
     <svg class="bookmark-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
         <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
     </svg>
+    @if (! empty($label))
+        <span class="stat-btn-label" aria-hidden="true">{{ $label }}</span>
+    @endif
     <span class="bookmark-count">{{ $image->bookmarks_count ?? 0 }}</span>
 </button>

@@ -24,6 +24,34 @@
                 <div class="changelog-entry-marker" aria-hidden="true"></div>
                 <div class="changelog-entry-card">
                     <header class="changelog-entry-heading">
+                        <span class="changelog-version">v1.0.42</span>
+                        <time class="changelog-date" datetime="2026-12-15">December 15, 2026</time>
+                    </header>
+                    <ul class="changelog-list">
+                        <li>
+                            <span class="changelog-tag changelog-tag-polish">Polish</span>
+                            <span class="changelog-text">Post pages have a fresh look: a bigger title, an artist card, a cleaner side-by-side mode, and nicer comments.</span>
+                        </li>
+                        <li>
+                            <span class="changelog-tag changelog-tag-polish">Polish</span>
+                            <span class="changelog-text">&ldquo;More by&rdquo; and related posts now show artist avatars, and swipe sideways on phones.</span>
+                        </li>
+                        <li>
+                            <span class="changelog-tag changelog-tag-fix">Fix</span>
+                            <span class="changelog-text">Adult thumbnails under a post now stay blurred until you&rsquo;ve confirmed your age, just like in the gallery.</span>
+                        </li>
+                        <li>
+                            <span class="changelog-tag changelog-tag-fix">Fix</span>
+                            <span class="changelog-text">The same post no longer shows up twice in the sections under a post.</span>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <li class="changelog-entry">
+                <div class="changelog-entry-marker" aria-hidden="true"></div>
+                <div class="changelog-entry-card">
+                    <header class="changelog-entry-heading">
                         <span class="changelog-version">v1.0.41</span>
                         <time class="changelog-date" datetime="2026-12-15">December 15, 2026</time>
                     </header>

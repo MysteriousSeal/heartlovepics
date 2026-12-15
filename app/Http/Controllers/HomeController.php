@@ -283,13 +283,15 @@ class HomeController extends Controller
         $commentLikedMap = $commentLikes->likedMapForComments($allComments, $request);
         $commentLikersMap = $commentLikes->recentLikersMapForComments($allComments);
 
-        $relatedImages = $this->relatedImagesFor($image);
+        // Most specific section first; each later section skips posts an
+        // earlier one already shows, so no thumbnail appears twice.
+        $shownIds = collect([$image->id]);
+        $sameArtistImages = $this->sameArtistImagesFor($image, $shownIds);
+        $shownIds = $shownIds->merge($sameArtistImages->pluck('id'));
+        $relatedImages = $this->relatedImagesFor($image, $shownIds);
+        $shownIds = $shownIds->merge($relatedImages->pluck('id'));
+        $sameAuthorImages = $this->sameAuthorImagesFor($image, $shownIds);
         $relatedTitle = $image->tags->isNotEmpty() ? 'Related images' : 'More images';
-
-        $relatedLikedMap = $likes->likedMapForImages($relatedImages, $request);
-
-        $sameAuthorImages = $this->sameAuthorImagesFor($image);
-        $sameArtistImages = $this->sameArtistImagesFor($image);
 
         $showNsfw = NsfwPreference::isEnabled($request);
         $ageConfirmed = NsfwPreference::hasAgeConfirmed($request);
@@ -312,7 +314,6 @@ class HomeController extends Controller
             'commentLikedMap',
             'commentLikersMap',
             'relatedImages',
-            'relatedLikedMap',
             'relatedTitle',
             'sameAuthorImages',
             'sameArtistImages',
@@ -328,13 +329,15 @@ class HomeController extends Controller
         ));
     }
 
-    private function relatedImagesFor(Image $image)
+    /** @param  \Illuminate\Support\Collection<int, int>  $excludeIds */
+    private function relatedImagesFor(Image $image, $excludeIds)
     {
         $tagIds = $image->tags->pluck('id');
 
         $query = Image::query()
             ->publiclyVisible()
-            ->where('id', '!=', $image->id)
+            ->whereNotIn('id', $excludeIds)
+            ->with('artist')
             ->withCount(['likes', 'comments', 'bookmarks']);
 
         if ($tagIds->isNotEmpty()) {
@@ -357,7 +360,8 @@ class HomeController extends Controller
             ->get();
     }
 
-    private function sameAuthorImagesFor(Image $image)
+    /** @param  \Illuminate\Support\Collection<int, int>  $excludeIds */
+    private function sameAuthorImagesFor(Image $image, $excludeIds)
     {
         if (! $image->user_id) {
             return collect();
@@ -366,14 +370,16 @@ class HomeController extends Controller
         return Image::query()
             ->publiclyVisible()
             ->where('user_id', $image->user_id)
-            ->where('id', '!=', $image->id)
+            ->whereNotIn('id', $excludeIds)
+            ->with('artist')
             ->withCount(['likes', 'comments', 'bookmarks'])
             ->inRandomOrder()
             ->limit(self::SAME_AUTHOR_IMAGE_LIMIT)
             ->get();
     }
 
-    private function sameArtistImagesFor(Image $image)
+    /** @param  \Illuminate\Support\Collection<int, int>  $excludeIds */
+    private function sameArtistImagesFor(Image $image, $excludeIds)
     {
         if (! filled($image->artist_name)) {
             return collect();
@@ -382,7 +388,8 @@ class HomeController extends Controller
         return Image::query()
             ->publiclyVisible()
             ->where('artist_name', $image->artist_name)
-            ->where('id', '!=', $image->id)
+            ->whereNotIn('id', $excludeIds)
+            ->with('artist')
             ->withCount(['likes', 'comments', 'bookmarks'])
             ->inRandomOrder()
             ->limit(self::SAME_ARTIST_IMAGE_LIMIT)

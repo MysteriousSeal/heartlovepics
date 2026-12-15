@@ -20,16 +20,20 @@
         if (thumb.dataset.fullWidth && thumb.dataset.fullHeight) {
             primaryImg.setAttribute('width', thumb.dataset.fullWidth);
             primaryImg.setAttribute('height', thumb.dataset.fullHeight);
+            primary.classList.toggle('is-tall', thumb.dataset.fullHeight / thumb.dataset.fullWidth > 1.6);
         } else {
             primaryImg.removeAttribute('width');
             primaryImg.removeAttribute('height');
+            primary.classList.remove('is-tall');
         }
 
         primary.dataset.lightboxSrc = src;
         primary.dataset.lightboxAlt = thumb.dataset.fullAlt || '';
+        primary.setAttribute('aria-label', 'View full size: ' + (thumb.dataset.fullAlt || ''));
 
         thumbs.querySelectorAll('.image-detail-gallery-thumb').forEach(function (element) {
             element.classList.toggle('is-active', element === thumb);
+            element.setAttribute('aria-pressed', element === thumb ? 'true' : 'false');
         });
     }
 

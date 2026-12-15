@@ -2,14 +2,18 @@
     $extraImages = $image->additionalImages ?? collect();
     $altText = $image->seo_alt;
     $allImages = collect([$image])->concat($extraImages);
+    // Long comic strips scroll at full width in side-by-side mode instead of
+    // shrinking to fit the viewport (see image-detail-gallery.js).
+    $isTall = $image->width && $image->height && $image->height / $image->width > 1.6;
 @endphp
 
 <div
-    class="image-detail-media image-detail-media-primary {{ $blurNsfw ? 'is-nsfw' : '' }}"
+    class="image-detail-media image-detail-media-primary {{ $blurNsfw ? 'is-nsfw' : '' }} {{ $isTall ? 'is-tall' : '' }}"
     @if ($image->is_nsfw) data-is-nsfw="1" @endif
     role="button"
     tabindex="0"
-    aria-label="View full image"
+    {{-- A button's content is presentational, so the alt text must be in its name. --}}
+    aria-label="View full size: {{ $altText }}"
     id="image-detail-primary"
     data-lightbox-src="{{ $image->url }}"
     data-lightbox-alt="{{ $altText }}"
@@ -40,6 +44,7 @@
                 role="button"
                 tabindex="0"
                 aria-label="Show image {{ $loop->iteration }} of {{ $allImages->count() }}"
+                aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
                 data-full-src="{{ $item->url }}"
                 data-full-alt="{{ $loop->first ? $altText : $altText.' (image '.$loop->iteration.' of '.$allImages->count().')' }}"
                 data-full-width="{{ $item->width }}"

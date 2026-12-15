@@ -82,118 +82,76 @@
             <p class="draft-banner">This image is private — only visible to you on your profile.</p>
         @endif
 
-        <div class="image-detail-title-stacked">
-            <h1>{{ $image->title }}</h1>
-        </div>
-
-        @if ($image->is_nsfw)
-            <p class="content-warning-banner">
-                <strong>Content warning:</strong>
-                {{ $image->content_warning ?: 'Adults only (NSFW)' }}
-            </p>
-        @endif
-
         <div class="image-detail-columns">
+            <header class="image-detail-heading">
+                @php
+                    $comicTag = $image->tags->first(fn ($tag) => $tag->name === 'comic');
+                @endphp
+                @if ($comicTag || filled($image->parody))
+                    <p class="image-detail-eyebrow">
+                        @if ($comicTag)
+                            <a href="{{ route('gallery.tag', $comicTag) }}">Comic</a>
+                        @endif
+                        @if ($comicTag && filled($image->parody))
+                            <span aria-hidden="true">·</span>
+                        @endif
+                        @if (filled($image->parody))
+                            <a href="{{ route('gallery.parody', $image->parody) }}">{{ $image->parody }} parody</a>
+                        @endif
+                    </p>
+                @endif
+                <h1>{{ $image->title }}</h1>
+                @include('partials.image-detail-byline', ['image' => $image])
+
+                @if ($image->is_nsfw)
+                    <p class="content-warning-banner">
+                        <strong>Content warning:</strong>
+                        {{ $image->content_warning ?: 'Adults only (NSFW)' }}
+                    </p>
+                @endif
+            </header>
+
             <div class="image-detail-columns-media">
                 @include('partials.image-detail-gallery', ['image' => $image, 'blurNsfw' => $blurNsfw])
             </div>
-            <div class="image-detail-info image-detail-columns-content">
-                @include('partials.image-detail-content', compact('image', 'recentLikers', 'canManageImage', 'isDraft', 'isLiked', 'isBookmarked', 'userCollections', 'collectionMap'))
-                @include('partials.image-tags', ['image' => $image])
+
+            <div class="image-detail-columns-content">
+                <div class="image-detail-info">
+                    @include('partials.image-detail-content', compact('image', 'recentLikers', 'canManageImage', 'isDraft', 'isLiked', 'isBookmarked', 'userCollections', 'collectionMap'))
+                </div>
+
+                @include('partials.image-comments')
             </div>
         </div>
 
         @include('partials.related-images', [
-            'relatedImages' => $relatedImages,
-            'title' => $relatedTitle ?? 'More images',
-        ])
-
-        @include('partials.related-images', [
-            'relatedImages' => $sameAuthorImages,
-            'title' => 'More by @' . $image->user?->username,
-        ])
-
-        @include('partials.related-images', [
+            'id' => 'more-by-artist',
             'relatedImages' => $sameArtistImages,
             'title' => 'More by ' . $image->artist_name,
+            'moreUrl' => $image->hasArtistCredit() ? route('gallery.artist', $image->artist_name) : null,
+            'eyebrow' => 'From the artist',
+            'avatarUrl' => $image->artist?->hasAvatar() ? $image->artist->avatar_url : null,
+            'showNsfw' => $showNsfw,
         ])
 
-        <section class="image-comments" id="comments">
-            <h3 class="comments-title">Comments</h3>
+        @include('partials.related-images', [
+            'id' => 'related',
+            'relatedImages' => $relatedImages,
+            'title' => $relatedTitle ?? 'More images',
+            'moreUrl' => $image->tags->isNotEmpty() ? route('gallery.tag', $image->tags->first()) : route('home'),
+            'eyebrow' => $image->tags->isNotEmpty() ? 'Similar tags' : 'Popular right now',
+            'showNsfw' => $showNsfw,
+        ])
 
-            @if ($canComment)
-                <form method="POST" action="{{ route('images.comments.store', $image->slug) }}" class="comment-form">
-                    @csrf
-
-                    @auth
-                        <p class="comment-form-as">Posting as <strong>{{ '@'.auth()->user()->username }}</strong></p>
-                    @else
-                        <div class="form-group">
-                            <label for="author_name">Name</label>
-                            <input
-                                type="text"
-                                id="author_name"
-                                name="author_name"
-                                class="form-control"
-                                value="{{ old('author_name') }}"
-                                placeholder="Anonymous"
-                                maxlength="50"
-                            >
-                            @error('author_name')
-                                <p class="form-error">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    @endauth
-
-                    <div class="form-group">
-                        <label for="body">Comment</label>
-                        <textarea
-                            id="body"
-                            name="body"
-                            class="form-control"
-                            rows="3"
-                            placeholder="Write a comment… Use @username to mention someone."
-                            required
-                            maxlength="1000"
-                        >{{ old('body') }}</textarea>
-                        @error('body')
-                            <p class="form-error">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Post comment</button>
-                </form>
-            @elseif (auth()->check())
-                <div class="comment-restricted-notice" role="status">
-                    <span class="comment-restricted-notice-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="18" height="18">
-                            <path d="M8 11V8a4 4 0 1 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
-                            <rect x="6" y="11" width="12" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                        </svg>
-                    </span>
-                    <div class="comment-restricted-notice-content">
-                        <p class="comment-restricted-notice-title">Commenting disabled</p>
-                        <p class="comment-restricted-notice-text">Your account is restricted from posting comments. You can still browse images and like content.</p>
-                    </div>
-                </div>
-            @endif
-
-            @if ($image->comments->isEmpty())
-                <p class="comments-empty">No comments yet. Be the first to share your thoughts.</p>
-            @else
-                <ul class="comments-list">
-                    @foreach ($image->comments as $comment)
-                        @include('partials.comment-item', [
-                            'comment' => $comment,
-                            'image' => $image,
-                            'commentLikedMap' => $commentLikedMap,
-                            'commentLikersMap' => $commentLikersMap ?? [],
-                            'canComment' => $canComment,
-                        ])
-                    @endforeach
-                </ul>
-            @endif
-        </section>
+        @include('partials.related-images', [
+            'id' => 'more-by-author',
+            'relatedImages' => $sameAuthorImages,
+            'title' => 'More from @' . $image->user?->username,
+            'moreUrl' => $image->user ? route('users.show', $image->user) : null,
+            'eyebrow' => 'From the uploader',
+            'avatarUser' => $image->user,
+            'showNsfw' => $showNsfw,
+        ])
     </article>
 
     @if ($image->is_nsfw)
