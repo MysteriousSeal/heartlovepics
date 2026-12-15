@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.41] - 2026-12-15
+
+### Changed
+- `HtmlSanitizer` no longer adds `rel="noopener noreferrer nofollow"` to
+  internal links (site-relative paths, `#anchors`, and absolute URLs on the
+  `app.url` host or its `www.` variant); external, protocol-relative
+  (`//host`) and `/\host` links keep it. Lets tag links in post
+  descriptions pass link equity
+- Added `tests/Feature/HtmlSanitizerLinkTest.php`
+
 ## [1.0.40] - 2026-12-10
 
 ### Added
