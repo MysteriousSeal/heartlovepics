@@ -24,6 +24,22 @@
                 <div class="changelog-entry-marker" aria-hidden="true"></div>
                 <div class="changelog-entry-card">
                     <header class="changelog-entry-heading">
+                        <span class="changelog-version">v1.0.44</span>
+                        <time class="changelog-date" datetime="2026-12-15">December 15, 2026</time>
+                    </header>
+                    <ul class="changelog-list">
+                        <li>
+                            <span class="changelog-tag changelog-tag-feature">New</span>
+                            <span class="changelog-text">Zoom in on artwork: open an image full screen, then click or tap it to see every detail. Drag or swipe to look around.</span>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <li class="changelog-entry">
+                <div class="changelog-entry-marker" aria-hidden="true"></div>
+                <div class="changelog-entry-card">
+                    <header class="changelog-entry-heading">
                         <span class="changelog-version">v1.0.43</span>
                         <time class="changelog-date" datetime="2026-12-15">December 15, 2026</time>
                     </header>
