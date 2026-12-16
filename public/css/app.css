@@ -3440,6 +3440,23 @@ html:not([data-image-layout="side_by_side"]) .image-detail-creator {
     color: var(--text-muted);
 }
 
+.image-detail-creator-role,
+.image-detail-creator-count {
+    white-space: nowrap;
+}
+
+/* Narrow phones: the post count drops to its own line instead of splitting
+   "Original artist" in two. */
+@media (max-width: 480px) {
+    .image-detail-creator-count {
+        display: block;
+    }
+
+    .image-detail-creator-sep {
+        display: none;
+    }
+}
+
 .image-detail-creator-cta {
     display: inline-flex;
     align-items: center;

@@ -33,6 +33,9 @@
         ? $image->artist_name
         : ($image->user ? '@'.$image->user->username : 'Anonymous');
     $creatorRole = $image->hasArtistCredit() ? 'Original artist' : 'Uploader';
+    $creatorPosts = $image->hasArtistCredit()
+        ? \App\Support\ArtistFigures::for($image->artist_name)['posts']
+        : ($image->user ? \App\Support\ProfileFigures::for($image->user)['posts'] : null);
 @endphp
 
 @if ($creatorUrl)
@@ -61,7 +64,9 @@
     </span>
     <span class="image-detail-creator-text">
         <span class="image-detail-creator-name">{{ $creatorName }}</span>
-        <span class="image-detail-creator-role">{{ $creatorRole }}</span>
+        <span class="image-detail-creator-role">
+            {{ $creatorRole }}@if ($creatorPosts)<span class="image-detail-creator-count"><span class="image-detail-creator-sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{{ number_format($creatorPosts) }} {{ \Illuminate\Support\Str::plural('post', $creatorPosts) }}</span>@endif
+        </span>
     </span>
     @if ($creatorUrl)
         <span class="image-detail-creator-cta" aria-hidden="true">
