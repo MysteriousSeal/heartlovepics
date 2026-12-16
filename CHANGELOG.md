@@ -7,6 +7,14 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.60] - 2026-12-16
+
+### Changed
+- New favicon (heart in a square frame), redrawn as SVG and re-rendered to
+  `favicon.ico` (16/32/48), the 16 and 32 px PNGs, `favicon-512.png` and
+  `apple-touch-icon.png`. Favicon links now carry a `?v=filemtime` so
+  browsers pick up the change.
+
 ## [1.0.59] - 2026-12-16
 
 ### Added
