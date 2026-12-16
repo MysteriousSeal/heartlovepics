@@ -33,7 +33,18 @@ class VideoService
         $extension = strtolower($file->getClientOriginalExtension()) ?: 'bin';
         $name = Str::uuid().'.'.preg_replace('/[^a-z0-9]/', '', $extension);
 
-        return Storage::disk('local')->putFileAs(self::SOURCE_DIRECTORY, $file, $name);
+        $path = Storage::disk('local')->putFileAs(self::SOURCE_DIRECTORY, $file, $name);
+        $absolute = Storage::disk('local')->path($path);
+
+        // The website (e.g. www-data) saves this file, but the scheduled queue
+        // worker may run as another server user. The private disk would make it
+        // owner-only, so the worker couldn't read it ("Permission denied") or
+        // delete it after converting. Readable file, open staging folder; the
+        // folder is outside the web root and the file is removed once converted.
+        @chmod(dirname($absolute), 0777);
+        @chmod($absolute, 0644);
+
+        return $path;
     }
 
     /** @return array{duration: int, has_video: bool} */
