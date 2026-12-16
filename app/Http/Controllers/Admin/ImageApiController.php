@@ -8,6 +8,7 @@ use App\Services\TagService;
 use App\Support\HtmlSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class ImageApiController extends Controller
 {
@@ -94,15 +95,18 @@ class ImageApiController extends Controller
     }
 
     /**
-     * Partial metadata update for a post — description, tags, artist credit,
-     * NSFW flagging. Not a replacement for the full admin edit form: this
-     * intentionally can't touch the image files, title, or publish state.
+     * Partial metadata update for a post — title, description, tags, artist
+     * credit, NSFW flagging. Not a replacement for the full admin edit form:
+     * this intentionally can't touch the image files or publish state.
      * Artist links live on the Artist record now (see ArtistApiController),
      * not per-post — this only sets which artist a post credits.
      */
     public function update(Request $request, Image $image): JsonResponse
     {
         $validated = $request->validate([
+            // Changing the title regenerates the slug, as the admin edit form
+            // does: the post's URL (and this endpoint's key) change with it.
+            'title' => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string'],
             'alt_text' => ['sometimes', 'nullable', 'string', 'max:125'],
             'is_nsfw' => ['sometimes', 'boolean'],
@@ -112,6 +116,20 @@ class ImageApiController extends Controller
             'tags' => ['sometimes', 'array', 'max:10'],
             'tags.*' => ['string', 'max:50', 'regex:/^[\pL\pN\s\-]+$/u'],
         ]);
+
+        if (array_key_exists('title', $validated)) {
+            $validated['title'] = trim(preg_replace('/\s+/u', ' ', strip_tags($validated['title'])) ?? '');
+
+            if ($validated['title'] === '') {
+                throw ValidationException::withMessages([
+                    'title' => 'The title has no text left once HTML is removed.',
+                ]);
+            }
+
+            if ($validated['title'] !== $image->title) {
+                $validated['slug'] = Image::generateUniqueSlug($validated['title'], $image->id);
+            }
+        }
 
         if (array_key_exists('description', $validated)) {
             $validated['description'] = HtmlSanitizer::clean($validated['description']);
