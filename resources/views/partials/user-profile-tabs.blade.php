@@ -45,5 +45,14 @@
         >
             Stats
         </a>
+        @if (auth()->user()?->is_admin)
+            <a
+                href="{{ route('users.missing-info', $user) }}"
+                class="user-profile-tab {{ $activeTab === 'missing' ? 'active' : '' }}"
+            >
+                Missing info
+                <span class="user-profile-tab-count">{{ number_format($gapCounts['all'] ?? \App\Support\SeoGaps::query()->count()) }}</span>
+            </a>
+        @endif
     @endif
 </nav>
