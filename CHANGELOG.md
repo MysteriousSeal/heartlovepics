@@ -7,6 +7,20 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.51] - 2026-12-16
+
+### Changed
+- Journal entry page (`journals/show`) redesigned, full width: panel with
+  "Journal entry" eyebrow, large title, byline (avatar, author, date,
+  reading time, edited date), owner Edit/Delete in the byline, reading
+  typography for the body (headings, lists, quotes, links)
+- Footer: "Written by" author card (posts and entry counts, Follow for
+  signed-in visitors, View profile otherwise), Older / Newer entry links
+  (`rel=prev/next`), and "More from @member's journal" (3 entries)
+- Journal list rows extracted to `partials/journal-entry-row`, shared by
+  the profile journal tab and the entry page
+- Entry meta description uses the heading-free excerpt
+
 ## [1.0.50] - 2026-12-16
 
 ### Added
