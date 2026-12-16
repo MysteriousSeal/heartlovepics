@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Image;
 use App\Models\User;
+use App\Services\VideoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Process;
@@ -142,5 +143,17 @@ class VideoUploadTest extends TestCase
         ], ['Accept' => 'application/json'])
             ->assertUnprocessable()
             ->assertJsonPath('errors.video.0', fn ($message) => str_contains($message, '"holiday.mp4" is larger than this server accepts'));
+    }
+
+    public function test_the_original_upload_is_readable_by_the_queue_worker_user(): void
+    {
+        // The worker may run as a different server user than the website.
+        $path = app(VideoService::class)->storeSource(
+            new UploadedFile($this->dir.'/clip.mov', 'clip.mov', 'video/quicktime', null, true),
+        );
+        $absolute = Storage::disk('local')->path($path);
+
+        $this->assertSame('0644', substr(sprintf('%o', fileperms($absolute)), -4));
+        $this->assertSame('0777', substr(sprintf('%o', fileperms(dirname($absolute))), -4));
     }
 }

@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.58] - 2026-12-16
+
+### Fixed
+- Video conversion failed with "Permission denied" when the scheduled queue
+  worker runs as a different server user than the website: the original
+  upload was saved owner-only on the private disk. It is now saved readable
+  (0644) in a staging folder the worker can also clean up (0777;
+  `storage/app/private/video-uploads`, outside the web root, emptied as
+  videos finish). `VideoUploadTest`
+
 ## [1.0.57] - 2026-12-16
 
 ### Changed
