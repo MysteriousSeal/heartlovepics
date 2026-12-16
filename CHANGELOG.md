@@ -7,6 +7,14 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.0] - 2026-12-16
+
+### Changed
+- Post page creator card shows the post count next to the role
+  ("Original artist · 14 posts", or the uploader's public posts), from the
+  cached `ArtistFigures` / `ProfileFigures`. On phones under 480px the count
+  takes its own line.
+
 ## [1.0.63] - 2026-12-16
 
 ### Changed
