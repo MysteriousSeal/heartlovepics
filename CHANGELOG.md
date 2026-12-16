@@ -7,6 +7,33 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.49] - 2026-12-16
+
+### Changed
+- Profile header rebuilt as a masthead in the homepage panel style: banner,
+  round avatar overlapping it, eyebrow (member since, follows), name and
+  badges, Follow / Edit profile beside the name, figures (posts, views,
+  likes received, followers; `App\Support\ProfileFigures`, cached 5 min)
+  and a bio clamped to 3 lines with Read more (`profile-bio.js`)
+- Profile section tabs are an underlined bar joined to the masthead;
+  on phones they scroll sideways only, with the current tab brought into
+  view and faded edges
+- Profile posts: homepage toolbar (count, Latest / Most viewed / Most liked,
+  18+ switch), 18+ bar, 20 per page with infinite scroll and responsive
+  columns (was every post at once); cards credit the artist instead of
+  repeating the member's name
+- Journal tab: section header with entry count and New entry button, one
+  panel of entries with a date block, title, opening heading as subtitle,
+  2-line excerpt, reading time, "Edited" date, owner Edit link; latest entry
+  highlighted; whole row clickable
+- 18+ bar extracted to `partials/nsfw-gate` (homepage and profiles)
+
+### Fixed
+- Profile banners (member uploads, can be explicit) showed unblurred to
+  visitors who had not turned adult content on; now blurred until they do
+- Journal excerpts ran the opening heading into the first sentence and
+  joined bullet points without punctuation (`Journal::excerpt`)
+
 ## [1.0.48] - 2026-12-16
 
 ### Added

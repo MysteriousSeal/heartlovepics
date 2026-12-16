@@ -82,11 +82,4 @@
     @endif
 </section>
 
-<aside class="home-intro-gate" data-nsfw-cta @if ($showNsfw) hidden @endif aria-labelledby="home-intro-gate-title">
-    <span class="home-intro-gate-badge" aria-hidden="true">18+</span>
-    <p class="home-intro-gate-text">
-        <strong id="home-intro-gate-title">Most posts here are for adults.</strong>
-        They stay blurred until you confirm you're 18 or older.
-    </p>
-    <button type="button" class="btn home-intro-gate-button" data-nsfw-enable>Show adult content</button>
-</aside>
+@include('partials.nsfw-gate')

@@ -15,6 +15,7 @@ use App\Services\CollectionService;
 use App\Services\FollowService;
 use App\Services\GalleryActivityService;
 use App\Services\LikeService;
+use App\Services\SiteSettingsService;
 use App\Support\GalleryColumns;
 use App\Support\HtmlSanitizer;
 use App\Support\NsfwPreference;
@@ -29,25 +30,52 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    public function show(User $user, Request $request, LikeService $likes, BookmarkService $bookmarks, FollowService $follows, GalleryActivityService $activity): View
+    public function show(User $user, Request $request, LikeService $likes, BookmarkService $bookmarks, FollowService $follows, GalleryActivityService $activity, SiteSettingsService $settings): View|JsonResponse
     {
         $isOwner = $request->user()?->is($user) ?? false;
+        $sort = in_array($request->query('sort'), ['views', 'likes'], true) ? $request->query('sort') : 'latest';
 
+        // 20 per page with infinite scroll, like the homepage.
         $images = Image::query()
             ->where('user_id', $user->id)
             ->where('is_published', true)
             ->when(! $isOwner, fn ($query) => $query->where('is_private', false))
-            ->with('user')
+            ->with(['user', 'artist'])
             ->withCount(['likes', 'comments', 'bookmarks', 'additionalImages'])
+            ->when($sort === 'views', fn ($query) => $query->orderByDesc('views'))
+            ->when($sort === 'likes', fn ($query) => $query->orderByDesc('likes_count'))
             ->latest()
-            ->get();
+            ->orderByDesc('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        if ($images->currentPage() > 1 && $images->currentPage() > $images->lastPage()) {
+            abort(404);
+        }
 
         $likedMap = $likes->likedMapForImages($images, $request);
         $bookmarkMap = $bookmarks->bookmarkedMapForImages($images, $request);
-        $columns = GalleryColumns::distribute($images);
+        $offset = ($images->currentPage() - 1) * $images->perPage();
+        $columns = GalleryColumns::distribute($images, $offset);
         $showNsfw = NsfwPreference::isEnabled($request);
+        $ageConfirmed = NsfwPreference::hasAgeConfirmed($request);
+        // Every card here is by this member, so credit the artist, not the uploader.
+        $showGalleryAuthors = false;
+        $showGalleryArtists = $settings->showGalleryArtists();
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'html' => view('partials.gallery-items', compact('images', 'likedMap', 'bookmarkMap', 'showNsfw', 'showGalleryAuthors', 'showGalleryArtists') + [
+                    'cardHeading' => 'h3',
+                ])->render(),
+                'offset' => $offset,
+                'next_page_url' => $images->nextPageUrl(),
+                'has_more' => $images->hasMorePages(),
+            ]);
+        }
+
         $ogImage = $user->og_image_url ?? $activity->defaultOgImageUrl();
-        $uploadCount = $images->count();
+        $uploadCount = $images->total();
         $likedCount = $this->likedImagesCount($user);
         $bookmarkCount = $isOwner ? $this->bookmarkedImagesCount($user) : 0;
         $draftCount = $isOwner ? $this->draftImagesCount($user) : 0;
@@ -60,6 +88,10 @@ class ProfileController extends Controller
         return view('users.show', compact(
             'user',
             'images',
+            'sort',
+            'ageConfirmed',
+            'showGalleryAuthors',
+            'showGalleryArtists',
             'likedMap',
             'bookmarkMap',
             'columns',
