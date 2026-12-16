@@ -40,6 +40,8 @@ class UpdateProfileRequest extends FormRequest
                 $this->bioLengthRule(),
             ],
             'password' => ['nullable', 'confirmed', Password::defaults()],
+            // A hijacked session must not be able to lock the owner out.
+            'current_password' => ['nullable', 'required_with:password', 'current_password'],
         ];
     }
 

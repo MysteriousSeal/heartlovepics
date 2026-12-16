@@ -146,9 +146,17 @@
             <section class="profile-edit-card" aria-labelledby="profile-edit-security">
                 <header class="profile-edit-card-header">
                     <h2 id="profile-edit-security" class="profile-edit-card-title">Password</h2>
-                    <p class="profile-edit-card-desc">Optional — leave blank to keep your current password.</p>
+                    <p class="profile-edit-card-desc">Optional — leave blank to keep your current password. To change it, enter your current one too.</p>
                 </header>
                 <div class="profile-edit-card-body">
+                    <div class="form-group">
+                        <label for="current_password">Current password</label>
+                        <input type="password" id="current_password" name="current_password" class="form-control" autocomplete="current-password">
+                        @error('current_password')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <div class="profile-edit-password-grid">
                         <div class="form-group">
                             <label for="password">New password</label>

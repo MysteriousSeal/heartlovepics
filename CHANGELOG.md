@@ -7,6 +7,24 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.53] - 2026-12-16
+
+### Security
+- Stored XSS: JSON-LD blocks (post page, homepage, tag/artist/parody pages)
+  were printed with `JSON_UNESCAPED_SLASHES`, so a post title containing
+  `</script>` could inject a script for every visitor. All now add
+  `JSON_HEX_TAG | JSON_HEX_AMP`
+- Rate limiting (AppServiceProvider): sign-in on `/login` and
+  `/admin/login` (5/min per username+IP, 20/min per IP, shared), register
+  (10/h), comments/shouts/journal posts (10/min), uploads and profile/post
+  edits (30/h), likes/bookmarks/follows/collections/preferences (60/min),
+  admin API (120/min)
+- `SecurityHeaders` middleware on every response: `X-Frame-Options` +
+  `frame-ancestors 'self'` (clickjacking), `nosniff`, `Referrer-Policy`,
+  `Permissions-Policy`, HSTS over HTTPS
+- Changing the password requires the current password
+- `SecurityTest`
+
 ## [1.0.52] - 2026-12-16
 
 ### Added

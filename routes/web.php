@@ -49,8 +49,8 @@ Route::get('/changelog', [PageController::class, 'changelog'])->name('pages.chan
 // Contact page and submission routes are disabled — no route means /contact
 // 404s — but PageController::contact()/submitContact() and the contact.blade.php
 // view are kept in place in case the form comes back.
-Route::post('/preferences/nsfw', [PreferenceController::class, 'updateNsfw'])->name('preferences.nsfw');
-Route::post('/preferences/theme', [PreferenceController::class, 'updateTheme'])->name('preferences.theme');
+Route::post('/preferences/nsfw', [PreferenceController::class, 'updateNsfw'])->middleware('throttle:interactions')->name('preferences.nsfw');
+Route::post('/preferences/theme', [PreferenceController::class, 'updateTheme'])->middleware('throttle:interactions')->name('preferences.theme');
 Route::get('/tags/suggest', [TagController::class, 'suggest'])->name('tags.suggest');
 
 // Dev-only route to preview the styled 500 error page. Never exposed in production.
@@ -62,10 +62,10 @@ if (! app()->environment('production')) {
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store'])->name('register.submit');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register')->name('register.submit');
     Route::get('/register/suggest-username', [RegisterController::class, 'suggestUsername'])->name('register.suggest-username');
     Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->name('login.submit');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.submit');
 });
 
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');
@@ -77,29 +77,29 @@ Route::get('/users/{user}/bookmarks', [ProfileController::class, 'bookmarks'])->
 Route::get('/users/{user}/drafts', [ProfileController::class, 'drafts'])->middleware('auth')->name('users.drafts');
 Route::get('/journals/{journal}', [JournalController::class, 'show'])->name('journals.show');
 Route::get('/profile/upload', [UserImageController::class, 'create'])->name('profile.images.create');
-Route::post('/profile/upload', [UserImageController::class, 'store'])->name('profile.images.store');
+Route::post('/profile/upload', [UserImageController::class, 'store'])->middleware('throttle:uploads')->name('profile.images.store');
 
 Route::middleware('auth')->group(function () {
     Route::get('/users/{user}/stats', [ProfileController::class, 'stats'])->name('users.stats');
     Route::get('/users/{user}/missing-info', [ProfileController::class, 'missingInfo'])->name('users.missing-info');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile', [ProfileController::class, 'update'])->middleware('throttle:uploads')->name('profile.update');
     Route::get('/profile/check-username', [ProfileController::class, 'checkUsername'])->name('profile.check-username');
     Route::get('/profile/images/{image}/edit', [UserImageController::class, 'edit'])->name('profile.images.edit');
-    Route::put('/profile/images/{image}', [UserImageController::class, 'update'])->name('profile.images.update');
+    Route::put('/profile/images/{image}', [UserImageController::class, 'update'])->middleware('throttle:uploads')->name('profile.images.update');
     Route::patch('/profile/images/{image}/publish', [UserImageController::class, 'publish'])->name('profile.images.publish');
     Route::delete('/profile/images/{image}', [UserImageController::class, 'destroy'])->name('profile.images.destroy');
     Route::post('/profile/images/{image}/restore', [UserImageController::class, 'restore'])->name('profile.images.restore');
-    Route::post('/images/{slug}/bookmark', [BookmarkController::class, 'toggle'])->name('images.bookmark');
-    Route::post('/users/{user}/follow', [FollowController::class, 'toggle'])->name('users.follow');
-    Route::post('/users/{user}/shouts', [ShoutController::class, 'store'])->name('shouts.store');
+    Route::post('/images/{slug}/bookmark', [BookmarkController::class, 'toggle'])->middleware('throttle:interactions')->name('images.bookmark');
+    Route::post('/users/{user}/follow', [FollowController::class, 'toggle'])->middleware('throttle:interactions')->name('users.follow');
+    Route::post('/users/{user}/shouts', [ShoutController::class, 'store'])->middleware('throttle:posting')->name('shouts.store');
     Route::delete('/shouts/{shout}', [ShoutController::class, 'destroy'])->name('shouts.destroy');
-    Route::post('/collections', [CollectionController::class, 'store'])->name('collections.store');
+    Route::post('/collections', [CollectionController::class, 'store'])->middleware('throttle:interactions')->name('collections.store');
     Route::put('/collections/{collection}', [CollectionController::class, 'update'])->name('collections.update');
     Route::delete('/collections/{collection}', [CollectionController::class, 'destroy'])->name('collections.destroy');
-    Route::post('/collections/{collection}/images/{image}', [CollectionController::class, 'toggleImage'])->name('collections.images.toggle');
+    Route::post('/collections/{collection}/images/{image}', [CollectionController::class, 'toggleImage'])->middleware('throttle:interactions')->name('collections.images.toggle');
     Route::get('/profile/journal/create', [JournalController::class, 'create'])->name('profile.journal.create');
-    Route::post('/profile/journal', [JournalController::class, 'store'])->name('profile.journal.store');
+    Route::post('/profile/journal', [JournalController::class, 'store'])->middleware('throttle:posting')->name('profile.journal.store');
     Route::get('/profile/journal/{journal}/edit', [JournalController::class, 'edit'])->name('profile.journal.edit');
     Route::put('/profile/journal/{journal}', [JournalController::class, 'update'])->name('profile.journal.update');
     Route::delete('/profile/journal/{journal}', [JournalController::class, 'destroy'])->name('profile.journal.destroy');
@@ -124,13 +124,13 @@ Route::get('/artists/{artist}', [HomeController::class, 'artist'])->name('galler
 Route::get('/parodies', [HomeController::class, 'parodies'])->name('gallery.parodies');
 Route::get('/parody/{parody}', [HomeController::class, 'parody'])->name('gallery.parody');
 Route::get('/images/{slug}', [HomeController::class, 'show'])->name('images.show');
-Route::post('/images/{slug}/like', [LikeController::class, 'toggle'])->name('images.like');
-Route::post('/images/{slug}/comments', [CommentController::class, 'store'])->name('images.comments.store');
-Route::post('/comments/{comment}/like', [CommentLikeController::class, 'toggle'])->name('comments.like');
+Route::post('/images/{slug}/like', [LikeController::class, 'toggle'])->middleware('throttle:interactions')->name('images.like');
+Route::post('/images/{slug}/comments', [CommentController::class, 'store'])->middleware('throttle:posting')->name('images.comments.store');
+Route::post('/comments/{comment}/like', [CommentLikeController::class, 'toggle'])->middleware('throttle:interactions')->name('comments.like');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.submit');
 
     Route::middleware('admin')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

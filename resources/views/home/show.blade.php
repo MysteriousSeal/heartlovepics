@@ -36,7 +36,7 @@
 
     @if ($imageSchema ?? null)
         <script type="application/ld+json">
-            {!! json_encode($imageSchema, JSON_UNESCAPED_SLASHES) !!}
+            {!! json_encode($imageSchema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
         </script>
     @endif
 @endpush
