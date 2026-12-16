@@ -166,7 +166,7 @@
 @push('scripts')
     <script src="{{ asset('js/comments.js') }}" defer></script>
     <script src="{{ asset('js/image-detail-gallery.js') }}" defer></script>
-    <script src="{{ asset('js/lightbox.js') }}" defer></script>
+    <script src="{{ asset('js/lightbox.js') }}?v={{ config('app.version') }}" defer></script>
     {{-- Layout switch disabled (see the toolbar above). --}}
     {{-- <script src="{{ asset('js/image-detail-layout.js') }}" defer></script> --}}
     @if ($image->is_nsfw)

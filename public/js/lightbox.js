@@ -17,6 +17,9 @@
     let pan = null;
     let suppressClick = false;
     let activeTrigger = null;
+    // Focus goes back to the image on close either way; the focus ring is only
+    // wanted when the viewer was opened from the keyboard.
+    let openedWithKeyboard = false;
     /** @type {{ src: string, alt: string }[]} */
     let items = [];
     let currentIndex = 0;
@@ -168,7 +171,18 @@
         }
 
         updateNavVisibility();
-        activeTrigger?.focus();
+        if (activeTrigger) {
+            if (!openedWithKeyboard) {
+                const trigger = activeTrigger;
+                trigger.classList.add('is-focus-quiet');
+                trigger.addEventListener('blur', function () {
+                    trigger.classList.remove('is-focus-quiet');
+                }, { once: true });
+            }
+
+            activeTrigger.focus({ preventScroll: true });
+        }
+
         activeTrigger = null;
     }
 
@@ -192,6 +206,8 @@
         const trigger = event.target.closest('[data-lightbox-src]');
 
         if (trigger) {
+            // detail === 0: a keyboard "click" (Enter on a button/link).
+            openedWithKeyboard = event.detail === 0;
             openLightbox(trigger);
         }
     });
@@ -203,6 +219,7 @@
 
                 if (trigger) {
                     event.preventDefault();
+                    openedWithKeyboard = true;
                     openLightbox(trigger);
                 }
             }

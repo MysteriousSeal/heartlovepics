@@ -34,6 +34,11 @@
     }
 
     function applyNsfwVisibility(showNsfw) {
+        // The homepage "Show adult content" card only makes sense while hidden.
+        document.querySelectorAll('[data-nsfw-cta]').forEach(function (cta) {
+            cta.hidden = showNsfw;
+        });
+
         document.querySelectorAll('[data-is-nsfw="1"]').forEach(function (media) {
             const isDetailMedia = media.classList.contains('image-detail-media');
             const shouldShow = isDetailMedia ? ageConfirmed : showNsfw;
@@ -144,6 +149,17 @@
         }
 
         await savePreference(true);
+    });
+
+    document.querySelectorAll('[data-nsfw-enable]').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            if (!ageConfirmed) {
+                openModal();
+                return;
+            }
+
+            await savePreference(true);
+        });
     });
 
     confirmButton?.addEventListener('click', async function () {

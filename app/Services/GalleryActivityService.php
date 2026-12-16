@@ -158,10 +158,12 @@ class GalleryActivityService
 
     public function defaultOgImageUrl(): ?string
     {
-        return Cache::remember('gallery.default_og_image', self::CACHE_TTL_SECONDS, function () {
+        // Link previews sit outside the age gate: never an NSFW image.
+        return Cache::remember('gallery.default_og_image.sfw', self::CACHE_TTL_SECONDS, function () {
             $image = Image::query()
                 ->where('is_published', true)
                 ->where('is_private', false)
+                ->where('is_nsfw', false)
                 ->latest()
                 ->first();
 

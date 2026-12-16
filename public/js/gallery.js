@@ -18,27 +18,104 @@
     let hasMore = gallery.dataset.hasMore === 'true';
     let loading = false;
 
-    function getColumns() {
-        return gallery.querySelectorAll('.masonry-column');
+    // ---- Responsive masonry ------------------------------------------------
+    // The server renders 4 columns dealt round-robin (that's the no-JS layout).
+    // Here the cards are re-dealt into as many columns as the screen fits,
+    // each into the currently shortest column, so every column keeps filling
+    // as infinite scroll appends more.
+    function columnCountFor(width) {
+        if (width >= 1025) {
+            return 4;
+        }
+
+        return width >= 641 ? 3 : 2;
     }
 
-    function appendItems(html, offset) {
+    function itemsInServerOrder() {
+        const columns = Array.from(gallery.querySelectorAll('.masonry-column')).map((column) =>
+            Array.from(column.querySelectorAll(':scope > .masonry-item')));
+        const ordered = [];
+        const rows = Math.max(0, ...columns.map((column) => column.length));
+
+        for (let row = 0; row < rows; row += 1) {
+            columns.forEach((column) => {
+                if (column[row]) {
+                    ordered.push(column[row]);
+                }
+            });
+        }
+
+        return ordered;
+    }
+
+    const items = itemsInServerOrder();
+    let columns = [];
+    let heights = [];
+    let columnCount = 0;
+
+    function itemHeight(item) {
+        // Card height in column widths (cards are image-only); a small constant
+        // stands in for the gap.
+        return (parseFloat(item.dataset.ratio) || 1) + 0.08;
+    }
+
+    function place(item) {
+        let shortest = 0;
+
+        heights.forEach((height, index) => {
+            if (height < heights[shortest] - 0.001) {
+                shortest = index;
+            }
+        });
+
+        columns[shortest].appendChild(item);
+        heights[shortest] += itemHeight(item);
+    }
+
+    function layout() {
+        const count = columnCountFor(window.innerWidth);
+
+        if (count === columnCount) {
+            return;
+        }
+
+        columnCount = count;
+        gallery.replaceChildren();
+        columns = [];
+        heights = [];
+
+        for (let index = 0; index < count; index += 1) {
+            const column = document.createElement('div');
+            column.className = 'masonry-column';
+            gallery.appendChild(column);
+            columns.push(column);
+            heights.push(0);
+        }
+
+        items.forEach(place);
+    }
+
+    gallery.classList.add('masonry--js');
+    layout();
+
+    let resizeFrame = 0;
+    window.addEventListener('resize', () => {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(layout);
+    });
+
+    function appendItems(html) {
         const wrapper = document.createElement('div');
         wrapper.innerHTML = html.trim();
 
-        const items = wrapper.querySelectorAll('.masonry-item');
-        const columns = getColumns();
+        const newItems = Array.from(wrapper.querySelectorAll('.masonry-item'));
 
-        if (!columns.length) {
-            return 0;
-        }
-
-        items.forEach((item, index) => {
-            const column = columns[(offset + index) % columns.length];
-            column.appendChild(item);
+        newItems.forEach((item) => {
+            items.push(item);
+            place(item);
         });
 
-        return items.length;
+        return newItems.length;
     }
 
     async function loadMore() {
@@ -63,7 +140,7 @@
 
             const data = await response.json();
             const offset = Number(data.offset) || 0;
-            const appended = appendItems(data.html, offset);
+            const appended = appendItems(data.html);
 
             nextPageUrl = data.next_page_url || '';
             hasMore = data.has_more;

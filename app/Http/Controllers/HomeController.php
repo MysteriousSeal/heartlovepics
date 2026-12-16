@@ -431,18 +431,32 @@ class HomeController extends Controller
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
-                'html' => view('partials.gallery-items', compact('images', 'likedMap', 'bookmarkMap', 'showNsfw', 'showGalleryAuthors', 'showGalleryArtists'))->render(),
+                'html' => view('partials.gallery-items', compact('images', 'likedMap', 'bookmarkMap', 'showNsfw', 'showGalleryAuthors', 'showGalleryArtists') + [
+                    // Same heading level as the first page (see home/index.blade.php).
+                    'cardHeading' => $sort === 'latest' ? 'h3' : 'h2',
+                ])->render(),
                 'offset' => $offset,
                 'next_page_url' => $images->nextPageUrl(),
                 'has_more' => $images->hasMorePages(),
             ]);
         }
 
-        $activityStats = $activity->statsForLast24Hours();
-        $totalVisits = $visitCounter->total();
         $totalImages = $activity->totalPublishedImages();
         $lcpImage = $images->getCollection()->get(self::LCP_IMAGE_INDEX) ?? $images->first();
         $isFirstPage = $images->currentPage() === 1;
+        $isHome = $sort === 'latest' && $isFirstPage;
+        // The masthead (what the site is, its figures, top artists) heads the
+        // three main feeds: Latest, Most viewed, Most liked.
+        $showMasthead = in_array($sort, ['latest', 'views', 'likes'], true) && $isFirstPage;
+        $featuredArtists = $showMasthead ? $this->featuredArtists() : collect();
+        $homeStats = $showMasthead ? [
+            'artists' => Artist::query()
+                ->where('name', '!=', 'Anonymous')
+                ->whereHas('images', fn (Builder $query) => $query->publiclyVisible())
+                ->count(),
+            'tags' => Tag::query()->whereHas('images', fn (Builder $query) => $query->publiclyVisible())->count(),
+            'updated' => Image::query()->publiclyVisible()->max('created_at'),
+        ] : null;
         // Tag/artist/parody pages are landing pages: show the tags that most
         // often appear alongside, and use them in the meta description.
         $relatedTags = in_array($sort, ['tag', 'artist', 'parody'], true) && $images->total() > 0
@@ -463,7 +477,15 @@ class HomeController extends Controller
             $pageMeta['title'] = Str::replaceLast(' — HeartLovePics', " — Page {$page} — HeartLovePics", $pageMeta['title']);
             $pageMeta['description'] = "Page {$page} of {$images->lastPage()}. {$pageMeta['description']}";
         }
-        $pageMeta['og_image'] = $lcpImage?->direct_url ?? $activity->defaultOgImageUrl();
+        if ($isHome && $featuredArtists->isNotEmpty()) {
+            $pageMeta['description'] = 'Adult comics, transformation stories and parodies from '
+                .$featuredArtists->take(3)->pluck('name')->join(', ', ' and ')
+                .' and more. Every post credits its artist. Free to browse, 18+.';
+        }
+        // Link previews (Discord, X, iMessage…) sit outside the age gate, so
+        // they never use an NSFW image.
+        $sfwPreview = $images->getCollection()->first(fn (Image $image) => ! $image->is_nsfw);
+        $pageMeta['og_image'] = $sfwPreview?->direct_url ?? $activity->defaultOgImageUrl();
 
         // Only computed for the true homepage: real body text + internal links
         // for crawlers, not repeated on every sort/pagination variant.
@@ -487,9 +509,11 @@ class HomeController extends Controller
             'artistModel',
             'parodyName',
             'parodyModel',
-            'activityStats',
-            'totalVisits',
             'totalImages',
+            'featuredArtists',
+            'homeStats',
+            'isHome',
+            'showMasthead',
             'lcpImage',
             'isFirstPage',
             'pageMeta',
@@ -620,6 +644,19 @@ class HomeController extends Controller
     }
 
     /** @return \Illuminate\Database\Eloquent\Collection<int, Tag> */
+    /** Artists with the most public posts, for the homepage intro. */
+    private function featuredArtists(): Collection
+    {
+        return Artist::query()
+            ->where('name', '!=', 'Anonymous')
+            ->whereHas('images', fn (Builder $query) => $query->publiclyVisible())
+            ->withCount(['images' => fn (Builder $query) => $query->publiclyVisible()])
+            ->orderByDesc('images_count')
+            ->orderBy('name')
+            ->limit(6)
+            ->get();
+    }
+
     private function popularTags()
     {
         return Tag::query()
@@ -789,9 +826,9 @@ class HomeController extends Controller
 
         $sortMeta = [
             'latest' => [
-                'title' => 'Latest — HeartLovePics',
+                'title' => 'Adult Comics & Transformation Art — HeartLovePics',
                 'heading' => 'Latest posts',
-                'description' => 'Browse the latest images in HeartLovePics — a quiet collection of photos to explore, view, and like.',
+                'description' => 'Adult comics, transformation stories and parodies, each credited to the artist who drew it. Free to browse, 18+.',
                 'route' => 'home',
             ],
             'views' => [
