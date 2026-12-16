@@ -7,6 +7,14 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.55] - 2026-12-16
+
+### Added
+- Admin API: `PATCH /api/admin/images/{slug}` accepts `title` (HTML and
+  extra whitespace stripped, max 255). A changed title regenerates the slug
+  like the admin edit form (unique, numbered on clashes); the old URL then
+  404s. The response returns the new `slug`. `ImageApiTest`
+
 ## [1.0.54] - 2026-12-16
 
 ### Changed
