@@ -3,19 +3,50 @@
 namespace App\Http\Controllers;
 
 use App\Models\Journal;
+use App\Services\FollowService;
 use App\Support\HtmlSanitizer;
+use App\Support\ProfileFigures;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class JournalController extends Controller
 {
-    public function show(Journal $journal): View
+    public function show(Journal $journal, Request $request, FollowService $follows): View
     {
         $journal->load('user');
-        $canManage = $journal->canBeManagedBy(auth()->user());
+        $author = $journal->user;
+        $canManage = $journal->canBeManagedBy($request->user());
+        $isOwner = $request->user()?->is($author) ?? false;
 
-        return view('journals.show', compact('journal', 'canManage'));
+        $siblings = Journal::query()->where('user_id', $author->id)->whereKeyNot($journal->id);
+
+        // Entries can share a timestamp, so id breaks ties in both directions.
+        $older = (clone $siblings)
+            ->where(fn ($q) => $q->where('created_at', '<', $journal->created_at)
+                ->orWhere(fn ($q) => $q->where('created_at', $journal->created_at)->where('id', '<', $journal->id)))
+            ->orderByDesc('created_at')->orderByDesc('id')
+            ->first();
+        $newer = (clone $siblings)
+            ->where(fn ($q) => $q->where('created_at', '>', $journal->created_at)
+                ->orWhere(fn ($q) => $q->where('created_at', $journal->created_at)->where('id', '>', $journal->id)))
+            ->orderBy('created_at')->orderBy('id')
+            ->first();
+
+        $moreEntries = (clone $siblings)
+            ->whereKeyNot(array_filter([$older?->id, $newer?->id]))
+            ->latest()->orderByDesc('id')
+            ->take(3)
+            ->get();
+
+        $journalCount = Journal::where('user_id', $author->id)->count();
+        $figures = ProfileFigures::for($author);
+        $isFollowing = $follows->isFollowing($author, $request);
+
+        return view('journals.show', compact(
+            'journal', 'author', 'canManage', 'isOwner', 'older', 'newer',
+            'moreEntries', 'journalCount', 'figures', 'isFollowing',
+        ));
     }
 
     public function create(Request $request): View|RedirectResponse
