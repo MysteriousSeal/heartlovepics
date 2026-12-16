@@ -67,40 +67,10 @@
 @endif
 
 @section('content')
-    @include('partials.gallery-activity-bar', [
-        'activity' => $activityStats,
-        'totalVisits' => $totalVisits,
-        'totalImages' => $totalImages,
-        'showNsfw' => $showNsfw,
-        'ageConfirmed' => $ageConfirmed,
-    ])
-
     @include('partials.nsfw-age-modal')
 
-    @if (! in_array($sort ?? '', ['search', 'tag', 'artist', 'parody'], true))
-        <div class="gallery-heading-row">
-            <h1 class="gallery-heading">{{ $pageMeta['heading'] }}</h1>
-            <nav class="gallery-sort-buttons" aria-label="Sort posts">
-                <a
-                    href="{{ route('home') }}"
-                    class="gallery-sort-button {{ ($sort ?? '') === 'latest' ? 'active' : '' }}"
-                >
-                    Date
-                </a>
-                <a
-                    href="{{ route('gallery.views') }}"
-                    class="gallery-sort-button {{ ($sort ?? '') === 'views' ? 'active' : '' }}"
-                >
-                    Views
-                </a>
-                <a
-                    href="{{ route('gallery.likes') }}"
-                    class="gallery-sort-button {{ ($sort ?? '') === 'likes' ? 'active' : '' }}"
-                >
-                    Likes
-                </a>
-            </nav>
-        </div>
+    @if ($showMasthead ?? false)
+        @include('partials.home-intro')
     @endif
 
     @if (($sort ?? '') === 'search')
@@ -193,6 +163,8 @@
         @endif
     @endif
 
+    @include('partials.gallery-toolbar')
+
     @if (($sort ?? '') === 'following' && $images->isEmpty())
         @include('partials.empty-state-suggestions', [
             'message' => auth()->user()->following()->exists()
@@ -223,7 +195,7 @@
             data-has-more="{{ $images->hasMorePages() ? 'true' : 'false' }}"
             data-loaded-count="{{ $images->count() }}"
         >
-            @include('partials.gallery-columns', compact('columns', 'likedMap', 'bookmarkMap', 'lcpImage', 'isFirstPage', 'showNsfw', 'showGalleryAuthors', 'showGalleryArtists'))
+            @include('partials.gallery-columns', compact('columns', 'likedMap', 'bookmarkMap', 'lcpImage', 'isFirstPage', 'showNsfw', 'showGalleryAuthors', 'showGalleryArtists') + ['cardHeading' => ($isHome ?? false) ? 'h3' : 'h2'])
         </div>
 
         <div id="gallery-loader" class="gallery-loader {{ $images->hasMorePages() ? '' : 'hidden' }}">

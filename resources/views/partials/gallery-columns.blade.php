@@ -10,6 +10,7 @@
                 'showNsfw' => $showNsfw ?? false,
                 'showGalleryAuthors' => $showGalleryAuthors ?? true,
                 'showGalleryArtists' => $showGalleryArtists ?? false,
+                'cardHeading' => $cardHeading ?? 'h2',
             ])
         @endforeach
     </div>

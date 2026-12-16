@@ -7,6 +7,40 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.45] - 2026-12-16
+
+### Added
+- Homepage masthead (`partials/home-intro`) on the first page of Latest, Most
+  viewed and Most liked: title + lead, post/artist/tag figures, a "Top
+  artists" strip (avatars or name-coloured initials) and a slim 18+ bar
+  with a "Show adult content" button (`[data-nsfw-enable]` in
+  `nsfw-toggle.js`) that is hidden once the visitor opts in
+- `partials/gallery-toolbar`: feed heading with post count, text sort tabs
+  (Latest / Most viewed / Most liked) and a restyled 18+ switch, on every
+  gallery page
+- `tests/Feature/HomePageTest.php`
+
+### Changed
+- Gallery cards: image-first with an overlay caption (title, artist avatar
+  and name, page count, "New" for posts under a week old) and always-visible
+  views/likes/comments; Like/Save on hover; long strips cropped to 2:3
+- `gallery.js` lays cards out into 4/3/2 columns by width, each into the
+  shortest column, and re-lays out on resize
+- Homepage title/description describe the site; card titles are H3 under
+  the homepage H1
+- Public "Last 24 hours / All time" stats bar removed from gallery pages
+  (24-hour stats remain on the admin dashboard)
+
+### Fixed
+- Phones: infinite scroll only ever extended two of the four server-rendered
+  columns, so posts in the other two showed up very late
+- Link-preview (`og:image`) image could be an NSFW post on gallery pages;
+  it and the default preview image are now always SFW
+- Gallery bookmark buttons overflowed cards at tablet width
+- Lightbox: no focus ring on the post image after closing a viewer opened
+  with the mouse (keyboard users still get it); `lightbox.js` is now
+  cache-busted by version
+
 ## [1.0.44] - 2026-12-15
 
 ### Added
