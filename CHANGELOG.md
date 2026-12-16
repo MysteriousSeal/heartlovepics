@@ -7,6 +7,19 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.57] - 2026-12-16
+
+### Changed
+- Artist pages: the header now uses the profile masthead. Banner strip of
+  the artist's five most-viewed posts (adult posts only for visitors who
+  opted in; hue wash fallback), round avatar, "Artist · First post" line,
+  profile links as buttons, "Edit artist" for admins, description clamped
+  with Read more, and Posts / Views / Likes figures.
+  `App\Support\ArtistFigures` (cached 5 minutes; caches plain values only).
+- Popular / related tags on tag, artist and parody pages: small caps
+  heading with an "All tags" link and a rule, and chips that show how many
+  posts on the page use each tag.
+
 ## [1.0.56] - 2026-12-16
 
 ### Added
