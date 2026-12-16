@@ -46,13 +46,54 @@ class JournalApiController extends Controller
             'body' => $body,
         ]);
 
-        return response()->json([
+        return response()->json($this->present($journal), 201);
+    }
+
+    /**
+     * Edit an entry's title and/or body. Only the fields sent change; the
+     * body goes through the same sanitising as on create.
+     */
+    public function update(Request $request, Journal $journal): JsonResponse
+    {
+        $validated = $request->validate([
+            'title' => ['sometimes', 'required', 'string', 'max:'.Journal::TITLE_MAX_LENGTH],
+            'body' => ['sometimes', 'required', 'string', 'max:'.Journal::BODY_MAX_LENGTH],
+        ]);
+
+        if ($validated === []) {
+            throw ValidationException::withMessages([
+                'title' => 'Send at least one of title or body.',
+            ]);
+        }
+
+        if (array_key_exists('body', $validated)) {
+            $validated['body'] = HtmlSanitizer::clean($validated['body']);
+
+            if (HtmlSanitizer::isEmpty($validated['body'])) {
+                throw ValidationException::withMessages([
+                    'body' => 'The body has no text left once unsupported HTML is removed.',
+                ]);
+            }
+        }
+
+        $journal->update($validated);
+
+        return response()->json($this->present($journal->refresh()));
+    }
+
+    /** @return array<string, mixed> */
+    private function present(Journal $journal): array
+    {
+        $journal->loadMissing('user');
+
+        return [
             'id' => $journal->id,
             'title' => $journal->title,
             'body' => $journal->body,
-            'username' => $author->username,
+            'username' => $journal->user?->username,
             'url' => route('journals.show', $journal),
             'created_at' => $journal->created_at->toIso8601String(),
-        ], 201);
+            'updated_at' => $journal->updated_at->toIso8601String(),
+        ];
     }
 }

@@ -7,6 +7,15 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.52] - 2026-12-16
+
+### Added
+- Admin API: `PATCH /api/admin/journals/{id}` edits an entry's `title`
+  and/or `body` (only the fields sent change; body sanitised as on create).
+  401 without the token, 404 for an unknown id, 422 for an empty request,
+  an empty or too-long title, or a body with no text after sanitising.
+  Create and edit now both return `updated_at` as well
+
 ## [1.0.51] - 2026-12-16
 
 ### Changed

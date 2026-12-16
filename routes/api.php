@@ -24,4 +24,7 @@ Route::middleware('admin.api')->prefix('admin')->group(function () {
         ->name('api.admin.parodies.update');
     Route::get('/analytics', [AnalyticsApiController::class, 'index'])->name('api.admin.analytics.index');
     Route::post('/journals', [JournalApiController::class, 'store'])->name('api.admin.journals.store');
+    Route::patch('/journals/{journal}', [JournalApiController::class, 'update'])
+        ->whereNumber('journal')
+        ->name('api.admin.journals.update');
 });

@@ -77,4 +77,59 @@ class JournalApiTest extends TestCase
 
         $this->assertSame(0, Journal::count());
     }
+
+    private function makeJournal(): Journal
+    {
+        return Journal::create([
+            'user_id' => User::where('username', 'writer')->value('id'),
+            'title' => 'Original title',
+            'body' => '<p>Original body</p>',
+        ]);
+    }
+
+    public function test_patch_updates_only_the_fields_sent(): void
+    {
+        $journal = $this->makeJournal();
+
+        $this->withToken(self::TOKEN)->patchJson("/api/admin/journals/{$journal->id}", ['title' => 'New title'])
+            ->assertOk()
+            ->assertJson(['id' => $journal->id, 'title' => 'New title', 'body' => '<p>Original body</p>', 'username' => 'writer']);
+
+        $this->withToken(self::TOKEN)->patchJson("/api/admin/journals/{$journal->id}", [
+            'body' => '<p>New <em>body</em></p><script>alert(1)</script>',
+        ])->assertOk()->assertJson(['title' => 'New title']);
+
+        $journal->refresh();
+        $this->assertSame('New title', $journal->title);
+        $this->assertStringContainsString('<em>body</em>', $journal->body);
+        $this->assertStringNotContainsString('<script', $journal->body);
+    }
+
+    public function test_patch_requires_the_token_and_an_existing_entry(): void
+    {
+        $journal = $this->makeJournal();
+
+        $this->patchJson("/api/admin/journals/{$journal->id}", ['title' => 'Hacked'])->assertUnauthorized();
+        $this->withToken(self::TOKEN)->patchJson('/api/admin/journals/999999', ['title' => 'Nope'])->assertNotFound();
+
+        $this->assertSame('Original title', $journal->refresh()->title);
+    }
+
+    public function test_patch_rejects_empty_or_invalid_input(): void
+    {
+        $journal = $this->makeJournal();
+
+        $this->withToken(self::TOKEN)->patchJson("/api/admin/journals/{$journal->id}", [])
+            ->assertUnprocessable()->assertJsonValidationErrors('title');
+        $this->withToken(self::TOKEN)->patchJson("/api/admin/journals/{$journal->id}", ['title' => ''])
+            ->assertUnprocessable()->assertJsonValidationErrors('title');
+        $this->withToken(self::TOKEN)->patchJson("/api/admin/journals/{$journal->id}", ['title' => str_repeat('a', Journal::TITLE_MAX_LENGTH + 1)])
+            ->assertUnprocessable()->assertJsonValidationErrors('title');
+        $this->withToken(self::TOKEN)->patchJson("/api/admin/journals/{$journal->id}", ['body' => '<script>x</script>'])
+            ->assertUnprocessable()->assertJsonValidationErrors('body');
+
+        $journal->refresh();
+        $this->assertSame('Original title', $journal->title);
+        $this->assertSame('<p>Original body</p>', $journal->body);
+    }
 }
