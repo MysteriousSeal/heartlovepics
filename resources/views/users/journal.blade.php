@@ -21,13 +21,21 @@
 
         @include('partials.user-profile-tabs', compact('user', 'activeTab', 'uploadCount', 'likedCount', 'bookmarkCount', 'draftCount', 'journalCount', 'isOwner'))
 
-        <section class="user-profile-gallery">
+        <div class="gallery-toolbar profile-gallery-toolbar">
+            <div class="gallery-toolbar-heading">
+                <h2 class="gallery-toolbar-title">Journal</h2>
+                @if ($journals->isNotEmpty())
+                    <p class="gallery-toolbar-meta">{{ number_format($journals->count()) }} {{ \Illuminate\Support\Str::plural('entry', $journals->count()) }}<span aria-hidden="true"> · </span>Newest first</p>
+                @endif
+            </div>
             @if ($isOwner)
-                <div class="journal-list-actions">
-                    <a href="{{ route('profile.journal.create') }}" class="btn btn-primary btn-sm">New journal entry</a>
+                <div class="gallery-toolbar-controls journal-toolbar-actions">
+                    <a href="{{ route('profile.journal.create') }}" class="btn btn-primary btn-sm">New entry</a>
                 </div>
             @endif
+        </div>
 
+        <section class="user-profile-journal" aria-label="Journal entries">
             @if ($journals->isEmpty())
                 @include('partials.empty-state-suggestions', [
                     'message' => $isOwner
@@ -38,17 +46,46 @@
                         : [['label' => 'View ' . $user->username . '\'s images', 'url' => route('users.show', $user)]],
                 ])
             @else
-                <ul class="journal-list">
+                <ol class="journal-index">
                     @foreach ($journals as $journal)
-                        <li class="journal-item">
-                            <a href="{{ route('journals.show', $journal) }}" class="journal-item-title">{{ $journal->title }}</a>
-                            <time class="journal-item-date" datetime="{{ $journal->created_at->toIso8601String() }}">
-                                {{ $journal->created_at->format('F j, Y') }}
+                        <li class="journal-entry {{ $loop->first ? 'journal-entry--latest' : '' }}">
+                            <time class="journal-entry-date" datetime="{{ $journal->created_at->toIso8601String() }}">
+                                <span class="journal-entry-day">{{ $journal->created_at->format('j') }}</span>
+                                <span class="journal-entry-month">{{ $journal->created_at->format('M Y') }}</span>
                             </time>
-                            <p class="journal-item-excerpt">{{ \Illuminate\Support\Str::limit($journal->body_plain, 200) }}</p>
+
+                            <div class="journal-entry-body">
+                                @if ($loop->first)
+                                    <p class="journal-entry-eyebrow">Latest entry</p>
+                                @endif
+                                <h3 class="journal-entry-title">
+                                    <a href="{{ route('journals.show', $journal) }}" class="journal-entry-link">{{ $journal->title }}</a>
+                                </h3>
+                                @if ($journal->lead_heading && $journal->lead_heading !== $journal->title)
+                                    <p class="journal-entry-dek">{{ $journal->lead_heading }}</p>
+                                @endif
+                                @if ($journal->excerpt !== '')
+                                    <p class="journal-entry-excerpt">{{ \Illuminate\Support\Str::limit($journal->excerpt, 260) }}</p>
+                                @endif
+                                <p class="journal-entry-meta">
+                                    <span>{{ $journal->reading_minutes }} min read</span>
+                                    @if ($journal->updated_at->gt($journal->created_at->copy()->addMinute()))
+                                        <span aria-hidden="true">·</span>
+                                        <span>Edited {{ $journal->updated_at->format('M j') }}</span>
+                                    @endif
+                                    @if ($isOwner)
+                                        <span aria-hidden="true">·</span>
+                                        <a href="{{ route('profile.journal.edit', $journal) }}" class="journal-entry-edit">Edit<span class="sr-only"> {{ $journal->title }}</span></a>
+                                    @endif
+                                </p>
+                            </div>
+
+                            <span class="journal-entry-arrow" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </span>
                         </li>
                     @endforeach
-                </ul>
+                </ol>
             @endif
         </section>
     </section>
