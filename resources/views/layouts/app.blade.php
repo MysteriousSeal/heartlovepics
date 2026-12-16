@@ -134,6 +134,7 @@
     <script src="{{ asset('js/notifications-poll.js') }}" defer></script>
     <script src="{{ asset('js/toast.js') }}" defer></script>
     <script src="{{ asset('js/confirm-dialog.js') }}" defer></script>
+    <script src="{{ asset('js/video-previews.js') }}?v={{ filemtime(public_path('js/video-previews.js')) }}" defer></script>
     @stack('scripts')
 </body>
 </html>

@@ -25,6 +25,13 @@ class VideoService
 
     private const MAX_DIMENSION = 1920;
 
+    private const PREVIEW_DIRECTORY = 'videos/previews';
+
+    /** Gallery loop: the first seconds, silent, sized for a gallery card. */
+    public const PREVIEW_SECONDS = 5;
+
+    private const PREVIEW_WIDTH = 480;
+
     public function __construct(private ImageConversionService $images) {}
 
     /** Keep the original privately until the background job converts it. */
@@ -122,6 +129,42 @@ class VideoService
             @unlink($target);
 
             throw new RuntimeException('Video conversion failed: '.Str::limit(trim($result->errorOutput()), 500));
+        }
+
+        return ['path' => $path];
+    }
+
+    /**
+     * A tiny silent loop of the first PREVIEW_SECONDS for gallery cards, cut
+     * from the converted MP4 (already upright and web-safe).
+     *
+     * @return array{path: string} Path on the public disk.
+     */
+    public function makePreview(string $videoAbsolutePath): array
+    {
+        Storage::disk('public')->makeDirectory(self::PREVIEW_DIRECTORY);
+        $path = self::PREVIEW_DIRECTORY.'/'.Str::uuid().'.mp4';
+        $target = Storage::disk('public')->path($path);
+        $width = self::PREVIEW_WIDTH;
+
+        $result = Process::timeout(300)->run([
+            $this->binary('ffmpeg'), '-y', '-v', 'error',
+            '-i', $videoAbsolutePath,
+            '-t', (string) self::PREVIEW_SECONDS,
+            '-map', '0:v:0', '-an',
+            // Never upscale; even dimensions for H.264.
+            '-vf', "scale='min({$width},iw)':-2,scale=trunc(iw/2)*2:trunc(ih/2)*2,fps=30",
+            '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p',
+            '-profile:v', 'main',
+            '-movflags', '+faststart',
+            '-map_metadata', '-1',
+            $target,
+        ]);
+
+        if (! $result->successful() || ! is_file($target) || filesize($target) === 0) {
+            @unlink($target);
+
+            throw new RuntimeException('Preview clip failed: '.Str::limit(trim($result->errorOutput()), 500));
         }
 
         return ['path' => $path];

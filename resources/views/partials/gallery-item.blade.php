@@ -38,6 +38,22 @@
                         height="{{ $image->height }}"
                     @endif
                 >
+                @if ($image->video_preview_url)
+                    {{-- Silent loop of the video's start. No src until video-previews.js
+                         picks this card to play (a few at a time, never while blurred). --}}
+                    <video
+                        class="masonry-card-preview"
+                        data-preview-src="{{ $image->video_preview_url }}"
+                        muted
+                        loop
+                        playsinline
+                        disablepictureinpicture
+                        disableremoteplayback
+                        preload="none"
+                        aria-hidden="true"
+                        tabindex="-1"
+                    ></video>
+                @endif
                 @if ($image->isVideo())
                     <span class="masonry-card-play" aria-hidden="true">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg>

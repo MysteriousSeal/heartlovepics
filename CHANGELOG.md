@@ -7,6 +7,19 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.62] - 2026-12-16
+
+### Added
+- Gallery video loops. After conversion, `ProcessVideo` cuts the first
+  5 seconds into a silent 480px H.264 clip (`videos/previews/`, new
+  `images.video_preview_path`); a failed clip is logged and the post still
+  goes live. `public/js/video-previews.js` plays at most 3 visible clips on
+  desktop (1 on touch/narrow screens), nearest the middle of the screen,
+  plus the hovered card; never on blurred adult cards, with reduced motion
+  or data saver. Clips load only when picked (no src until then).
+- `php artisan videos:previews [--force]` backfills loops for existing
+  videos. `images:prune-trashed` deletes them with the post.
+
 ## [1.0.61] - 2026-12-16
 
 ### Changed

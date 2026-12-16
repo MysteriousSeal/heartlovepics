@@ -48,7 +48,12 @@
             if (shouldShow) {
                 media.classList.remove('is-nsfw');
                 media.querySelector('.nsfw-age-label')?.remove();
-                video?.play?.()?.catch(function () {});
+
+                // Gallery loops are started by video-previews.js, a few at a time.
+                if (isDetailMedia) {
+                    video?.play?.()?.catch(function () {});
+                }
+
                 return;
             }
 
@@ -109,6 +114,7 @@
             }
 
             applyNsfwVisibility(enabled);
+            document.dispatchEvent(new CustomEvent('nsfw-visibility-change'));
 
             return true;
         } catch (error) {
