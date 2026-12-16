@@ -118,8 +118,39 @@
         return newItems.length;
     }
 
+    // ---- Infinite scroll ----------------------------------------------------
+    // Load the next page while the shortest column still has about two
+    // screens of posts left below the viewport, so new cards are already in
+    // place by the time anyone scrolls to them. Checked on scroll and resize,
+    // and again after each page arrives (a short page may still leave a gap).
+    const PRELOAD_SCREENS = 2;
+    const RETRY_DELAY_MS = 3000;
+    let retryAfter = 0;
+
+    function shortestColumnBottom() {
+        let bottom = Infinity;
+
+        columns.forEach((column) => {
+            bottom = Math.min(bottom, column.getBoundingClientRect().bottom);
+        });
+
+        return bottom === Infinity ? gallery.getBoundingClientRect().bottom : bottom;
+    }
+
+    function nearTheEnd() {
+        const threshold = Math.max(1200, window.innerHeight * PRELOAD_SCREENS);
+
+        return shortestColumnBottom() - window.innerHeight < threshold;
+    }
+
+    function finish() {
+        loader?.classList.add('hidden');
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+    }
+
     async function loadMore() {
-        if (!hasMore || !nextPageUrl || loading) {
+        if (!hasMore || !nextPageUrl || loading || Date.now() < retryAfter) {
             return;
         }
 
@@ -143,34 +174,53 @@
             const appended = appendItems(data.html);
 
             nextPageUrl = data.next_page_url || '';
-            hasMore = data.has_more;
+            hasMore = Boolean(data.has_more) && Boolean(nextPageUrl);
             gallery.dataset.nextPage = nextPageUrl;
             gallery.dataset.hasMore = hasMore ? 'true' : 'false';
             gallery.dataset.loadedCount = String(offset + appended);
-
-            if (!hasMore) {
-                loader?.classList.add('hidden');
-                observer.disconnect();
-            }
         } catch (error) {
             console.error(error);
-            loader?.classList.add('hidden');
+            // Don't hammer the server on every scroll event after a failure.
+            retryAfter = Date.now() + RETRY_DELAY_MS;
+            setTimeout(check, RETRY_DELAY_MS);
         } finally {
             loading = false;
         }
+
+        if (!hasMore) {
+            finish();
+            return;
+        }
+
+        loader?.classList.add('hidden');
+        // Layout settles on the next frame; keep loading if still short.
+        requestAnimationFrame(check);
     }
 
-    const observer = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+    function check() {
+        if (hasMore && nearTheEnd()) {
             loadMore();
         }
-    }, {
-        rootMargin: '400px 0px',
-    });
+    }
+
+    let scrollFrame = 0;
+
+    function onScroll() {
+        if (scrollFrame) {
+            return;
+        }
+
+        scrollFrame = requestAnimationFrame(() => {
+            scrollFrame = 0;
+            check();
+        });
+    }
 
     if (hasMore) {
-        observer.observe(sentinel);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        check();
     } else {
-        loader?.classList.add('hidden');
+        finish();
     }
 })();
