@@ -15,7 +15,7 @@ use RuntimeException;
  */
 class VideoService
 {
-    public const MAX_KILOBYTES = 51200; // 50 MB
+    public const MAX_KILOBYTES = 102400; // 100 MB
 
     public const MIMES = ['mp4', 'mov', 'webm', 'mkv', 'm4v'];
 

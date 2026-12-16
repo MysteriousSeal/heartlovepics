@@ -48,7 +48,7 @@ class StoreImageRequest extends FormRequest
             'image.required_without' => 'Please select an image or a video to upload.',
             'image.prohibits' => 'A post is either images or one video, not both.',
             'video.mimes' => 'Allowed video formats: MP4, MOV, WebM, MKV, M4V.',
-            'video.max' => 'Videos may not be larger than 50 MB.',
+            'video.max' => 'Videos may not be larger than 100 MB.',
             'video.prohibits' => 'A video post can\'t have extra images.',
             'image.image' => 'The file must be a valid image.',
             'image.mimes' => 'Allowed formats: JPEG, PNG, GIF, WebP.',

@@ -366,7 +366,7 @@
     }
 
     // ---- One video instead of images (new posts only) ----------------------
-    const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+    const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
     let videoFile = null;
 
     function isVideoFile(file) {
@@ -395,12 +395,12 @@
         }
     }
 
-    // What this server's PHP accepts per file (may be lower than 50 MB).
+    // What this server's PHP accepts per file (may be lower than 100 MB).
     const serverMaxBytes = Number(dropZone.closest('form')?.dataset.serverMaxBytes) || Infinity;
 
     function setVideo(file) {
         if (file.size > MAX_VIDEO_BYTES) {
-            window.alert(`This video is ${formatBytes(file.size)}. Videos may not be larger than 50 MB.`);
+            window.alert(`This video is ${formatBytes(file.size)}. Videos may not be larger than 100 MB.`);
             return;
         }
 
