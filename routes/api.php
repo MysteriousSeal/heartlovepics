@@ -8,7 +8,7 @@ use App\Http\Controllers\Admin\ParodyApiController;
 use App\Http\Controllers\Admin\TagApiController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('admin.api')->prefix('admin')->group(function () {
+Route::middleware(['throttle:admin-api', 'admin.api'])->prefix('admin')->group(function () {
     Route::get('/tags', [TagApiController::class, 'index'])->name('api.admin.tags.index');
     Route::delete('/tags/{name}', [TagApiController::class, 'destroy'])
         ->where('name', '.*')

@@ -5,10 +5,14 @@ namespace App\Providers;
 use App\Models\Tag;
 use App\Services\CronLogService;
 use App\Services\NotificationService;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Symfony\Component\Mailer\Transport\Dsn;
 use Symfony\Component\Mailer\Transport\NativeTransportFactory;
 
@@ -32,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->configureRateLimiting();
+
         // PHP native mail transport (same stack as mail() / php.ini sendmail_path).
         Mail::extend('native', function (array $config = []) {
             return (new NativeTransportFactory)->create(
@@ -74,5 +80,35 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('footerPopularTags', $footerPopularTags);
         });
+    }
+
+    /**
+     * Abuse limits. Sign-in is keyed on username + IP so one attacker can't
+     * lock a member out from elsewhere, and spraying many usernames from one
+     * IP still hits the per-IP cap.
+     */
+    private function configureRateLimiting(): void
+    {
+        RateLimiter::for('login', function (Request $request) {
+            $username = Str::lower((string) $request->input('username'));
+
+            return [
+                Limit::perMinute(5)->by('login:'.$username.'|'.$request->ip()),
+                Limit::perMinute(20)->by('login-ip:'.$request->ip()),
+            ];
+        });
+
+        RateLimiter::for('register', fn (Request $request) => Limit::perHour(10)->by($request->ip()));
+
+        // Comments, shouts and journal posts.
+        RateLimiter::for('posting', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
+
+        RateLimiter::for('uploads', fn (Request $request) => Limit::perHour(30)->by($request->user()?->id ?: $request->ip()));
+
+        // Likes, bookmarks, follows, collections, preferences.
+        RateLimiter::for('interactions', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
+
+        // Admin API: a bad token costs an attacker; normal use stays well under.
+        RateLimiter::for('admin-api', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
     }
 }

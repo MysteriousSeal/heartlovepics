@@ -30,12 +30,12 @@
                     ],
                     'query-input' => 'required name=search_term_string',
                 ],
-            ], JSON_UNESCAPED_SLASHES) !!}
+            ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
         </script>
 
         @if ($imageListSchema ?? null)
             <script type="application/ld+json">
-                {!! json_encode($imageListSchema, JSON_UNESCAPED_SLASHES) !!}
+                {!! json_encode($imageListSchema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}
             </script>
         @endif
     @endif
@@ -44,7 +44,7 @@
 @if ($collectionSchema ?? null)
     @push('meta')
         <script type="application/ld+json">
-            {!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+            {!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
         </script>
     @endpush
 @endif

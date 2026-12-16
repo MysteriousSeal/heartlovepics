@@ -24,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'theme',
         ]);
 
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
         $middleware->web(append: [
             \App\Http\Middleware\RecordSiteVisit::class,
         ]);
