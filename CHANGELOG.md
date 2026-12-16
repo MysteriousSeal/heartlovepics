@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.48] - 2026-12-16
+
+### Added
+- Admin-only "Missing info" tab on an admin's own profile
+  (`/users/{user}/missing-info`): every post, by any author and including
+  drafts and private posts, with no description, no alt text or no tags.
+  Filters per gap with counts, unblurred thumbnails, an Edit link to the
+  admin editor, and stacked cards on phones. Page is `noindex`; logic in
+  `App\Support\SeoGaps`; `MissingInfoTabTest`
+
 ## [1.0.47] - 2026-12-16
 
 ### Fixed

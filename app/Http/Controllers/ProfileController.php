@@ -18,6 +18,7 @@ use App\Services\LikeService;
 use App\Support\GalleryColumns;
 use App\Support\HtmlSanitizer;
 use App\Support\NsfwPreference;
+use App\Support\SeoGaps;
 use App\Support\Sparkline;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -255,6 +256,52 @@ class ProfileController extends Controller
             'activeTab',
             'allTime',
             'trendCharts',
+        ) + $followData);
+    }
+
+    /**
+     * Admin only, on their own profile: every post (any author, drafts and
+     * private included) missing a description, alt text or tags.
+     */
+    public function missingInfo(User $user, Request $request, FollowService $follows, GalleryActivityService $activity): View
+    {
+        abort_unless($request->user()?->is($user) && $user->is_admin, 403);
+
+        $missing = array_key_exists((string) $request->query('missing'), SeoGaps::FILTERS)
+            ? (string) $request->query('missing')
+            : null;
+
+        $images = SeoGaps::query($missing)
+            ->with('user')
+            ->withCount('tags')
+            ->latest()
+            ->paginate(50)
+            ->withQueryString();
+
+        $gapCounts = SeoGaps::counts();
+        $isOwner = true;
+        $ogImage = $user->og_image_url ?? $activity->defaultOgImageUrl();
+        $uploadCount = $this->uploadedImagesCount($user, $request->user());
+        $likedCount = $this->likedImagesCount($user);
+        $bookmarkCount = $this->bookmarkedImagesCount($user);
+        $draftCount = $this->draftImagesCount($user);
+        $journalCount = $this->journalCount($user);
+        $activeTab = 'missing';
+        $followData = $this->profileFollowData($user, $request, $follows);
+
+        return view('users.missing-info', compact(
+            'user',
+            'images',
+            'missing',
+            'gapCounts',
+            'isOwner',
+            'ogImage',
+            'uploadCount',
+            'likedCount',
+            'bookmarkCount',
+            'draftCount',
+            'journalCount',
+            'activeTab',
         ) + $followData);
     }
 

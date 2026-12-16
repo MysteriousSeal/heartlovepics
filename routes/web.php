@@ -81,6 +81,7 @@ Route::post('/profile/upload', [UserImageController::class, 'store'])->name('pro
 
 Route::middleware('auth')->group(function () {
     Route::get('/users/{user}/stats', [ProfileController::class, 'stats'])->name('users.stats');
+    Route::get('/users/{user}/missing-info', [ProfileController::class, 'missingInfo'])->name('users.missing-info');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/profile/check-username', [ProfileController::class, 'checkUsername'])->name('profile.check-username');
