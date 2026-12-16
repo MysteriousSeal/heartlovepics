@@ -773,6 +773,7 @@ img {
     max-width: 34rem;
 }
 
+.auth-card h1,
 .auth-card h2 {
     font-size: 1.375rem;
     font-weight: 500;
@@ -868,6 +869,7 @@ img {
     flex-shrink: 0;
 }
 
+.user-profile-meta h1,
 .user-profile-meta h2 {
     font-size: 1.5rem;
     font-weight: 500;
@@ -1199,6 +1201,8 @@ img {
 
 .user-profile-tabs {
     display: flex;
+    /* Your own profile has six tabs: let them wrap rather than widen the page. */
+    flex-wrap: wrap;
     align-items: stretch;
     gap: 0.5rem;
     margin-top: 1.5rem;
@@ -6177,10 +6181,11 @@ button.btn {
     flex-wrap: wrap;
 }
 
-.page-header > :not(h2) {
+.page-header > :not(h1, h2) {
     margin-left: auto;
 }
 
+.page-header h1,
 .page-header h2 {
     font-size: 1.375rem;
     font-weight: 600;
@@ -10264,7 +10269,7 @@ a.admin-message-username:hover {
         align-items: flex-start;
     }
 
-    .page-header > :not(h2) {
+    .page-header > :not(h1, h2) {
         margin-left: 0;
     }
 }
@@ -12157,4 +12162,10 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
 .is-focus-quiet:focus,
 .is-focus-quiet:focus-visible {
     outline: none;
+}
+
+@media (max-width: 640px) {
+    .user-profile-tab {
+        padding: 0.625rem 0.875rem;
+    }
 }

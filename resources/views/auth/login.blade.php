@@ -5,7 +5,7 @@
 @section('content')
     <div class="auth-page">
         <div class="auth-card">
-            <h2>Sign in</h2>
+            <h1>Sign in</h1>
             <p class="auth-card-intro">Use your username to access your profile and likes.</p>
 
             @include('partials.flash')

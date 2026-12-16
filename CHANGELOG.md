@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.47] - 2026-12-16
+
+### Fixed
+- Phones: your own profile pages (six tabs) were 678px wide and scrolled
+  sideways; `.user-profile-tabs` now wraps, with tighter tabs at ≤640px
+- Pages without an H1 now promote their existing title: login, register,
+  user profiles, journal entries, new/edit journal, notifications, 404 and
+  500 (styles extended so they look unchanged); `.page-header > :not(h1, h2)`
+  keeps the title from being pushed right
+
 ## [1.0.46] - 2026-12-16
 
 ### Fixed

@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="page-header">
-        <h2>New journal entry</h2>
+        <h1>New journal entry</h1>
         <a href="{{ route('users.journal', auth()->user()) }}" class="btn btn-secondary">Back</a>
     </div>
 

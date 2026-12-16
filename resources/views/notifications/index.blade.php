@@ -9,7 +9,7 @@
         @include('partials.flash')
 
         <div class="notifications-header">
-            <h2 class="notifications-title">Notifications</h2>
+            <h1 class="notifications-title">Notifications</h1>
             @if ($unreadCount > 0)
                 <form action="{{ route('notifications.read-all') }}" method="POST" class="notifications-mark-all">
                     @csrf
