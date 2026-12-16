@@ -7,6 +7,18 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.59] - 2026-12-16
+
+### Added
+- Google Tag Manager container (`GTM-5FNWM4FV`) on public pages via
+  `partials/google-tag-manager`. Loaded only in production, never on admin
+  routes or for signed-in admins. The ID lives in
+  `services.google_tag_manager.id` (env `GTM_ID`; empty disables it).
+
+### Changed
+- Privacy policy now discloses Google Analytics and its cookies, with an
+  opt-out link; "Last updated" moved to December 16, 2026.
+
 ## [1.0.58] - 2026-12-16
 
 ### Fixed

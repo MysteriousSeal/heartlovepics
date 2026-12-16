@@ -14,7 +14,7 @@
                 public image-sharing gallery.
             </p>
             <div class="legal-meta">
-                <time class="legal-updated" datetime="2026-08-12">Last updated August 12, 2026</time>
+                <time class="legal-updated" datetime="2026-12-16">Last updated December 16, 2026</time>
                 <a href="{{ route('pages.terms') }}" class="legal-related-link">Terms of Use</a>
             </div>
         </header>
@@ -108,8 +108,15 @@
                         our servers.
                     </p>
                     <p>The site traffic data described under “Information We Collect” above is gathered
-                    directly by HeartLovePics, not by a third party. We do not use third-party advertising
-                    or analytics trackers, and we do not sell or share your data with data brokers.</p>
+                    directly by HeartLovePics. In addition, we use Google Analytics, loaded through Google
+                    Tag Manager, to understand how visitors use the Service in aggregate (pages viewed,
+                    approximate location, device and browser type, and how you arrived). Google sets its
+                    own cookies (such as <code>_ga</code>) for this and processes the data under the
+                    <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Google Privacy Policy</a>.
+                    You can opt out with Google's
+                    <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">browser add-on</a>
+                    or by blocking third-party scripts in your browser. We do not use third-party
+                    advertising trackers, and we do not sell or share your data with data brokers.</p>
                 </div>
             </section>
 
@@ -215,7 +222,9 @@
                     <p>
                         We do not sell your personal data. We do not use third-party advertising networks or
                         share your data with them. Your data may be accessed by service providers that host
-                        our infrastructure (such as our hosting provider), solely to operate the Service, and
+                        our infrastructure (such as our hosting provider) or measure site usage (Google
+                        Analytics, as described under “Cookies &amp; Local Storage”), solely to operate and
+                        improve the Service, and
                         may be disclosed if required by law or to protect the rights, safety, or property of
                         HeartLovePics or its users.
                     </p>

@@ -24,6 +24,7 @@
             // }
         })();
     </script>
+    @include('partials.google-tag-manager')
     @stack('preload')
     <title>@yield('title', 'HeartLovePics')</title>
     <meta name="description" content="@yield('meta_description', 'A quiet collection of images. Browse, view, and like photos on HeartLovePics.')">

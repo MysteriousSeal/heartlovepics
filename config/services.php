@@ -39,4 +39,10 @@ return [
         'token' => env('ADMIN_API_TOKEN'),
     ],
 
+    // Google Tag Manager container. Only loaded in production, on public
+    // pages, and never for signed-in admins. Set GTM_ID= (empty) to disable.
+    'google_tag_manager' => [
+        'id' => env('GTM_ID', 'GTM-5FNWM4FV'),
+    ],
+
 ];
