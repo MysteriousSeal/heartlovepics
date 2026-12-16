@@ -103,7 +103,20 @@ class AppServiceProvider extends ServiceProvider
         // Comments, shouts and journal posts.
         RateLimiter::for('posting', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
 
-        RateLimiter::for('uploads', fn (Request $request) => Limit::perHour(30)->by($request->user()?->id ?: $request->ip()));
+        // Uploads, post edits and profile saves. Admins aren't limited;
+        // members get a burst allowance plus an hourly ceiling.
+        RateLimiter::for('uploads', function (Request $request) {
+            if ($request->user()?->is_admin) {
+                return Limit::none();
+            }
+
+            $key = $request->user()?->id ?: $request->ip();
+
+            return [
+                Limit::perMinute(10)->by('uploads-min:'.$key),
+                Limit::perHour(200)->by('uploads-hour:'.$key),
+            ];
+        });
 
         // Likes, bookmarks, follows, collections, preferences.
         RateLimiter::for('interactions', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));

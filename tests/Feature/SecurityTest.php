@@ -109,4 +109,22 @@ class SecurityTest extends TestCase
 
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Brand-new-pass-456', $this->owner->fresh()->password));
     }
+
+    public function test_upload_limit_spares_admins_and_allows_member_bursts(): void
+    {
+        $route = '/profile';
+        $payload = ['username' => 'owner'];
+
+        foreach (range(1, 10) as $i) {
+            $this->actingAs($this->owner)->put($route, $payload)->assertRedirect();
+        }
+        $this->actingAs($this->owner)->put($route, $payload)->assertStatus(429);
+
+        $admin = User::factory()->create(['username' => 'boss']);
+        $admin->forceFill(['is_admin' => true])->save();
+
+        foreach (range(1, 15) as $i) {
+            $this->actingAs($admin)->put($route, ['username' => 'boss'])->assertRedirect();
+        }
+    }
 }

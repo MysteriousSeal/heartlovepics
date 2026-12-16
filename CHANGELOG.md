@@ -7,6 +7,13 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.54] - 2026-12-16
+
+### Changed
+- `uploads` rate limit (uploads, post edits, profile saves): admins are no
+  longer limited; members get 10 per minute and 200 per hour (was a shared
+  30 per hour, which blocked normal batch uploading)
+
 ## [1.0.53] - 2026-12-16
 
 ### Security
