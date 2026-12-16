@@ -7,6 +7,14 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.61] - 2026-12-16
+
+### Changed
+- Video uploads may now be up to 100 MB (`VideoService::MAX_KILOBYTES`
+  102400), with matching validation message, form hint and client-side
+  check. Servers need PHP `upload_max_filesize` >= 100M, `post_max_size`
+  above it, and nginx `client_max_body_size` to match.
+
 ## [1.0.60] - 2026-12-16
 
 ### Changed

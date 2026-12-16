@@ -70,7 +70,7 @@
             <p class="drop-zone-hint">
                 JPEG, PNG, GIF, WebP · Max 10 MB each · Multiple files allowed
                 @unless ($isEdit)
-                    <br>Or one video: MP4, MOV, WebM · Max 50 MB
+                    <br>Or one video: MP4, MOV, WebM · Max 100 MB
                 @endunless
             </p>
             <input
