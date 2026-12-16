@@ -7,6 +7,15 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.46] - 2026-12-16
+
+### Fixed
+- Infinite scroll loads ahead: `gallery.js` now fetches the next page while
+  the shortest column still has about two screens (min. 1200px) below the
+  viewport, re-checks after each page so it never stalls, can't be skipped
+  by fast scrolling, and waits 3s before retrying after a failed request
+  (replaces the IntersectionObserver on a sentinel under the tallest column)
+
 ## [1.0.45] - 2026-12-16
 
 ### Added
