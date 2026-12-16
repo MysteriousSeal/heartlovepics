@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Support\HtmlSanitizer;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
@@ -227,6 +227,43 @@ class Image extends Model
     public function getUrlAttribute(): string
     {
         return '/storage/'.$this->file_path;
+    }
+
+    public const VIDEO_PROCESSING = 'processing';
+
+    public const VIDEO_READY = 'ready';
+
+    public const VIDEO_FAILED = 'failed';
+
+    public function isVideo(): bool
+    {
+        return $this->media_type === 'video';
+    }
+
+    public function isPlayableVideo(): bool
+    {
+        return $this->isVideo() && $this->video_status === self::VIDEO_READY && $this->video_path;
+    }
+
+    public function getVideoUrlAttribute(): ?string
+    {
+        return $this->video_path ? '/storage/'.$this->video_path : null;
+    }
+
+    /** 84 → "1:24", 3725 → "1:02:05". */
+    public function getVideoDurationLabelAttribute(): ?string
+    {
+        if (! $this->video_duration) {
+            return null;
+        }
+
+        $hours = intdiv($this->video_duration, 3600);
+        $minutes = intdiv($this->video_duration % 3600, 60);
+        $seconds = $this->video_duration % 60;
+
+        return $hours > 0
+            ? sprintf('%d:%02d:%02d', $hours, $minutes, $seconds)
+            : sprintf('%d:%02d', $minutes, $seconds);
     }
 
     public function getThumbnailUrlAttribute(): string

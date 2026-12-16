@@ -17,7 +17,7 @@
             >
                 @csrf
                 @method('PUT')
-                @include('partials.image-form', ['image' => $image, 'allowImageUpload' => true, 'userUpload' => false])
+                @include('partials.image-form', ['image' => $image, 'allowImageUpload' => ! $image->isVideo(), 'userUpload' => false])
 
                 <p class="image-admin-meta">
                     Slug: <code>{{ $image->slug }}</code> ·
@@ -36,7 +36,7 @@
             </form>
         </div>
 
-        @include('partials.admin-image-preview', ['image' => $image, 'allowImageUpload' => true])
+        @include('partials.admin-image-preview', ['image' => $image, 'allowImageUpload' => ! $image->isVideo()])
     </div>
 @endsection
 
@@ -50,5 +50,5 @@
     <script src="{{ asset('js/admin-image-form.js') }}" defer></script>
     <script src="{{ asset('js/admin-image-field-limits.js') }}" defer></script>
     <script src="{{ asset('js/admin-image-tags.js') }}" defer></script>
-    <script src="{{ asset('js/additional-images.js') }}" defer></script>
+    <script src="{{ asset('js/additional-images.js') }}?v={{ filemtime(public_path('js/additional-images.js')) }}" defer></script>
 @endpush

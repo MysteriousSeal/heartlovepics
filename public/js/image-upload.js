@@ -14,6 +14,8 @@
     const token = document.querySelector('meta[name="csrf-token"]')?.content;
     let isSubmitting = false;
 
+    const hasVideo = () => Boolean(document.getElementById('video-input')?.files?.length);
+
     const countSelectedImages = () => {
         const mainCount = mainInput?.files?.length || 0;
         const additionalCount = additionalInput?.files?.length || 0;
@@ -79,7 +81,7 @@
 
     const uploadWithProgress = (formData, imageCount) => new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        const label = imageCount > 1 ? `${imageCount} images` : 'image';
+        const label = hasVideo() ? 'video' : (imageCount > 1 ? `${imageCount} images` : 'image');
 
         xhr.open('POST', form.action);
         xhr.setRequestHeader('X-CSRF-TOKEN', token);
@@ -140,7 +142,7 @@
             }
 
             const imageCount = countSelectedImages();
-            const label = imageCount > 1 ? `${imageCount} images` : 'image';
+            const label = hasVideo() ? 'video' : (imageCount > 1 ? `${imageCount} images` : 'image');
 
             if (typeof form.prepareForUpload === 'function') {
                 setProgress(0, `Processing ${label}…`);

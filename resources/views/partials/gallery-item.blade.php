@@ -38,6 +38,11 @@
                         height="{{ $image->height }}"
                     @endif
                 >
+                @if ($image->isVideo())
+                    <span class="masonry-card-play" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.5v13l11-6.5z"/></svg>
+                    </span>
+                @endif
                 @if ($image->is_nsfw)
                     <span class="stat-btn nsfw-stat-badge" aria-label="NSFW content">NSFW</span>
                 @endif
@@ -75,7 +80,12 @@
                                 <span class="masonry-card-person-name">{{ '@'.$image->user->username }}</span>
                             </span>
                         @endif
-                        @if ($pageCount > 1)
+                        @if ($image->isVideo())
+                            <span class="masonry-card-pages masonry-card-video">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+                                Video{{ $image->video_duration_label ? ' · '.$image->video_duration_label : '' }}
+                            </span>
+                        @elseif ($pageCount > 1)
                             <span class="masonry-card-pages">{{ $pageCount }} pages</span>
                         @endif
                         @if ($isNew)

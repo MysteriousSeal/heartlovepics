@@ -68,6 +68,12 @@ class ImageController extends Controller
 
     public function update(UpdateImageRequest $request, Image $image): RedirectResponse
     {
+        // A video post stays one video: no cover swap or extra pages.
+        if ($image->isVideo() && ($request->hasFile('image') || $request->hasFile('additional_images'))) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'image' => 'A video post can\'t have images added.',
+            ]);
+        }
         $isNsfw = $request->boolean('is_nsfw');
         $wasPublished = $image->is_published;
         $wasNsfw = $image->is_nsfw;

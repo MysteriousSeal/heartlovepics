@@ -15,7 +15,7 @@
             <form method="POST" action="{{ route('profile.images.update', $image) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
-                @include('partials.image-form', ['image' => $image, 'userUpload' => true])
+                @include('partials.image-form', ['image' => $image, 'userUpload' => true, 'allowImageUpload' => ! $image->isVideo()])
 
                 <p class="image-admin-meta">
                     Slug: <code>{{ $image->slug }}</code> ·
@@ -65,5 +65,5 @@
     <script src="{{ asset('js/admin-image-form.js') }}" defer></script>
     <script src="{{ asset('js/admin-image-field-limits.js') }}" defer></script>
     <script src="{{ asset('js/admin-image-tags.js') }}" defer></script>
-    <script src="{{ asset('js/additional-images.js') }}" defer></script>
+    <script src="{{ asset('js/additional-images.js') }}?v={{ filemtime(public_path('js/additional-images.js')) }}" defer></script>
 @endpush

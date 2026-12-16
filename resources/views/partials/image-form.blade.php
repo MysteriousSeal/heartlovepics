@@ -6,14 +6,24 @@
     $contentWarning = old('content_warning', $image->content_warning ?? '');
 @endphp
 
+@if ($isEdit && $image->isVideo())
+    <div class="form-group">
+        <label>Video</label>
+        <p class="form-hint">
+            This is a video post{{ $image->video_duration_label ? ' ('.$image->video_duration_label.')' : '' }}.
+            The video itself can't be replaced or mixed with images; edit the details below.
+        </p>
+    </div>
+@endif
+
 @if ($allowImageUpload)
     <div class="form-group">
-        <label>Images @unless($isEdit)<span style="color:#c44">*</span>@endunless</label>
+        <label>{{ $isEdit ? 'Images' : 'Images or video' }} @unless($isEdit)<span style="color:#c44">*</span>@endunless</label>
         <p class="form-hint">
             @if ($isEdit)
                 Drag tiles to reorder. The first image is the cover. Add more below (up to 100 total).
             @else
-                Drop all images here (up to 100). The first is the cover; the rest appear in the gallery.
+                Drop all images here (up to 100). The first is the cover; the rest appear in the gallery. Or drop one video instead.
             @endif
         </p>
 
@@ -56,12 +66,17 @@
         <input type="hidden" name="image_order" id="image-order-input" value="">
 
         <div class="drop-zone" id="drop-zone">
-            <p>Drag & drop images here, or <strong>click to browse</strong></p>
-            <p class="drop-zone-hint">JPEG, PNG, GIF, WebP · Max 10 MB each · Multiple files allowed</p>
+            <p>Drag & drop {{ $isEdit ? 'images' : 'images or a video' }} here, or <strong>click to browse</strong></p>
+            <p class="drop-zone-hint">
+                JPEG, PNG, GIF, WebP · Max 10 MB each · Multiple files allowed
+                @unless ($isEdit)
+                    <br>Or one video: MP4, MOV, WebM · Max 50 MB
+                @endunless
+            </p>
             <input
                 type="file"
                 id="image-files-picker"
-                accept="image/jpeg,image/png,image/gif,image/webp"
+                accept="image/jpeg,image/png,image/gif,image/webp{{ $isEdit ? '' : ',video/mp4,video/quicktime,video/webm,video/x-matroska,video/x-m4v,.mp4,.mov,.webm,.mkv,.m4v' }}"
                 multiple
                 @unless($isEdit) required @endunless
             >
@@ -69,6 +84,9 @@
 
         <input type="file" name="image" id="image-input" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
         <input type="file" name="additional_images[]" id="additional-images-input" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden>
+        @unless ($isEdit)
+            <input type="file" name="video" id="video-input" accept="video/*" hidden>
+        @endunless
         <input type="hidden" name="expected_file_count" id="expected-file-count-input" value="0">
 
         @error('image')
@@ -78,6 +96,9 @@
             <p class="form-error">{{ $message }}</p>
         @enderror
         @error('additional_images.*')
+            <p class="form-error">{{ $message }}</p>
+        @enderror
+        @error('video')
             <p class="form-error">{{ $message }}</p>
         @enderror
         @error('image_order')

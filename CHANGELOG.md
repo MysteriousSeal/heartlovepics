@@ -7,6 +7,42 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.56] - 2026-12-16
+
+### Added
+- Video posts. The upload form takes either images or one video (MP4, MOV,
+  WebM, MKV, M4V; max 50 MB). A poster frame is stored as the post's image
+  (`file_path`/`thumbnail_path`) so galleries, sharing previews and the
+  sitemap work unchanged. `App\Jobs\ProcessVideo` transcodes to H.264/AAC MP4
+  (max 1920px, faststart, metadata stripped) and deletes the original.
+  Requires ffmpeg/ffprobe on the server. New columns on `images`:
+  `media_type`, `video_path`, `video_source_path`, `video_status`,
+  `video_duration`. `VideoUploadTest`
+- Post page: video player that autoplays muted and loops, with controls;
+  NSFW videos stay blurred and paused until the 18+ opt-in. Shows a
+  "Preparing the video" state while converting. `og:video` tags for SFW
+  videos.
+- Gallery cards: centred play badge and "Video · m:ss" for video posts.
+- Scheduler: `queue:work --stop-when-empty` every minute (no overlap,
+  hidden from the cron log) to run background jobs.
+- Admin API: `GET /api/admin/artists/{name}`; `PATCH` now also accepts
+  `description` (HTML, sanitized; empty clears it) and `name` (rename,
+  unique; posts crediting the old name follow). Responses include
+  description, avatar URL, post count and page URL. `ArtistApiTest`
+- Admin API image responses include `media_type`, `video_url`,
+  `video_status` and `video_duration`.
+
+### Changed
+- Video posts can't get images added on edit (form and server).
+- Files rejected by PHP's upload limit now get a clear error naming the file
+  and the limit instead of "Please select an image"; the upload form checks
+  the server limit before sending. `App\Support\ServerUploadLimit`
+- `app.css` and the upload/NSFW scripts are cache-busted by file modified
+  time instead of the app version.
+
+### Fixed
+- Permanently pruned posts also delete their video files.
+
 ## [1.0.55] - 2026-12-16
 
 ### Added

@@ -22,7 +22,9 @@ class UploadCountGuard
             return;
         }
 
-        $received = ($request->hasFile('image') ? 1 : 0) + count($request->file('additional_images', []) ?? []);
+        $received = ($request->hasFile('image') ? 1 : 0)
+            + ($request->hasFile('video') ? 1 : 0)
+            + count($request->file('additional_images', []) ?? []);
 
         if ($received < $expected) {
             $validator->errors()->add(
