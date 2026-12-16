@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AnalyticsApiController;
 use App\Http\Controllers\Admin\ArtistApiController;
 use App\Http\Controllers\Admin\ImageApiController;
+use App\Http\Controllers\Admin\JournalApiController;
 use App\Http\Controllers\Admin\ParodyApiController;
 use App\Http\Controllers\Admin\TagApiController;
 use Illuminate\Support\Facades\Route;
@@ -22,4 +23,5 @@ Route::middleware('admin.api')->prefix('admin')->group(function () {
         ->where('name', '.*')
         ->name('api.admin.parodies.update');
     Route::get('/analytics', [AnalyticsApiController::class, 'index'])->name('api.admin.analytics.index');
+    Route::post('/journals', [JournalApiController::class, 'store'])->name('api.admin.journals.store');
 });

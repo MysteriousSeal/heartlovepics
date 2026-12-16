@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.50] - 2026-12-16
+
+### Added
+- Admin API: `POST /api/admin/journals` (admin API bearer token) posts a
+  journal entry as any member: `username`, `title` (max 150), `body` HTML
+  (max 10,000, sanitised like the member form). Refuses unknown or banned
+  members and bodies with no text left after sanitising; returns 201 with
+  the entry's id, title, body, username, url and created_at.
+  `JournalApiTest`
+
 ## [1.0.49] - 2026-12-16
 
 ### Changed
