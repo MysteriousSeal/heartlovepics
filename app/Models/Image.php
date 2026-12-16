@@ -250,6 +250,14 @@ class Image extends Model
         return $this->video_path ? '/storage/'.$this->video_path : null;
     }
 
+    /** Silent loop of the video's start for gallery cards, once converted. */
+    public function getVideoPreviewUrlAttribute(): ?string
+    {
+        return $this->isPlayableVideo() && $this->video_preview_path
+            ? '/storage/'.$this->video_preview_path
+            : null;
+    }
+
     /** 84 → "1:24", 3725 → "1:02:05". */
     public function getVideoDurationLabelAttribute(): ?string
     {

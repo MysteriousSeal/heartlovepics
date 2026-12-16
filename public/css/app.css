@@ -13513,12 +13513,45 @@ html[data-image-layout="side_by_side"] .image-detail-media-primary.image-detail-
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     pointer-events: none;
-    transition: transform 0.2s ease, background 0.2s ease;
+    transition: transform 0.2s ease, background 0.2s ease, opacity 0.35s ease;
 }
 
 .masonry-card:hover .masonry-card-play {
     background: rgba(0, 0, 0, 0.7);
     transform: translate(-50%, -50%) scale(1.06);
+}
+
+/* Gallery video loop: sits over the poster, fades in once frames arrive. */
+.masonry-card-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    background: transparent;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+}
+
+.masonry-card-preview.is-playing {
+    opacity: 1;
+}
+
+/* The motion already says "video": let the badge step aside while it plays. */
+.masonry-card-media.is-previewing .masonry-card-play {
+    opacity: 0;
+}
+
+.masonry-card-media.is-nsfw .masonry-card-preview {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .masonry-card-preview {
+        display: none;
+    }
 }
 
 .masonry-card-video {

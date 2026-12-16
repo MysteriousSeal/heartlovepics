@@ -87,6 +87,37 @@ class VideoUploadTest extends TestCase
         $this->get('/')->assertSee('Video · 0:03')->assertSee('masonry-card-play', false);
     }
 
+    public function test_a_short_silent_gallery_loop_is_made(): void
+    {
+        $this->upload()->assertOk();
+
+        $image = Image::firstOrFail();
+
+        Storage::disk('public')->assertExists($image->video_preview_path);
+        $clip = Storage::disk('public')->path($image->video_preview_path);
+        $probe = json_decode((string) shell_exec('ffprobe -v error -show_entries stream=codec_type,width:format=duration -of json '.escapeshellarg($clip)), true);
+
+        $this->assertSame(['video'], array_column($probe['streams'], 'codec_type'), 'The loop has no sound track.');
+        $this->assertLessThanOrEqual(480, $probe['streams'][0]['width']);
+        $this->assertLessThanOrEqual(VideoService::PREVIEW_SECONDS + 0.1, (float) $probe['format']['duration']);
+
+        // The card carries it without a src: video-previews.js loads it on demand.
+        $this->get('/')->assertSee('data-preview-src="/storage/'.$image->video_preview_path.'"', false);
+    }
+
+    public function test_the_backfill_command_makes_missing_loops(): void
+    {
+        $this->upload()->assertOk();
+
+        $image = Image::firstOrFail();
+        Storage::disk('public')->delete($image->video_preview_path);
+        $image->forceFill(['video_preview_path' => null])->save();
+
+        $this->artisan('videos:previews')->assertSuccessful();
+
+        Storage::disk('public')->assertExists($image->fresh()->video_preview_path);
+    }
+
     public function test_adult_video_does_not_autoplay_until_confirmed(): void
     {
         $this->upload(['is_nsfw' => '1'])->assertOk();
