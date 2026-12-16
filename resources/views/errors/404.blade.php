@@ -6,7 +6,7 @@
 @section('content')
     <section class="error-page">
         <p class="error-page-code" aria-hidden="true">404</p>
-        <h2 class="error-page-title">This page wandered off</h2>
+        <h1 class="error-page-title">This page wandered off</h1>
         <p class="error-page-text">
             The page you're looking for doesn't exist, was moved, or never made it here in the first place.
         </p>

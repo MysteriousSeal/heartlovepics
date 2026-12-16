@@ -20,7 +20,7 @@
 
         <div class="image-detail-info">
             <div class="image-detail-header">
-                <h2>{{ $journal->title }}</h2>
+                <h1>{{ $journal->title }}</h1>
             </div>
 
             <div class="image-detail-meta">

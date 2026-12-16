@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="page-header">
-        <h2>Edit journal entry</h2>
+        <h1>Edit journal entry</h1>
         <a href="{{ route('journals.show', $journal) }}" class="btn btn-secondary">Back to entry</a>
     </div>
 

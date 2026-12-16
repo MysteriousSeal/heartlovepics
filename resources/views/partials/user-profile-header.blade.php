@@ -21,7 +21,7 @@
 
         <div class="user-profile-meta">
             <div class="user-profile-identity">
-                <h2>{{ '@'.$user->username }}</h2>
+                <h1>{{ '@'.$user->username }}</h1>
                 <p class="user-profile-joined">Member since {{ $user->created_at->format('F j, Y') }}</p>
                 @php $profileBadges = \App\Support\ProfileBadges::for($user); @endphp
                 @if (! empty($profileBadges))
