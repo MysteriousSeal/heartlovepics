@@ -7,6 +7,12 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.0.63] - 2026-12-16
+
+### Changed
+- Gallery video loops: up to 10 play at once on desktop (was 3); touch and
+  narrow screens still play 1.
+
 ## [1.0.62] - 2026-12-16
 
 ### Added

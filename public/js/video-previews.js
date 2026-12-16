@@ -1,7 +1,7 @@
 /*
  * Gallery video loops. Each video card carries a short silent clip
  * (.masonry-card-preview, src kept in data-preview-src). Only a few play at
- * once: the ones nearest the middle of the screen (3 on desktop, 1 on touch
+ * once: the ones nearest the middle of the screen (10 on desktop, 1 on touch
  * or narrow screens), plus the card under the mouse. Everything else shows
  * its still poster. Blurred adult posts, reduced motion and data saver never
  * play. Cards added by infinite scroll are picked up automatically.
@@ -25,7 +25,7 @@
     let frame = 0;
 
     function maxPlaying() {
-        return coarsePointer.matches || window.innerWidth < 768 ? 1 : 3;
+        return coarsePointer.matches || window.innerWidth < 768 ? 1 : 10;
     }
 
     function media(video) {
