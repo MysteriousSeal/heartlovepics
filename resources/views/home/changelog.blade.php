@@ -24,6 +24,22 @@
                 <div class="changelog-entry-marker" aria-hidden="true"></div>
                 <div class="changelog-entry-card">
                     <header class="changelog-entry-heading">
+                        <span class="changelog-version">v1.0.56</span>
+                        <time class="changelog-date" datetime="2026-12-16">December 16, 2026</time>
+                    </header>
+                    <ul class="changelog-list">
+                        <li>
+                            <span class="changelog-tag changelog-tag-feature">New</span>
+                            <span class="changelog-text">Video posts. Upload one video (up to 50 MB) instead of images. It plays right on the post page, muted to start, and shows a play badge and its length in the gallery.</span>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <li class="changelog-entry">
+                <div class="changelog-entry-marker" aria-hidden="true"></div>
+                <div class="changelog-entry-card">
+                    <header class="changelog-entry-heading">
                         <span class="changelog-version">v1.0.53</span>
                         <time class="changelog-date" datetime="2026-12-16">December 16, 2026</time>
                     </header>

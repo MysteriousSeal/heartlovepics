@@ -32,6 +32,7 @@
                 action="{{ route('profile.images.store') }}"
                 enctype="multipart/form-data"
                 data-ajax-upload="1"
+                data-server-max-bytes="{{ \App\Support\ServerUploadLimit::bytes() }}"
             >
                 @csrf
                 @include('partials.image-form', ['userUpload' => true])
@@ -60,6 +61,6 @@
     <script src="{{ asset('js/admin-image-form.js') }}" defer></script>
     <script src="{{ asset('js/admin-image-field-limits.js') }}" defer></script>
     <script src="{{ asset('js/admin-image-tags.js') }}" defer></script>
-    <script src="{{ asset('js/additional-images.js') }}" defer></script>
-    <script src="{{ asset('js/image-upload.js') }}" defer></script>
+    <script src="{{ asset('js/additional-images.js') }}?v={{ filemtime(public_path('js/additional-images.js')) }}" defer></script>
+    <script src="{{ asset('js/image-upload.js') }}?v={{ filemtime(public_path('js/image-upload.js')) }}" defer></script>
 @endpush

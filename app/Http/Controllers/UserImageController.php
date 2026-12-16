@@ -4,16 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreImageRequest;
 use App\Http\Requests\UpdateImageRequest;
+use App\Jobs\ProcessVideo;
 use App\Models\Image;
 use App\Models\ImageFile;
 use App\Models\User;
 use App\Services\ImageConversionService;
 use App\Services\TagService;
+use App\Services\VideoService;
 use App\Support\HtmlSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UserImageController extends Controller
@@ -21,6 +24,7 @@ class UserImageController extends Controller
     public function __construct(
         private ImageConversionService $imageConversion,
         private TagService $tags,
+        private VideoService $videos,
     ) {}
 
     public function create(): View|RedirectResponse
@@ -38,7 +42,31 @@ class UserImageController extends Controller
             return $redirect;
         }
 
-        $converted = $this->imageConversion->storeAsWebp($request->file('image'));
+        $video = $request->file('video');
+        $videoSource = null;
+
+        try {
+            if ($video) {
+                // Poster now (fast), the MP4 conversion in the background.
+                $videoSource = $this->videos->storeSource($video);
+                $absolute = $this->videos->sourceAbsolutePath($videoSource);
+                $probe = $this->videos->probe($absolute);
+
+                if (! $probe['has_video']) {
+                    throw new \RuntimeException('This file has no video track.');
+                }
+
+                $converted = $this->videos->makePoster($absolute, $probe['duration']);
+            } else {
+                $converted = $this->imageConversion->storeAsWebp($request->file('image'));
+            }
+        } catch (\RuntimeException $exception) {
+            $this->videos->deleteSource($videoSource);
+
+            throw ValidationException::withMessages([
+                $video ? 'video' : 'image' => $exception->getMessage(),
+            ]);
+        }
 
         $isPublished = $this->resolvePublishedState($request);
 
@@ -61,7 +89,19 @@ class UserImageController extends Controller
         ]);
 
         $this->tags->syncForImage($image, $request->input('tags', []));
-        $this->storeAdditionalImages($image, $request->file('additional_images', []));
+
+        if ($video) {
+            $image->forceFill([
+                'media_type' => 'video',
+                'video_source_path' => $videoSource,
+                'video_status' => Image::VIDEO_PROCESSING,
+                'video_duration' => $probe['duration'] ?: null,
+            ])->save();
+
+            ProcessVideo::dispatch($image->id);
+        } else {
+            $this->storeAdditionalImages($image, $request->file('additional_images', []));
+        }
 
         if (! $isPublished && $request->user()) {
             if ($request->wantsJson()) {
@@ -108,6 +148,13 @@ class UserImageController extends Controller
     {
         $this->authorizeOwner($image);
         $this->authorizeCanPublishExisting($request, $image);
+
+        // A video post stays one video: no cover swap or extra pages.
+        if ($image->isVideo() && ($request->hasFile('image') || $request->hasFile('additional_images'))) {
+            throw ValidationException::withMessages([
+                'image' => 'A video post can\'t have images added.',
+            ]);
+        }
 
         $data = [
             'title' => $request->input('title'),
@@ -280,7 +327,7 @@ class UserImageController extends Controller
         }
     }
 
-    /** @param  array<int, \Illuminate\Http\UploadedFile|null>  $files */
+    /** @param  array<int, UploadedFile|null>  $files */
     private function storeAdditionalImages(Image $image, array $files): void
     {
         $files = array_values(array_filter($files));

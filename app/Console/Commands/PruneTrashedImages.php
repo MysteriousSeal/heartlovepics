@@ -35,6 +35,14 @@ class PruneTrashedImages extends Command
 
             Storage::disk('public')->delete($image->file_path);
 
+            if ($image->video_path) {
+                Storage::disk('public')->delete($image->video_path);
+            }
+
+            if ($image->video_source_path) {
+                Storage::disk('local')->delete($image->video_source_path);
+            }
+
             if ($image->thumbnail_path && $image->thumbnail_path !== $image->file_path) {
                 Storage::disk('public')->delete($image->thumbnail_path);
             }

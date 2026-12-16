@@ -33,6 +33,14 @@
         'imageAlt' => $image->seo_alt,
         'type' => 'article',
     ])
+    @if ($image->isPlayableVideo() && ! $image->is_nsfw)
+        <meta property="og:video" content="{{ url($image->video_url) }}">
+        <meta property="og:video:type" content="video/mp4">
+        @if ($image->width && $image->height)
+            <meta property="og:video:width" content="{{ $image->width }}">
+            <meta property="og:video:height" content="{{ $image->height }}">
+        @endif
+    @endif
 
     @if ($imageSchema ?? null)
         <script type="application/ld+json">
@@ -170,6 +178,6 @@
     {{-- Layout switch disabled (see the toolbar above). --}}
     {{-- <script src="{{ asset('js/image-detail-layout.js') }}" defer></script> --}}
     @if ($image->is_nsfw)
-        <script src="{{ asset('js/nsfw-toggle.js') }}" defer></script>
+        <script src="{{ asset('js/nsfw-toggle.js') }}?v={{ filemtime(public_path('js/nsfw-toggle.js')) }}" defer></script>
     @endif
 @endpush

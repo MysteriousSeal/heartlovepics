@@ -43,13 +43,17 @@
             const isDetailMedia = media.classList.contains('image-detail-media');
             const shouldShow = isDetailMedia ? ageConfirmed : showNsfw;
 
+            const video = media.querySelector('video');
+
             if (shouldShow) {
                 media.classList.remove('is-nsfw');
                 media.querySelector('.nsfw-age-label')?.remove();
+                video?.play?.()?.catch(function () {});
                 return;
             }
 
             media.classList.add('is-nsfw');
+            video?.pause?.();
 
             if (!media.querySelector('.nsfw-age-label')) {
                 const label = document.createElement('span');

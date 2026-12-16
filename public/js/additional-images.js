@@ -3,6 +3,7 @@
     const picker = document.getElementById('image-files-picker');
     const mainInput = document.getElementById('image-input');
     const additionalInput = document.getElementById('additional-images-input');
+    const videoInput = document.getElementById('video-input');
     const list = document.getElementById('upload-images-list');
     const orderInput = document.getElementById('image-order-input');
     const expectedFileCountInput = document.getElementById('expected-file-count-input');
@@ -364,8 +365,117 @@
         });
     }
 
+    // ---- One video instead of images (new posts only) ----------------------
+    const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+    let videoFile = null;
+
+    function isVideoFile(file) {
+        return file.type.startsWith('video/') || /\.(mp4|mov|webm|mkv|m4v)$/i.test(file.name);
+    }
+
+    function formatBytes(bytes) {
+        return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+    }
+
+    function clearVideo() {
+        videoFile = null;
+        setInputFiles(videoInput, []);
+        list.querySelector('.additional-images-item.is-video')?.remove();
+
+        if (!isEdit && allListItems().length === 0) {
+            picker.setAttribute('required', '');
+        }
+
+        if (expectedFileCountInput) {
+            expectedFileCountInput.value = String(selectedFiles.length);
+        }
+
+        if (resolution) {
+            resolution.textContent = '';
+        }
+    }
+
+    // What this server's PHP accepts per file (may be lower than 50 MB).
+    const serverMaxBytes = Number(dropZone.closest('form')?.dataset.serverMaxBytes) || Infinity;
+
+    function setVideo(file) {
+        if (file.size > MAX_VIDEO_BYTES) {
+            window.alert(`This video is ${formatBytes(file.size)}. Videos may not be larger than 50 MB.`);
+            return;
+        }
+
+        if (file.size > serverMaxBytes) {
+            window.alert(`This video is ${formatBytes(file.size)}, but this server only accepts ${formatBytes(serverMaxBytes)} per file.`);
+            return;
+        }
+
+        // A video post is the video alone: drop any images already chosen.
+        list.querySelectorAll('.additional-images-item').forEach((item) => item.remove());
+        selectedFiles = [];
+        setInputFiles(mainInput, []);
+        setInputFiles(additionalInput, []);
+
+        videoFile = file;
+        setInputFiles(videoInput, [file]);
+        picker.removeAttribute('required');
+
+        if (expectedFileCountInput) {
+            expectedFileCountInput.value = '1';
+        }
+
+        const item = document.createElement('div');
+        item.className = 'additional-images-item is-cover is-video';
+        const preview = document.createElement('video');
+        preview.muted = true;
+        preview.playsInline = true;
+        preview.preload = 'metadata';
+        preview.src = URL.createObjectURL(file);
+        item.appendChild(preview);
+
+        const badge = document.createElement('span');
+        badge.className = 'additional-images-badge';
+        badge.textContent = 'Video';
+        item.appendChild(badge);
+
+        const removeButton = document.createElement('button');
+        removeButton.type = 'button';
+        removeButton.className = 'additional-images-remove';
+        removeButton.setAttribute('aria-label', 'Remove this video');
+        removeButton.textContent = '×';
+        removeButton.addEventListener('click', () => {
+            URL.revokeObjectURL(preview.src);
+            clearVideo();
+        });
+        item.appendChild(removeButton);
+        list.appendChild(item);
+
+        if (typeof window.clearMainImageFile === 'function') {
+            window.clearMainImageFile();
+        }
+
+        preview.addEventListener('loadedmetadata', () => {
+            if (resolution) {
+                const seconds = Math.round(preview.duration || 0);
+                const length = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+                resolution.textContent = `Video · ${preview.videoWidth} × ${preview.videoHeight} · ${length} · ${formatBytes(file.size)}`;
+            }
+        });
+    }
+
     function addFiles(fileList) {
-        const incoming = Array.from(fileList).filter((file) => file.type.startsWith('image/'));
+        const all = Array.from(fileList);
+        const video = !isEdit && videoInput ? all.find(isVideoFile) : null;
+
+        if (video) {
+            setVideo(video);
+            return;
+        }
+
+        if (videoFile) {
+            clearVideo();
+        }
+
+        const incoming = all.filter((file) => file.type.startsWith('image/'));
         const room = maxNewFiles() - selectedFiles.length;
         const toAdd = incoming.slice(0, Math.max(0, room));
 

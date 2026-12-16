@@ -112,6 +112,6 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/nsfw-toggle.js') }}?v={{ config('app.version') }}" defer></script>
+    <script src="{{ asset('js/nsfw-toggle.js') }}?v={{ filemtime(public_path('js/nsfw-toggle.js')) }}" defer></script>
     <script src="{{ asset('js/gallery.js') }}?v={{ config('app.version') }}" defer></script>
 @endpush

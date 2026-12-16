@@ -16,6 +16,9 @@ Route::middleware(['throttle:admin-api', 'admin.api'])->prefix('admin')->group(f
     Route::get('/images', [ImageApiController::class, 'index'])->name('api.admin.images.index');
     Route::get('/images/{idOrSlug}', [ImageApiController::class, 'show'])->name('api.admin.images.show');
     Route::patch('/images/{image:slug}', [ImageApiController::class, 'update'])->name('api.admin.images.update');
+    Route::get('/artists/{name}', [ArtistApiController::class, 'show'])
+        ->where('name', '.*')
+        ->name('api.admin.artists.show');
     Route::patch('/artists/{name}', [ArtistApiController::class, 'update'])
         ->where('name', '.*')
         ->name('api.admin.artists.update');
