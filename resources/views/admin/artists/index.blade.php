@@ -197,21 +197,12 @@
                             </div>
 
                             <div class="admin-artist-links" data-label="Links">
-                                @if ($artist->deviantart_url)
-                                    <a href="{{ $artist->deviantart_url }}" class="admin-artist-link-chip" target="_blank" rel="noopener noreferrer nofollow">DeviantArt</a>
-                                @endif
-                                @if ($artist->furaffinity_url)
-                                    <a href="{{ $artist->furaffinity_url }}" class="admin-artist-link-chip" target="_blank" rel="noopener noreferrer nofollow">FurAffinity</a>
-                                @endif
-                                @if ($artist->patreon_url)
-                                    <a href="{{ $artist->patreon_url }}" class="admin-artist-link-chip" target="_blank" rel="noopener noreferrer nofollow">Patreon</a>
-                                @endif
-                                @if ($artist->pixiv_url)
-                                    <a href="{{ $artist->pixiv_url }}" class="admin-artist-link-chip" target="_blank" rel="noopener noreferrer nofollow">Pixiv</a>
-                                @endif
-                                @if ($artist->x_url)
-                                    <a href="{{ $artist->x_url }}" class="admin-artist-link-chip" target="_blank" rel="noopener noreferrer nofollow">X</a>
-                                @endif
+                                @foreach (\App\Support\PlatformIcons::linksFor($artist) as $platform => $link)
+                                    <a href="{{ $link['url'] }}" class="admin-artist-link-chip" target="_blank" rel="noopener noreferrer nofollow">
+                                        @include('partials.platform-icon', ['platform' => $platform, 'size' => 12])
+                                        {{ $link['label'] }}
+                                    </a>
+                                @endforeach
                                 @unless ($artist->hasLinks())
                                     <span class="admin-artist-links-empty">&mdash;</span>
                                 @endunless

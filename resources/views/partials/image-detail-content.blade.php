@@ -1,13 +1,7 @@
 @php
     $likers = $recentLikers ?? ['users' => collect(), 'others_count' => 0, 'total' => 0];
     $firstLiker = $likers['users']->first();
-    $artistProfiles = array_filter([
-        'deviantart' => ['DeviantArt', $image->artist?->deviantart_url],
-        'furaffinity' => ['FurAffinity', $image->artist?->furaffinity_url],
-        'pixiv' => ['Pixiv', $image->artist?->pixiv_url],
-        'x' => ['X', $image->artist?->x_url],
-        'patreon' => ['Patreon', $image->artist?->patreon_url],
-    ], fn (array $profile) => filled($profile[1]));
+    $artistProfiles = \App\Support\PlatformIcons::linksFor($image->artist);
     $viewCount = (int) $image->views;
     $commentCount = (int) ($image->comments_count ?? 0);
 @endphp
@@ -62,10 +56,10 @@
                 </div>
             </div>
             <div class="image-artist-card-links">
-                @foreach ($artistProfiles as $platform => [$site, $url])
-                    <a href="{{ $url }}" class="image-artist-platform image-artist-platform--{{ $platform }}" target="_blank" rel="noopener noreferrer nofollow">
-                        <span class="image-artist-platform-dot" aria-hidden="true"></span>
-                        {{ $site }}<span class="sr-only"> (opens in a new tab)</span>
+                @foreach ($artistProfiles as $platform => $link)
+                    <a href="{{ $link['url'] }}" class="image-artist-platform image-artist-platform--{{ $platform }}" target="_blank" rel="noopener noreferrer nofollow">
+                        @include('partials.platform-icon', ['platform' => $platform, 'size' => 16])
+                        {{ $link['label'] }}<span class="sr-only"> (opens in a new tab)</span>
                         <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false">
                             <path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
                         </svg>

@@ -3,13 +3,7 @@
     $bannerThumbnails = \App\Support\ArtistFigures::bannerThumbnails($artistName, \App\Support\NsfwPreference::isEnabled(request()));
     $firstPostAt = $figures['first_post_at'] ? \Illuminate\Support\Carbon::parse($figures['first_post_at']) : null;
     $isAdmin = (bool) auth()->user()?->is_admin;
-    $links = array_filter([
-        'DeviantArt' => $artist?->deviantart_url,
-        'FurAffinity' => $artist?->furaffinity_url,
-        'Pixiv' => $artist?->pixiv_url,
-        'X' => $artist?->x_url,
-        'Patreon' => $artist?->patreon_url,
-    ]);
+    $links = \App\Support\PlatformIcons::linksFor($artist);
 @endphp
 
 <header
@@ -55,9 +49,10 @@
 
             @if ($links || $isAdmin)
                 <div class="profile-masthead-actions artist-masthead-actions">
-                    @foreach ($links as $label => $url)
-                        <a href="{{ $url }}" class="btn btn-secondary artist-masthead-link" target="_blank" rel="noopener noreferrer nofollow">
-                            {{ $label }}
+                    @foreach ($links as $platform => $link)
+                        <a href="{{ $link['url'] }}" class="btn btn-secondary artist-masthead-link artist-masthead-link--{{ $platform }}" target="_blank" rel="noopener noreferrer nofollow">
+                            @include('partials.platform-icon', ['platform' => $platform, 'size' => 16])
+                            {{ $link['label'] }}
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
                             <span class="sr-only">(opens in a new tab)</span>
                         </a>
