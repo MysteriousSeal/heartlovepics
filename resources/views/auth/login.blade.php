@@ -1,16 +1,24 @@
 @extends('layouts.app')
 
-@section('title', 'Login — HeartLovePics')
+@section('title', 'Sign in — HeartLovePics')
+@section('robots', 'noindex, follow')
 
 @section('content')
-    <div class="auth-page">
-        <div class="auth-card">
-            <h1>Sign in</h1>
-            <p class="auth-card-intro">Use your username to access your profile and likes.</p>
+    <div class="auth-split">
+        @include('partials.auth-showcase', [
+            'heading' => 'Welcome back.',
+            'lead' => 'Your likes, bookmarks and the artists you follow are right where you left them.',
+        ])
 
-            @include('partials.flash')
+        <section class="auth-panel" aria-labelledby="auth-title">
+            <header class="auth-panel-head">
+                <h1 class="auth-panel-title" id="auth-title">Sign in</h1>
+                <p class="auth-panel-lead">Use your username and password.</p>
+            </header>
 
-            <form method="POST" action="{{ route('login.submit') }}" class="auth-form">
+            @include('partials.flash', ['hideFieldErrors' => true])
+
+            <form method="POST" action="{{ route('login.submit') }}" class="auth-panel-form" novalidate>
                 @csrf
 
                 <div class="form-group">
@@ -24,41 +32,41 @@
                         required
                         autofocus
                         autocomplete="username"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        @error('username') aria-invalid="true" aria-describedby="username-error" @enderror
                     >
                     @error('username')
-                        <p class="form-error">{{ $message }}</p>
+                        <p class="form-error" id="username-error">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        class="form-control"
-                        required
-                        autocomplete="current-password"
-                    >
+                    @include('partials.password-field', ['id' => 'password', 'autocomplete' => 'current-password'])
                     @error('password')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="form-group">
+                <div class="form-group auth-panel-remember">
                     <label class="form-check">
                         <input type="checkbox" name="remember" value="1" @checked(old('remember', true))>
                         Keep me signed in
                     </label>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+                <button type="submit" class="btn btn-primary btn-block auth-panel-submit">Sign in</button>
             </form>
 
-            <p class="auth-card-footer">
-                No account yet?
-                <a href="{{ route('register') }}">Create one</a>
+            <p class="auth-panel-switch">
+                New to HeartLovePics?
+                <a href="{{ route('register') }}">Create an account</a>
             </p>
-        </div>
+        </section>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/password-toggle.js') }}?v={{ filemtime(public_path('js/password-toggle.js')) }}" defer></script>
+@endpush

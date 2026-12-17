@@ -26,6 +26,8 @@
 
             const data = await response.json();
             input.value = data.username;
+            // Let the availability check (if on the page) run on the new name.
+            input.dispatchEvent(new Event('input', { bubbles: true }));
             input.focus();
         } catch (error) {
             console.error(error);

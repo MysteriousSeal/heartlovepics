@@ -7,6 +7,21 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.4] - 2026-12-17
+
+### Changed
+- Sign-in and create-account pages redesigned as a split card: a collage
+  of the most viewed safe-for-work posts with the pitch and site figures
+  (`App\Support\AuthShowcase`, cached 10 min as plain values), and the
+  form. Show/hide password (`partials/password-field`,
+  `public/js/password-toggle.js`), field hints, and errors shown once under
+  their field (`partials.flash` takes `hideFieldErrors`).
+
+### Added
+- `GET /register/check-username` (guest, `throttle:interactions`) for a
+  live availability check on sign-up, using the register rules. "Suggest
+  one" now re-runs the check.
+
 ## [1.1.3] - 2026-12-17
 
 ### Changed
