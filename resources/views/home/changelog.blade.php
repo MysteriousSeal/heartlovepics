@@ -24,6 +24,21 @@
                 <div class="changelog-entry-marker" aria-hidden="true"></div>
                 <div class="changelog-entry-card">
                     <header class="changelog-entry-heading">
+                        <span class="changelog-version">v1.1.4</span>
+                        <time class="changelog-date" datetime="2026-12-17">December 17, 2026</time>
+                    </header>
+                    <ul class="changelog-list">
+                        <li>
+                            <span class="changelog-tag changelog-tag-polish">Polish</span>
+                            <span class="changelog-text">Redesigned sign-in and create-account pages, with a show-password button and a live check that your chosen username is free.</span>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            <li class="changelog-entry">
+                <div class="changelog-entry-marker" aria-hidden="true"></div>
+                <div class="changelog-entry-card">
+                    <header class="changelog-entry-heading">
                         <span class="changelog-version">v1.1.3</span>
                         <time class="changelog-date" datetime="2026-12-17">December 17, 2026</time>
                     </header>

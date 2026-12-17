@@ -64,6 +64,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
     Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register')->name('register.submit');
     Route::get('/register/suggest-username', [RegisterController::class, 'suggestUsername'])->name('register.suggest-username');
+    Route::get('/register/check-username', [RegisterController::class, 'checkUsername'])->middleware('throttle:interactions')->name('register.check-username');
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.submit');
 });

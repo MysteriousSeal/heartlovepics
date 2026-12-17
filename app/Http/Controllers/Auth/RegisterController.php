@@ -8,7 +8,9 @@ use App\Models\User;
 use App\Support\UsernameGenerator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
 class RegisterController extends Controller
@@ -21,6 +23,19 @@ class RegisterController extends Controller
     public function suggestUsername(): JsonResponse
     {
         return response()->json(['username' => UsernameGenerator::generate()]);
+    }
+
+    /** Live "is this username free?" check for the sign-up form. */
+    public function checkUsername(Request $request): JsonResponse
+    {
+        $rules = (new RegisterRequest)->rules()['username'];
+        $validator = Validator::make(['username' => trim((string) $request->query('username'))], ['username' => $rules]);
+
+        if ($validator->fails()) {
+            return response()->json(['available' => false, 'message' => $validator->errors()->first('username')]);
+        }
+
+        return response()->json(['available' => true]);
     }
 
     public function store(RegisterRequest $request): RedirectResponse
