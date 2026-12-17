@@ -6,6 +6,8 @@
     $links = array_filter([
         'DeviantArt' => $artist?->deviantart_url,
         'FurAffinity' => $artist?->furaffinity_url,
+        'Pixiv' => $artist?->pixiv_url,
+        'X' => $artist?->x_url,
         'Patreon' => $artist?->patreon_url,
     ]);
 @endphp

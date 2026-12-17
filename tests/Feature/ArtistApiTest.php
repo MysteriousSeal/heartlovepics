@@ -92,4 +92,21 @@ class ArtistApiTest extends TestCase
 
         $this->assertDatabaseHas('artists', ['name' => 'Newcomer', 'description' => '<p>Hi</p>']);
     }
+
+    public function test_x_and_pixiv_links_are_saved_and_shown(): void
+    {
+        $this->withToken(self::TOKEN)->patchJson('/api/admin/artists/XChange-Pill', [
+            'x_url' => 'https://x.com/xchangepill',
+            'pixiv_url' => 'https://www.pixiv.net/users/12345',
+        ])->assertOk()
+            ->assertJsonPath('x_url', 'https://x.com/xchangepill')
+            ->assertJsonPath('pixiv_url', 'https://www.pixiv.net/users/12345');
+
+        $this->withToken(self::TOKEN)->patchJson('/api/admin/artists/XChange-Pill', ['x_url' => 'nope'])
+            ->assertUnprocessable()->assertJsonValidationErrors('x_url');
+
+        $this->get(route('gallery.artist', 'XChange-Pill'))->assertOk()
+            ->assertSee('href="https://x.com/xchangepill"', false)
+            ->assertSee('href="https://www.pixiv.net/users/12345"', false);
+    }
 }

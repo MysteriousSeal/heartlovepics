@@ -7,6 +7,15 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.1] - 2026-12-17
+
+### Added
+- Artist X and Pixiv links (`artists.x_url`, `artists.pixiv_url`): admin
+  add/edit forms and list chips, the admin artist API (`PATCH`/`GET
+  /api/admin/artists/{name}`) and image API artist object, the artist page
+  masthead and the post page "Support the artist" card (Pixiv blue; X
+  follows the text colour so it shows in both themes).
+
 ## [1.1.0] - 2026-12-16
 
 ### Changed

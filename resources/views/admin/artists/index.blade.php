@@ -109,6 +109,30 @@
                             maxlength="255"
                         >
                     </div>
+                    <div class="form-group">
+                        <label for="new-artist-pixiv">Pixiv</label>
+                        <input
+                            type="url"
+                            id="new-artist-pixiv"
+                            name="pixiv_url"
+                            class="form-control"
+                            value="{{ old('pixiv_url') }}"
+                            placeholder="https://www.pixiv.net/users/…"
+                            maxlength="255"
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="new-artist-x">X (Twitter)</label>
+                        <input
+                            type="url"
+                            id="new-artist-x"
+                            name="x_url"
+                            class="form-control"
+                            value="{{ old('x_url') }}"
+                            placeholder="https://x.com/…"
+                            maxlength="255"
+                        >
+                    </div>
                     <div class="admin-artist-add-submit">
                         <button type="submit" class="btn btn-primary">Add artist</button>
                     </div>
@@ -181,6 +205,12 @@
                                 @endif
                                 @if ($artist->patreon_url)
                                     <a href="{{ $artist->patreon_url }}" class="admin-artist-link-chip" target="_blank" rel="noopener noreferrer nofollow">Patreon</a>
+                                @endif
+                                @if ($artist->pixiv_url)
+                                    <a href="{{ $artist->pixiv_url }}" class="admin-artist-link-chip" target="_blank" rel="noopener noreferrer nofollow">Pixiv</a>
+                                @endif
+                                @if ($artist->x_url)
+                                    <a href="{{ $artist->x_url }}" class="admin-artist-link-chip" target="_blank" rel="noopener noreferrer nofollow">X</a>
                                 @endif
                                 @unless ($artist->hasLinks())
                                     <span class="admin-artist-links-empty">&mdash;</span>

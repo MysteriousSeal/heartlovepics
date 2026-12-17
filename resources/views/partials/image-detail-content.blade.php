@@ -4,6 +4,8 @@
     $artistProfiles = array_filter([
         'deviantart' => ['DeviantArt', $image->artist?->deviantart_url],
         'furaffinity' => ['FurAffinity', $image->artist?->furaffinity_url],
+        'pixiv' => ['Pixiv', $image->artist?->pixiv_url],
+        'x' => ['X', $image->artist?->x_url],
         'patreon' => ['Patreon', $image->artist?->patreon_url],
     ], fn (array $profile) => filled($profile[1]));
     $viewCount = (int) $image->views;
