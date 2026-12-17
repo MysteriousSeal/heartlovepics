@@ -11154,10 +11154,8 @@ a.image-detail-stat:hover {
     color: var(--text-muted);
 }
 
-.image-artist-platform-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    background: var(--platform);
+.image-artist-platform .platform-icon {
+    color: var(--platform);
 }
 
 .image-artist-platform--deviantart { --platform: #05cc47; }
@@ -13659,14 +13657,30 @@ html[data-image-layout="side_by_side"] .image-detail-media-primary.image-detail-
     gap: 0.375rem;
 }
 
-.artist-masthead-link svg {
+.artist-masthead-link svg:not(.platform-icon) {
     opacity: 0.6;
     transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
-.artist-masthead-link:hover svg {
+.artist-masthead-link:hover svg:not(.platform-icon) {
     opacity: 1;
     transform: translate(1px, -1px);
+}
+
+/* Brand marks (Simple Icons) for artist link platforms, in each brand's colour.
+   X is black/white, so it follows the text colour in both themes. */
+.platform-icon {
+    flex-shrink: 0;
+}
+
+.platform-icon--deviantart { color: #05cc47; }
+.platform-icon--furaffinity { color: #faaf3a; }
+.platform-icon--pixiv { color: #0096fa; }
+.platform-icon--x { color: var(--text); }
+.platform-icon--patreon { color: #ff424d; }
+
+.admin-artist-link-chip .platform-icon {
+    margin-right: 0.3125rem;
 }
 
 .artist-masthead-empty {

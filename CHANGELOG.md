@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.2] - 2026-12-17
+
+### Changed
+- Artist links show brand logos (Simple Icons 16.41.0, CC0) in each
+  brand's colour, X following the text colour: artist page masthead, post
+  page "Support the artist" card (replacing the coloured dot) and the admin
+  artists list. Platforms, labels, colours and paths live in
+  `App\Support\PlatformIcons`; `linksFor($artist)` replaces the three
+  hand-written link lists; icon partial `partials/platform-icon`.
+
 ## [1.1.1] - 2026-12-17
 
 ### Added
