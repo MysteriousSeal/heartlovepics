@@ -129,6 +129,38 @@
                 @enderror
             </div>
 
+            <div class="form-group">
+                <label for="artist-pixiv">Pixiv</label>
+                <input
+                    type="url"
+                    id="artist-pixiv"
+                    name="pixiv_url"
+                    class="form-control"
+                    value="{{ old('pixiv_url', $artist->pixiv_url) }}"
+                    placeholder="https://www.pixiv.net/users/12345"
+                    maxlength="255"
+                >
+                @error('pixiv_url')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="artist-x">X (Twitter)</label>
+                <input
+                    type="url"
+                    id="artist-x"
+                    name="x_url"
+                    class="form-control"
+                    value="{{ old('x_url', $artist->x_url) }}"
+                    placeholder="https://x.com/username"
+                    maxlength="255"
+                >
+                @error('x_url')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
+
             @php $postCount = $artist->images()->count(); @endphp
             <p class="admin-artist-edit-stats">
                 {{ number_format($postCount) }}

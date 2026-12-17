@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'avatar_path', 'description', 'deviantart_url', 'furaffinity_url', 'patreon_url'])]
+#[Fillable(['name', 'avatar_path', 'description', 'deviantart_url', 'furaffinity_url', 'patreon_url', 'x_url', 'pixiv_url'])]
 class Artist extends Model
 {
     /**
@@ -22,7 +22,8 @@ class Artist extends Model
 
     public function hasLinks(): bool
     {
-        return filled($this->deviantart_url) || filled($this->furaffinity_url) || filled($this->patreon_url);
+        return filled($this->deviantart_url) || filled($this->furaffinity_url) || filled($this->patreon_url)
+            || filled($this->x_url) || filled($this->pixiv_url);
     }
 
     public function hasAvatar(): bool

@@ -43,6 +43,8 @@ class ArtistController extends Controller
             'deviantart_url' => ['nullable', 'url', 'max:255'],
             'furaffinity_url' => ['nullable', 'url', 'max:255'],
             'patreon_url' => ['nullable', 'url', 'max:255'],
+            'x_url' => ['nullable', 'url', 'max:255'],
+            'pixiv_url' => ['nullable', 'url', 'max:255'],
         ]);
 
         if ($request->hasFile('avatar')) {
@@ -78,6 +80,8 @@ class ArtistController extends Controller
             'deviantart_url' => ['nullable', 'url', 'max:255'],
             'furaffinity_url' => ['nullable', 'url', 'max:255'],
             'patreon_url' => ['nullable', 'url', 'max:255'],
+            'x_url' => ['nullable', 'url', 'max:255'],
+            'pixiv_url' => ['nullable', 'url', 'max:255'],
         ]);
 
         if ($request->hasFile('avatar')) {
