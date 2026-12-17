@@ -12,6 +12,7 @@ use App\Services\ImageConversionService;
 use App\Services\TagService;
 use App\Services\VideoService;
 use App\Support\HtmlSanitizer;
+use App\Support\SeoGaps;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
@@ -131,9 +132,10 @@ class UserImageController extends Controller
     {
         abort_unless($image->user_id === auth()->id(), 403);
 
-        $image->load('additionalImages');
+        $image->load('additionalImages', 'tags', 'artist');
+        $missing = SeoGaps::missingFor($image);
 
-        return view('users.images.success', compact('image'));
+        return view('users.images.success', compact('image', 'missing'));
     }
 
     public function edit(Image $image): View

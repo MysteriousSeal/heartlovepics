@@ -594,77 +594,446 @@ img {
     background: var(--accent);
 }
 
-.upload-success {
-    max-width: 36rem;
+/* Upload success: the post as published, its link, and what would still
+   help people find it. Matches the post page and profile masthead. */
+.upload-done {
+    max-width: 64rem;
     margin: 0 auto;
 }
 
-.upload-success-card {
-    padding: 2rem;
-    border: 1px solid var(--border);
+.upload-done-card {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.upload-done-media {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    background: color-mix(in srgb, var(--text) 4%, var(--bg));
+    border-right: 1px solid var(--border);
+}
+
+.upload-done-preview {
+    position: relative;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+}
+
+.upload-done-frame {
+    position: relative;
+    max-width: 100%;
+}
+
+.upload-done-preview img,
+.upload-done-preview video {
+    display: block;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    max-height: 30rem;
+    object-fit: contain;
+    box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.35);
+}
+
+.upload-done-badges {
+    position: absolute;
+    top: 0.625rem;
+    left: 0.625rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    line-height: 1;
+}
+
+.upload-done-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    padding: 0.3125rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.62);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.upload-done-badge--nsfw {
+    background: #c0392b;
+}
+
+.upload-done-pages {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0 0 0.25rem;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.upload-done-pages li {
+    position: relative;
+    flex: 0 0 auto;
+    line-height: 0;
+}
+
+.upload-done-pages img {
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: cover;
+    border: 1px solid var(--border);
+}
+
+.upload-done-pages li:first-child img {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.upload-done-pages span {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    min-width: 1.125rem;
+    padding: 0.1875rem 0.25rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1;
     text-align: center;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.62);
 }
 
-.upload-success-eyebrow {
-    margin: 0 0 0.5rem;
-    font-size: 0.8125rem;
-    color: var(--text-muted);
+.upload-done-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 2rem 2.25rem;
+    min-width: 0;
+}
+
+.upload-done-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    --status: #2f8f5b;
+    color: var(--status);
 }
 
-.upload-success-title {
-    margin: 0 0 1.25rem;
-    font-size: 1.25rem;
+[data-theme='dark'] .upload-done-status {
+    --status: #5fc48a;
+}
+
+.upload-done-status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    color: #fff;
+    background: var(--status);
+    border-radius: 50%;
+}
+
+.upload-done-status.is-pending {
+    --status: var(--text-muted);
+}
+
+.upload-done-status.is-pending .upload-done-status-icon {
+    background: transparent;
+}
+
+.upload-done-status.is-error {
+    --status: #c0392b;
+}
+
+.upload-done-title {
+    margin: -0.5rem 0 0;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+.upload-done-lead {
+    margin: -0.625rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+.upload-done-link {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.upload-done-url {
+    flex: 1;
+    min-width: 0;
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    text-overflow: ellipsis;
+}
+
+.upload-done-url:focus {
+    color: var(--text);
+    border-color: var(--accent);
+    outline: none;
+}
+
+.upload-done-link .copy-link-btn {
+    flex-shrink: 0;
+    min-width: 6.5rem;
+}
+
+.upload-done-link .copy-link-btn.copied {
+    color: #2f8f5b;
+    border-color: #2f8f5b;
+}
+
+.upload-done-facts {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 1rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.upload-done-facts > div {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.75rem;
+}
+
+.upload-done-facts dt {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.upload-done-facts dd {
+    margin: 0;
+    font-size: 0.875rem;
     font-weight: 500;
 }
 
-.upload-success-thumb {
-    width: 10rem;
-    height: 10rem;
-    object-fit: cover;
-    border: 1px solid var(--border);
-    margin-bottom: 1rem;
+.upload-done-facts dd a {
+    color: var(--text);
+    text-decoration: none;
 }
 
-.upload-success-gallery {
+.upload-done-facts dd a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.upload-done-tags {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
+    gap: 0.375rem;
 }
 
-.upload-success-gallery-item {
-    width: 5rem;
-    height: 5rem;
-    overflow: hidden;
+.upload-done-tags .upload-done-tag {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s ease;
+}
+
+.upload-done-tags .upload-done-tag:hover {
+    text-decoration: none;
+    border-color: var(--accent);
+}
+
+.upload-done-checklist {
+    padding: 1rem 1.125rem;
+    background: var(--bg);
     border: 1px solid var(--border);
 }
 
-.upload-success-gallery-item:first-child {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
+.upload-done-checklist-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
 }
 
-.upload-success-gallery-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+.upload-done-checklist h2 {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
 }
 
-.upload-success-message {
-    margin: 0 0 1.5rem;
+.upload-done-checklist-count {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
     color: var(--text-muted);
 }
 
-.upload-success-actions {
+.upload-done-meter {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.25rem;
+    margin: 0.625rem 0 0.25rem;
+}
+
+.upload-done-meter span {
+    height: 3px;
+    background: var(--border);
+}
+
+.upload-done-meter span.is-done {
+    background: var(--accent);
+}
+
+.upload-done-checklist ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.upload-done-checklist li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0;
+}
+
+.upload-done-checklist li + li {
+    border-top: 1px solid var(--border);
+}
+
+.upload-done-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+}
+
+.upload-done-checklist li.is-done .upload-done-check {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.upload-done-check-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 0.0625rem;
+}
+
+.upload-done-check-text strong {
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.upload-done-check-text span {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.upload-done-checklist li.is-done .upload-done-check-text strong {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.upload-done-check-add {
+    flex-shrink: 0;
+    padding: 0.3125rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-hover);
+    text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.upload-done-check-add:hover {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+[data-theme='dark'] .upload-done-check-add {
+    color: var(--text);
+}
+
+.upload-done-actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem;
+    gap: 0.625rem;
+    margin-top: auto;
+}
+
+.upload-done-another {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-left: auto;
+}
+
+@media (max-width: 860px) {
+    .upload-done-card {
+        grid-template-columns: 1fr;
+    }
+
+    .upload-done-media {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .upload-done-preview img,
+    .upload-done-preview video {
+        max-height: 22rem;
+    }
+
+    .upload-done-body {
+        padding: 1.5rem 1.25rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .upload-done-media {
+        padding: 1rem;
+    }
+
+    .upload-done-actions .btn {
+        flex: 1 1 100%;
+        justify-content: center;
+        margin-left: 0;
+    }
 }
 
 .alt-text-recommended {

@@ -7,6 +7,17 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.3] - 2026-12-17
+
+### Changed
+- Upload success page (`users/images/success`) redesigned: two-column card
+  with a large preview (page strip, "N pages" / video / NSFW / private
+  badges, the video's gallery loop when ready), status (published, private,
+  video converting or failed), a copyable post link, artist / parody / tags,
+  and a "Help people find it" checklist from `SeoGaps::missingFor` whose
+  gaps link to the matching edit-form field. Fixes the off-centre thumbnail.
+  Old `.upload-success*` CSS replaced by `.upload-done*`.
+
 ## [1.1.2] - 2026-12-17
 
 ### Changed
