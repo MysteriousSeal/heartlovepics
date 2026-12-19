@@ -74,33 +74,7 @@
     @endif
 
     @if (($sort ?? '') === 'search')
-        <div class="search-results-header">
-            @if ($searchQuery)
-                <h1 class="search-results-title">Results for “{{ $searchQuery }}”</h1>
-                @if ($images->total() === 0)
-                    @include('partials.empty-state-suggestions', [
-                        'message' => 'No images matched your search.',
-                        'suggestions' => [
-                            ['label' => 'Browse the latest gallery', 'url' => route('home')],
-                            ['label' => 'Explore tags', 'url' => route('gallery.tags')],
-                            ['label' => 'Try random picks', 'url' => route('gallery.random')],
-                        ],
-                    ])
-                @else
-                    <p class="search-results-count">{{ number_format($images->total()) }} {{ \Illuminate\Support\Str::plural('image', $images->total()) }} found</p>
-                @endif
-            @else
-                <h1 class="search-results-title">Search the gallery</h1>
-                @include('partials.empty-state-suggestions', [
-                    'message' => 'Enter a title or description above to find images.',
-                    'suggestions' => [
-                        ['label' => 'Browse the latest gallery', 'url' => route('home')],
-                        ['label' => 'See most liked images', 'url' => route('gallery.likes')],
-                        ['label' => 'Explore tags', 'url' => route('gallery.tags')],
-                    ],
-                ])
-            @endif
-        </div>
+        @include('partials.search-header')
     @endif
 
     @if (($sort ?? '') === 'tag' && ($tag ?? null))
@@ -163,7 +137,10 @@
         @endif
     @endif
 
-    @include('partials.gallery-toolbar')
+    {{-- A search with no results has nothing to sort or unblur. --}}
+    @unless (($sort ?? '') === 'search' && $images->isEmpty())
+        @include('partials.gallery-toolbar')
+    @endunless
 
     @if (($sort ?? '') === 'following' && $images->isEmpty())
         @include('partials.empty-state-suggestions', [

@@ -12188,7 +12188,8 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
     border-left: 1px solid var(--border);
 }
 
-.gallery-toolbar--compact .gallery-nsfw-switch {
+.gallery-toolbar--compact .gallery-nsfw-switch,
+.gallery-toolbar--search .gallery-nsfw-switch {
     padding-left: 0;
     border-left: 0;
 }
@@ -14346,5 +14347,59 @@ html[data-image-layout="side_by_side"] .image-detail-media-primary.image-detail-
     .browse-ranking {
         grid-template-columns: 1fr;
         padding: 0.25rem 1rem 1rem;
+    }
+}
+
+/* ==== Search page masthead (partials/search-header) ===================== */
+.search-masthead .home-masthead-title {
+    overflow-wrap: anywhere;
+}
+
+.search-masthead .home-masthead-figure {
+    min-width: 0;
+}
+
+.browse-top > li {
+    display: flex;
+}
+
+/* Chips with an artist avatar or parody cover; same height as plain ones. */
+.related-tag--picture {
+    padding-block: 0.1875rem;
+    padding-left: 0.3125rem;
+}
+
+.related-tag--picture .home-artist-avatar img,
+.related-tag--picture .home-artist-initial {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.6875rem;
+    box-shadow: none;
+}
+
+/* Same label width on every row, so the chips line up. */
+.search-masthead .home-masthead-label {
+    min-width: 4.5rem;
+}
+
+.gallery-search.search-masthead-form {
+    flex: 0 1 22rem;
+    max-width: none;
+}
+
+@media (max-width: 640px) {
+    .gallery-search.search-masthead-form {
+        flex: none;
+        width: 100%;
+    }
+
+    .search-masthead-form .gallery-search-input {
+        height: 2.75rem;
+        font-size: 1rem;
+    }
+
+    .search-masthead-form .gallery-search-btn {
+        width: 2.75rem;
+        height: 2.75rem;
     }
 }
