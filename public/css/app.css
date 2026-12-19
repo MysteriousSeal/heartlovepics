@@ -13006,6 +13006,10 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
     overflow-x: auto;
 }
 
+.missing-info .gallery-pagination {
+    padding: 1.5rem;
+}
+
 .missing-info-table {
     width: 100%;
     border-collapse: collapse;
@@ -13063,6 +13067,7 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
     text-decoration: underline;
 }
 
+.missing-info-id,
 .missing-info-post-meta,
 .missing-info-author {
     font-size: 0.8125rem;
@@ -13076,6 +13081,13 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
 
 .missing-info-author {
     white-space: nowrap;
+}
+
+.missing-info-id {
+    width: 1%;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
 .missing-info-gaps {
@@ -13143,6 +13155,14 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
     .missing-info-table td {
         padding: 0;
         border: 0;
+    }
+
+    .missing-info-table .missing-info-id {
+        margin-bottom: 0.5rem;
+    }
+
+    .missing-info-id::before {
+        content: '#';
     }
 
     .missing-info-post {

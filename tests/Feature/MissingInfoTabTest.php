@@ -53,7 +53,7 @@ class MissingInfoTabTest extends TestCase
     public function test_admin_sees_posts_missing_description_alt_text_or_tags(): void
     {
         $this->makeImage('Complete Post');
-        $this->makeImage('No Description Post', ['description' => null]);
+        $noDescription = $this->makeImage('No Description Post', ['description' => null]);
         $this->makeImage('Blank Alt Post', ['alt_text' => '   ']);
         $this->makeImage('Untagged Post', [], tagged: false);
         $this->makeImage('Draft Without Alt', ['alt_text' => null, 'is_published' => false]);
@@ -62,6 +62,7 @@ class MissingInfoTabTest extends TestCase
 
         $response->assertOk()
             ->assertSee('No Description Post')
+            ->assertSee("<td class=\"missing-info-id\">{$noDescription->id}</td>", false)
             ->assertSee('Blank Alt Post')
             ->assertSee('Untagged Post')
             ->assertSee('Draft Without Alt')
@@ -93,5 +94,21 @@ class MissingInfoTabTest extends TestCase
         $this->actingAs($this->member)->get('/users/member/missing-info')->assertForbidden();
         $this->actingAs($this->member)->get('/users/boss/missing-info')->assertForbidden();
         $this->actingAs($this->admin)->get('/users/member/missing-info')->assertForbidden();
+    }
+
+    public function test_long_lists_use_the_site_pagination_and_keep_the_filter(): void
+    {
+        foreach (range(1, 51) as $i) {
+            $this->makeImage("Blank Alt {$i}", ['alt_text' => null]);
+        }
+
+        $this->actingAs($this->admin)->get('/users/boss/missing-info?missing=alt')
+            ->assertOk()
+            ->assertSee('class="gallery-pagination"', false)
+            ->assertSee('missing=alt&amp;page=2', false);
+
+        $this->actingAs($this->admin)->get('/users/boss/missing-info?missing=alt&page=2')
+            ->assertOk()
+            ->assertSee('aria-current="page">2</span>', false);
     }
 }
