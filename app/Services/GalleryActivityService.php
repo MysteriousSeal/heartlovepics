@@ -22,13 +22,6 @@ class GalleryActivityService
      */
     private const ACTIVITY_24H_CACHE_TTL_SECONDS = 30;
 
-    public function totalPublishedImages(): int
-    {
-        return Image::query()
-            ->where('is_published', true)
-            ->count();
-    }
-
     /** @return array{posts: int, likes: int, comments: int, views: int} */
     public function statsForLast24Hours(): array
     {

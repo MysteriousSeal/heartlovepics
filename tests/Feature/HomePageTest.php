@@ -6,6 +6,7 @@ use App\Models\Artist;
 use App\Models\Image;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -140,5 +141,28 @@ class HomePageTest extends TestCase
         $this->makeImage('First Post');
 
         $this->get('/random')->assertOk()->assertDontSee('<section class="home-masthead"', false);
+    }
+
+    public function test_post_total_leaves_out_private_posts(): void
+    {
+        $this->makeImage('Public Post');
+        $this->makeImage('Private Post', ['is_private' => true]);
+
+        $this->get('/')->assertOk()->assertViewHas('totalImages', 1);
+    }
+
+    public function test_homepage_stays_within_its_query_budget(): void
+    {
+        (new Artist)->forceFill(['name' => 'Busy Artist'])->save();
+        foreach (range(1, 5) as $i) {
+            $this->makeImage("Post {$i}", ['artist_name' => 'Busy Artist']);
+        }
+        $this->get('/')->assertOk()->assertSee('Busy Artist');
+
+        // Second visit: masthead and footer come from the cache, top artists included.
+        DB::enableQueryLog();
+        $this->get('/')->assertOk()->assertSee('<span class="home-artist-name">Busy Artist</span>', false);
+
+        $this->assertLessThanOrEqual(8, count(DB::getQueryLog()), collect(DB::getQueryLog())->pluck('query')->implode("\n"));
     }
 }

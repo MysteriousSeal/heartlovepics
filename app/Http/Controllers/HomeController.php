@@ -26,6 +26,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -44,6 +45,8 @@ class HomeController extends Controller
     private const SAME_AUTHOR_IMAGE_LIMIT = 4;
 
     private const SAME_ARTIST_IMAGE_LIMIT = 4;
+
+    private const MASTHEAD_CACHE_TTL_SECONDS = 300;
 
     public function __construct(private SiteSettingsService $settings) {}
 
@@ -444,22 +447,16 @@ class HomeController extends Controller
             ]);
         }
 
-        $totalImages = $activity->totalPublishedImages();
+        $totalImages = $images->total();
         $lcpImage = $images->getCollection()->get(self::LCP_IMAGE_INDEX) ?? $images->first();
         $isFirstPage = $images->currentPage() === 1;
         $isHome = $sort === 'latest' && $isFirstPage;
         // The masthead (what the site is, its figures, top artists) heads the
         // three main feeds: Latest, Most viewed, Most liked.
         $showMasthead = in_array($sort, ['latest', 'views', 'likes'], true) && $isFirstPage;
-        $featuredArtists = $showMasthead ? $this->featuredArtists() : collect();
-        $homeStats = $showMasthead ? [
-            'artists' => Artist::query()
-                ->where('name', '!=', 'Anonymous')
-                ->whereHas('images', fn (Builder $query) => $query->publiclyVisible())
-                ->count(),
-            'tags' => Tag::query()->whereHas('images', fn (Builder $query) => $query->publiclyVisible())->count(),
-            'updated' => Image::query()->publiclyVisible()->max('created_at'),
-        ] : null;
+        $masthead = $showMasthead ? $this->mastheadData() : null;
+        $featuredArtists = Artist::hydrate($masthead['featured_artists'] ?? []);
+        $homeStats = $masthead['stats'] ?? null;
         // Tag/artist/parody pages are landing pages: show the tags that most
         // often appear alongside, and use them in the meta description.
         $relatedTags = in_array($sort, ['tag', 'artist', 'parody'], true) && $images->total() > 0
@@ -492,12 +489,6 @@ class HomeController extends Controller
         $sfwPreview = $images->getCollection()->first(fn (Image $image) => ! $image->is_nsfw);
         $pageMeta['og_image'] = $sfwPreview?->direct_url ?? $activity->defaultOgImageUrl();
 
-        // Only computed for the true homepage: real body text + internal links
-        // for crawlers, not repeated on every sort/pagination variant.
-        $popularTags = $sort === 'latest' && $isFirstPage
-            ? $this->popularTags()
-            : collect();
-
         $imageListSchema = $sort === 'latest' && $isFirstPage
             ? $this->imageListSchema($images)
             : null;
@@ -527,7 +518,6 @@ class HomeController extends Controller
             'showGalleryAuthors',
             'showGalleryArtists',
             'ageConfirmed',
-            'popularTags',
             'imageListSchema',
             'relatedTags',
             'collectionSchema',
@@ -649,28 +639,35 @@ class HomeController extends Controller
         ];
     }
 
-    /** @return \Illuminate\Database\Eloquent\Collection<int, Tag> */
-    /** Artists with the most public posts, for the homepage intro. */
-    private function featuredArtists(): Collection
+    /**
+     * Figures and top artists for the homepage masthead. Cached as plain
+     * values: the cache can't hold Eloquent models.
+     *
+     * @return array{featured_artists: list<array<string, mixed>>, stats: array{artists: int, tags: int, updated: ?string}}
+     */
+    private function mastheadData(): array
     {
-        return Artist::query()
-            ->where('name', '!=', 'Anonymous')
-            ->whereHas('images', fn (Builder $query) => $query->publiclyVisible())
-            ->withCount(['images' => fn (Builder $query) => $query->publiclyVisible()])
-            ->orderByDesc('images_count')
-            ->orderBy('name')
-            ->limit(6)
-            ->get();
-    }
+        return Cache::remember('home.masthead', self::MASTHEAD_CACHE_TTL_SECONDS, function () {
+            $credited = Artist::query()
+                ->where('name', '!=', 'Anonymous')
+                ->whereHas('images', fn (Builder $query) => $query->publiclyVisible());
 
-    private function popularTags()
-    {
-        return Tag::query()
-            ->withCount(['images' => fn (Builder $query) => $query->publiclyVisible()])
-            ->whereHas('images', fn (Builder $query) => $query->publiclyVisible())
-            ->orderByDesc('images_count')
-            ->limit(12)
-            ->get();
+            return [
+                'featured_artists' => (clone $credited)
+                    ->withCount(['images' => fn (Builder $query) => $query->publiclyVisible()])
+                    ->orderByDesc('images_count')
+                    ->orderBy('name')
+                    ->limit(6)
+                    ->get()
+                    ->map(fn (Artist $artist) => $artist->getAttributes())
+                    ->all(),
+                'stats' => [
+                    'artists' => $credited->count(),
+                    'tags' => Tag::query()->whereHas('images', fn (Builder $query) => $query->publiclyVisible())->count(),
+                    'updated' => Image::query()->publiclyVisible()->max('created_at'),
+                ],
+            ];
+        });
     }
 
     private function publishedImagesQuery(): Builder
