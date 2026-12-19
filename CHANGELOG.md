@@ -7,6 +7,17 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.8] - 2026-12-19
+
+Run `php artisan migrate` when deploying this release.
+
+### Added
+- Indexes on `comments.image_id` and `images.created_at`. Feeds sorted by
+  newest no longer compute every post's counts to show 20 of them.
+
+### Fixed
+- `ExampleTest` sets up the test database.
+
 ## [1.1.7] - 2026-12-19
 
 Run `php artisan migrate` when deploying this release.
