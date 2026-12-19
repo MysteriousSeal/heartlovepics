@@ -100,7 +100,10 @@ class HomeController extends Controller
             )
             ->get();
 
-        return view('home.tags', compact('tags', 'sort'));
+        // Distinct posts: summing images_count would count a post once per tag.
+        $taggedPostTotal = Image::query()->publiclyVisible()->whereHas('tags')->count();
+
+        return view('home.tags', compact('tags', 'sort', 'taggedPostTotal'));
     }
 
     public function artists(Request $request): View
