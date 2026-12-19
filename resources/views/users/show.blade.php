@@ -70,7 +70,7 @@
                             ['label' => 'Explore tags', 'url' => route('gallery.tags')],
                         ]))
                         : [
-                            ['label' => 'Browse the latest gallery', 'url' => route('home')],
+                            ['label' => 'Browse the latest gallery', 'url' => route('gallery.latest')],
                             ['label' => 'See random picks', 'url' => route('gallery.random')],
                             ['label' => 'Explore tags', 'url' => route('gallery.tags')],
                         ],

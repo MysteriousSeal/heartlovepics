@@ -12569,7 +12569,7 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
         width: 100%;
     }
 
-    /* Phones: title, then tabs and switch on one line along the hairline. */
+    /* Phones: title, then the controls along the hairline. */
     .gallery-toolbar {
         row-gap: 0;
     }
@@ -12600,6 +12600,28 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
     .gallery-nsfw-switch {
         padding-left: 0;
         border-left: 0;
+    }
+
+    /* Four tabs need the full width, so the switch moves up beside the title. */
+    .gallery-toolbar--sortable .gallery-toolbar-controls {
+        display: contents;
+    }
+
+    .gallery-toolbar--sortable .gallery-toolbar-heading {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+
+    .gallery-toolbar--sortable .gallery-nsfw-switch {
+        align-self: center;
+        padding-block: 0.5rem;
+    }
+
+    .gallery-toolbar--sortable .gallery-sort-tabs {
+        order: 1;
+        width: 100%;
+        gap: clamp(0.625rem, 3.5vw, 1.125rem);
     }
 
     .gallery-nsfw-switch .nsfw-visibility-label {

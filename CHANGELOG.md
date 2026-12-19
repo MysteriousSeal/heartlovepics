@@ -7,6 +7,20 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.9] - 2026-12-19
+
+### Added
+- Featured, the homepage's new default feed: a mix of posts that changes
+  daily (midnight UTC), with at most two posts per artist on each page while
+  enough artists remain.
+- `/latest`, the newest-first feed that used to be the homepage, also listed
+  in the sitemap.
+
+### Changed
+- "Latest" links point to `/latest`. Featured pages after the first are
+  `noindex`.
+- On phones, the "Show 18+" switch sits beside the feed title.
+
 ## [1.1.8] - 2026-12-19
 
 Run `php artisan migrate` when deploying this release.

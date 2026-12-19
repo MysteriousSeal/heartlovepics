@@ -29,14 +29,14 @@
                         : $user->username . ' has not liked any images yet.',
                     'suggestions' => $isOwner
                         ? [
-                            ['label' => 'Browse the latest gallery', 'url' => route('home')],
+                            ['label' => 'Browse the latest gallery', 'url' => route('gallery.latest')],
                             ['label' => 'See most liked images', 'url' => route('gallery.likes')],
                             ['label' => 'Explore random picks', 'url' => route('gallery.random')],
                             ['label' => 'Browse by tag', 'url' => route('gallery.tags')],
                         ]
                         : [
                             ['label' => 'View ' . $user->username . '\'s images', 'url' => route('users.show', $user)],
-                            ['label' => 'Browse the latest gallery', 'url' => route('home')],
+                            ['label' => 'Browse the latest gallery', 'url' => route('gallery.latest')],
                             ['label' => 'See most liked images', 'url' => route('gallery.likes')],
                         ],
                 ])

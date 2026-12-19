@@ -51,7 +51,7 @@
         <div class="home-masthead-artists">
             <h2 class="home-masthead-label">Or browse</h2>
             <ul class="browse-top">
-                <li><a href="{{ route('home') }}" class="related-tag">Latest posts</a></li>
+                <li><a href="{{ route('gallery.latest') }}" class="related-tag">Latest posts</a></li>
                 <li><a href="{{ route('gallery.tags') }}" class="related-tag">All tags</a></li>
                 <li><a href="{{ route('gallery.random') }}" class="related-tag">Random picks</a></li>
             </ul>

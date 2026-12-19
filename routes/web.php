@@ -113,7 +113,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile/upload/success/{image}', [UserImageController::class, 'success'])->name('profile.images.success');
 });
 
-Route::get('/', [HomeController::class, 'index'])->defaults('sort', 'latest')->name('home');
+Route::get('/', [HomeController::class, 'index'])->defaults('sort', 'featured')->name('home');
+Route::get('/latest', [HomeController::class, 'index'])->defaults('sort', 'latest')->name('gallery.latest');
 Route::get('/views', [HomeController::class, 'index'])->defaults('sort', 'views')->name('gallery.views');
 Route::get('/likes', [HomeController::class, 'index'])->defaults('sort', 'likes')->name('gallery.likes');
 Route::get('/random', [HomeController::class, 'index'])->defaults('sort', 'random')->name('gallery.random');

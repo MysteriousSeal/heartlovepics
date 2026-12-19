@@ -55,7 +55,7 @@
             @include('partials.empty-state-suggestions', [
                 'message' => 'No notifications yet.',
                 'suggestions' => [
-                    ['label' => 'Browse the latest gallery', 'url' => route('home')],
+                    ['label' => 'Browse the latest gallery', 'url' => route('gallery.latest')],
                     ['label' => 'View your profile', 'url' => route('users.show', auth()->user())],
                 ],
             ])

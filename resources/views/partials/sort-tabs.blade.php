@@ -4,14 +4,14 @@
         request()->routeIs('gallery.tags', 'gallery.tag') => 'tags',
         request()->routeIs('gallery.artists', 'gallery.artist') => 'artists',
         request()->routeIs('gallery.parodies', 'gallery.parody') => 'parodies',
-        request()->routeIs('gallery.search') => null,
-        default => 'latest',
+        request()->routeIs('gallery.latest') => 'latest',
+        default => null,
     };
 @endphp
 
 <nav class="sort-tabs" aria-label="Sort gallery">
     <a
-        href="{{ route('home') }}"
+        href="{{ route('gallery.latest') }}"
         class="sort-tab {{ ($currentSort ?? '') === 'latest' ? 'active' : '' }}"
     >
         Latest
