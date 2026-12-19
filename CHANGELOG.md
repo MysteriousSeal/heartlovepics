@@ -7,6 +7,18 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.6] - 2026-12-19
+
+### Added
+- `/sitemap-journals.xml`, linked from the sitemap index.
+- Video details (`video:video`) in the posts sitemap for playable videos.
+- `lastmod` on each sitemap in the index, except the fixed pages list.
+- Feature tests for the sitemaps and `robots.txt`.
+
+### Changed
+- The users sitemap lists only profiles with a public post or a journal
+  entry, dated by the latest of account edit, public post and journal entry.
+
 ## [1.1.5] - 2026-12-19
 
 ### Changed
