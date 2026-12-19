@@ -6,6 +6,9 @@ use App\Models\SiteSetting;
 
 class SiteSettingsService
 {
+    /** @var array<string, ?string>|null every setting, loaded once per instance */
+    private ?array $values = null;
+
     public function showGalleryAuthors(): bool
     {
         return $this->boolean(SiteSetting::SHOW_GALLERY_AUTHORS, true);
@@ -28,7 +31,8 @@ class SiteSettingsService
 
     private function boolean(string $key, bool $default): bool
     {
-        $value = SiteSetting::query()->where('key', $key)->value('value');
+        $this->values ??= SiteSetting::query()->pluck('value', 'key')->all();
+        $value = $this->values[$key] ?? null;
 
         if ($value === null) {
             return $default;
@@ -43,5 +47,6 @@ class SiteSettingsService
             ['key' => $key],
             ['value' => $value],
         );
+        $this->values = null;
     }
 }
