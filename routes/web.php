@@ -41,6 +41,7 @@ Route::get('/sitemap-pages.xml', [SitemapController::class, 'pages'])->name('sit
 Route::get('/sitemap-tags.xml', [SitemapController::class, 'tags'])->name('sitemap.tags');
 Route::get('/sitemap-posts.xml', [SitemapController::class, 'posts'])->name('sitemap.posts');
 Route::get('/sitemap-users.xml', [SitemapController::class, 'users'])->name('sitemap.users');
+Route::get('/sitemap-journals.xml', [SitemapController::class, 'journals'])->name('sitemap.journals');
 Route::get('/sitemap-artists.xml', [SitemapController::class, 'artists'])->name('sitemap.artists');
 Route::get('/sitemap-parodies.xml', [SitemapController::class, 'parodies'])->name('sitemap.parodies');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('pages.privacy');
