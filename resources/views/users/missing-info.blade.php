@@ -36,6 +36,7 @@
                     <table class="missing-info-table">
                         <thead>
                             <tr>
+                                <th scope="col">ID</th>
                                 <th scope="col">Post</th>
                                 <th scope="col">Author</th>
                                 <th scope="col">Missing</th>
@@ -46,6 +47,7 @@
                             @foreach ($images as $image)
                                 @php $gaps = \App\Support\SeoGaps::missingFor($image); @endphp
                                 <tr>
+                                    <td class="missing-info-id">{{ $image->id }}</td>
                                     <td>
                                         <div class="missing-info-post">
                                             <img src="{{ $image->thumbnail_url }}" alt="" width="48" height="48" loading="lazy">
@@ -76,7 +78,7 @@
                     </table>
                 </div>
 
-                {{ $images->links() }}
+                @include('partials.gallery-pagination', ['images' => $images])
             @endif
         </section>
     </section>

@@ -11,7 +11,7 @@
         'likes' => ['Most liked', route('gallery.likes')],
     ];
 @endphp
-<div class="gallery-toolbar {{ $hasOwnHeader ? 'gallery-toolbar--compact' : '' }}">
+<div class="gallery-toolbar {{ $hasOwnHeader ? ($sort === 'search' ? 'gallery-toolbar--search' : 'gallery-toolbar--compact') : '' }}">
     @unless ($hasOwnHeader)
         <div class="gallery-toolbar-heading">
             @if ($isHome ?? false)
@@ -26,6 +26,12 @@
             @endif
         </div>
     @endunless
+    @if (($sort ?? '') === 'search')
+        <div class="gallery-toolbar-heading">
+            <h2 class="gallery-toolbar-title">{{ filled($searchQuery) ? 'Matching posts' : 'Latest posts' }}</h2>
+            <p class="gallery-toolbar-meta">Newest first</p>
+        </div>
+    @endif
 
     <div class="gallery-toolbar-controls">
         @if ($sortable)

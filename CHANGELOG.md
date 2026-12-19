@@ -7,6 +7,26 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.5] - 2026-12-19
+
+### Changed
+- Tags, Artists and Parodies pages redesigned on one shared template
+  (`partials/browse-index`): masthead card, A-Z groups or a ranked list,
+  jump-to-letter links and a client-side filter
+  (`public/js/browse-filter.js`). Replaces the `tags-index` cards/styles.
+- Search page header (`partials/search-header`) uses the same card, with a
+  search form when there is no query or no result.
+- Admin missing-info list has a post ID column.
+
+### Added
+- Search page links to tags, artists and parodies whose name matches the
+  query (`HomeController::searchMatches()`), with avatars and covers.
+
+### Fixed
+- Missing-info pagination used Laravel's unstyled Tailwind links; it now
+  uses `partials/gallery-pagination`.
+- "Tagged posts" on the Tags page counted a post once per tag.
+
 ## [1.1.4] - 2026-12-17
 
 ### Changed

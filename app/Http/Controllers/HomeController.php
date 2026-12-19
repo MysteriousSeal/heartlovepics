@@ -100,7 +100,10 @@ class HomeController extends Controller
             )
             ->get();
 
-        return view('home.tags', compact('tags', 'sort'));
+        // Distinct posts: summing images_count would count a post once per tag.
+        $taggedPostTotal = Image::query()->publiclyVisible()->whereHas('tags')->count();
+
+        return view('home.tags', compact('tags', 'sort', 'taggedPostTotal'));
     }
 
     public function artists(Request $request): View
@@ -463,6 +466,8 @@ class HomeController extends Controller
             ? $this->relatedTags($query, $tag)
             : collect();
 
+        $searchMatches = $sort === 'search' ? $this->searchMatches((string) $searchQuery) : collect();
+
         $pageMeta = $this->pageMeta($sort, $searchQuery, $images, $tag, $artistName, $parodyName);
         $pageMeta = $this->enrichLandingMeta($pageMeta, $sort, $images, $relatedTags, $tag, $artistName, $artistModel, $parodyName, $parodyModel);
 
@@ -504,6 +509,7 @@ class HomeController extends Controller
             'columns',
             'sort',
             'searchQuery',
+            'searchMatches',
             'tag',
             'artistName',
             'artistModel',
@@ -721,6 +727,67 @@ class HomeController extends Controller
                 ->orWhere('description', 'like', "%{$searchQuery}%")
                 ->orWhere('alt_text', 'like', "%{$searchQuery}%");
         });
+    }
+
+    /**
+     * Tags, artists and parodies whose name contains the search, most posts
+     * first. Post search doesn't look at these, so the page links to them.
+     *
+     * @return Collection<string, Collection<int, object{name: string, url: string, count: int, image?: ?string, initials?: string}>>
+     */
+    private function searchMatches(string $searchQuery): Collection
+    {
+        if ($searchQuery === '') {
+            return collect();
+        }
+
+        $tags = Tag::query()
+            ->where('name', 'like', "%{$searchQuery}%")
+            ->whereHas('images', fn (Builder $query) => $query->publiclyVisible())
+            ->withCount(['images' => fn (Builder $query) => $query->publiclyVisible()])
+            ->orderByDesc('images_count')
+            ->orderBy('name')
+            ->limit(8)
+            ->get()
+            ->toBase()
+            ->map(fn (Tag $tag) => (object) [
+                'name' => $tag->name,
+                'url' => route('gallery.tag', $tag),
+                'count' => $tag->images_count,
+            ]);
+
+        $credits = fn (string $column, string $route, callable $pictures) => Image::query()
+            ->publiclyVisible()
+            ->where($column, 'like', "%{$searchQuery}%")
+            ->selectRaw("{$column} as name, count(*) as images_count")
+            ->groupBy($column)
+            ->orderByDesc('images_count')
+            ->orderBy($column)
+            ->limit(8)
+            ->toBase()
+            ->get()
+            ->pipe(function (Collection $rows) use ($route, $pictures) {
+                $images = $pictures($rows->pluck('name'));
+
+                return $rows->map(fn (object $row) => (object) [
+                    'name' => $row->name,
+                    'url' => route($route, $row->name),
+                    'count' => (int) $row->images_count,
+                    'image' => $images->get($row->name),
+                    'initials' => mb_strtoupper(mb_substr($row->name, 0, 1)),
+                ]);
+            });
+
+        $avatars = fn (Collection $names) => Artist::query()->whereIn('name', $names)->get()
+            ->mapWithKeys(fn (Artist $artist) => [$artist->name => $artist->hasAvatar() ? $artist->avatar_url : null]);
+        $covers = fn (Collection $names) => Parody::query()->whereIn('name', $names)->get()
+            ->mapWithKeys(fn (Parody $parody) => [$parody->name => $parody->hasCover() ? $parody->cover_url : null]);
+
+        return collect([
+            'Tags' => $tags,
+            'Artists' => $credits('artist_name', 'gallery.artist', $avatars),
+            'Parodies' => $credits('parody', 'gallery.parody', $covers),
+        ])->filter(fn (Collection $entries) => $entries->isNotEmpty());
     }
 
     private function resolveSort(Request $request): string
