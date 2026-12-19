@@ -24,6 +24,21 @@
                 <div class="changelog-entry-marker" aria-hidden="true"></div>
                 <div class="changelog-entry-card">
                     <header class="changelog-entry-heading">
+                        <span class="changelog-version">v1.1.7</span>
+                        <time class="changelog-date" datetime="2026-12-19">December 19, 2026</time>
+                    </header>
+                    <ul class="changelog-list">
+                        <li>
+                            <span class="changelog-tag changelog-tag-polish">Polish</span>
+                            <span class="changelog-text">The homepage, tag pages and search do less work behind the scenes, so they stay quick as the gallery grows.</span>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            <li class="changelog-entry">
+                <div class="changelog-entry-marker" aria-hidden="true"></div>
+                <div class="changelog-entry-card">
+                    <header class="changelog-entry-heading">
                         <span class="changelog-version">v1.1.6</span>
                         <time class="changelog-date" datetime="2026-12-19">December 19, 2026</time>
                     </header>

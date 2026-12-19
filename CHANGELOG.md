@@ -7,6 +7,23 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.7] - 2026-12-19
+
+Run `php artisan migrate` when deploying this release.
+
+### Changed
+- Homepage runs 10 queries instead of 16 for a guest: the unused popular
+  tags query is gone, posts are counted once, and `SiteSettingsService`
+  loads all settings together.
+- Masthead figures and top artists are cached for 5 minutes
+  (`home.masthead`, plain values).
+
+### Added
+- Indexes on `images.artist_name` and `image_tag.tag_id`.
+
+### Fixed
+- The public post total on the homepage counted private posts.
+
 ## [1.1.6] - 2026-12-19
 
 ### Added
