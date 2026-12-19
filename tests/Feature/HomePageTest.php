@@ -49,7 +49,7 @@ class HomePageTest extends TestCase
 
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertStringContainsString('Adult comics &amp; illustrated stories', $html);
-        $this->assertStringContainsString('<h2 class="gallery-toolbar-title">Latest posts</h2>', $html);
+        $this->assertStringContainsString('<h2 class="gallery-toolbar-title">Featured posts</h2>', $html);
         $this->assertStringContainsString('<h3 class="masonry-card-title line-clamp-2">First Post</h3>', $html);
     }
 

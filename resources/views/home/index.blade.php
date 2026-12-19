@@ -15,7 +15,7 @@
         'image' => $pageMeta['og_image'] ?? null,
     ])
 
-    @if ($sort === 'latest' && ($isFirstPage ?? false))
+    @if ($isHome ?? false)
         <script type="application/ld+json">
             {!! json_encode([
                 '@@context' => 'https://schema.org',
@@ -148,7 +148,7 @@
                 ? 'The people you follow have not shared any images yet.'
                 : 'You are not following anyone yet.',
             'suggestions' => [
-                ['label' => 'Browse the latest gallery', 'url' => route('home')],
+                ['label' => 'Browse the latest gallery', 'url' => route('gallery.latest')],
                 ['label' => 'Explore tags', 'url' => route('gallery.tags')],
                 ['label' => 'See random picks', 'url' => route('gallery.random')],
             ],
@@ -185,7 +185,7 @@
         @include('partials.gallery-pagination', ['images' => $images])
     @endif
 
-    @if ($sort === 'latest' && ($isFirstPage ?? false))
+    @if ($isHome ?? false)
         <section class="home-about" aria-labelledby="home-about-heading">
             <h2 id="home-about-heading" class="home-about-heading">About HeartLovePics</h2>
             <p class="home-about-lead">
@@ -201,7 +201,7 @@
                     <h3 class="home-about-col-title">Browse &amp; discover</h3>
                     <p>
                         New posts land in the gallery all the time. Start with the
-                        <a href="{{ route('home') }}">latest uploads</a>, see what everyone's
+                        <a href="{{ route('gallery.latest') }}">latest uploads</a>, see what everyone's
                         talking about via <a href="{{ route('gallery.likes') }}">most liked</a>
                         and <a href="{{ route('gallery.views') }}">most viewed</a>, or hit
                         <a href="{{ route('gallery.random') }}">random</a> and let the site pick

@@ -51,6 +51,12 @@ class SitemapController extends Controller
                 'priority' => '1.0',
             ],
             [
+                'loc' => url(route('gallery.latest', absolute: false)),
+                'lastmod' => null,
+                'changefreq' => 'daily',
+                'priority' => '0.9',
+            ],
+            [
                 'loc' => url(route('gallery.views', absolute: false)),
                 'lastmod' => null,
                 'changefreq' => 'daily',

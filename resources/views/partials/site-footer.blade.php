@@ -17,7 +17,8 @@
             <nav class="site-footer-col" aria-labelledby="footer-explore-heading">
                 <h2 id="footer-explore-heading" class="site-footer-heading">Explore</h2>
                 <ul class="site-footer-links">
-                    <li><a href="{{ route('home') }}">Latest posts</a></li>
+                    <li><a href="{{ route('home') }}">Featured posts</a></li>
+                    <li><a href="{{ route('gallery.latest') }}">Latest posts</a></li>
                     <li><a href="{{ route('gallery.likes') }}">Most liked</a></li>
                     <li><a href="{{ route('gallery.views') }}">Most viewed</a></li>
                     <li><a href="{{ route('gallery.random') }}">Random images</a></li>

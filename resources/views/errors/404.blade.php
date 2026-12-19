@@ -26,7 +26,7 @@
         </form>
 
         <ul class="error-page-links">
-            <li><a href="{{ route('home') }}">Browse the latest gallery</a></li>
+            <li><a href="{{ route('gallery.latest') }}">Browse the latest gallery</a></li>
             <li><a href="{{ route('gallery.random') }}">See random picks</a></li>
             <li><a href="{{ route('gallery.tags') }}">Explore tags</a></li>
         </ul>

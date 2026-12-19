@@ -8,6 +8,7 @@ use App\Models\Follow;
 use App\Models\Image;
 use App\Models\Parody;
 use App\Models\Tag;
+use App\Services\FeaturedFeedService;
 use App\Services\GalleryActivityService;
 use App\Services\VisitCounterService;
 use App\Services\ImageViewService;
@@ -33,7 +34,7 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    private const SORT_OPTIONS = ['latest', 'views', 'likes', 'random', 'following'];
+    private const SORT_OPTIONS = ['featured', 'latest', 'views', 'likes', 'random', 'following'];
 
     private const RANDOM_IDS_SESSION_KEY = 'gallery.random_ids';
 
@@ -50,7 +51,7 @@ class HomeController extends Controller
 
     public function __construct(private SiteSettingsService $settings) {}
 
-    public function index(Request $request, LikeService $likes, BookmarkService $bookmarks, GalleryActivityService $activity, VisitCounterService $visitCounter): View|JsonResponse
+    public function index(Request $request, LikeService $likes, BookmarkService $bookmarks, GalleryActivityService $activity, VisitCounterService $visitCounter, FeaturedFeedService $featured): View|JsonResponse
     {
         $sort = $this->resolveSort($request);
 
@@ -64,7 +65,11 @@ class HomeController extends Controller
             $this->applyFollowingFilter($query, $request);
         }
 
-        $this->applySort($query, $sort, $request);
+        if ($sort === 'featured') {
+            $query = $this->paginateInOrder($query, $featured->orderedIds(), FeaturedFeedService::PAGE_SIZE);
+        } else {
+            $this->applySort($query, $sort, $request);
+        }
 
         return $this->renderGallery($request, $query, $likes, $bookmarks, $activity, $visitCounter, $sort);
     }
@@ -402,9 +407,29 @@ class HomeController extends Controller
             ->get();
     }
 
+    /**
+     * One page of posts in a ready-made id order, loading only that page.
+     *
+     * @param  list<int>  $ids
+     */
+    private function paginateInOrder(Builder $query, array $ids, int $perPage): LengthAwarePaginator
+    {
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $pageIds = array_slice($ids, ($page - 1) * $perPage, $perPage);
+        $position = array_flip($pageIds);
+
+        $images = $query->whereIn('images.id', $pageIds)->get()
+            ->sortBy(fn (Image $image) => $position[$image->id])
+            ->values();
+
+        return new LengthAwarePaginator($images, count($ids), $perPage, $page, [
+            'path' => LengthAwarePaginator::resolveCurrentPath(),
+        ]);
+    }
+
     private function renderGallery(
         Request $request,
-        Builder $query,
+        Builder|LengthAwarePaginator $query,
         LikeService $likes,
         BookmarkService $bookmarks,
         GalleryActivityService $activity,
@@ -417,7 +442,7 @@ class HomeController extends Controller
         ?string $parodyName = null,
         ?Parody $parodyModel = null,
     ): View|JsonResponse {
-        $images = $query->paginate(20)->withQueryString();
+        $images = ($query instanceof LengthAwarePaginator ? $query : $query->paginate(20))->withQueryString();
 
         // Past-the-end pages (?page=999) would otherwise be empty, indexable
         // soft-404s that crawlers keep requesting.
@@ -439,7 +464,7 @@ class HomeController extends Controller
             return response()->json([
                 'html' => view('partials.gallery-items', compact('images', 'likedMap', 'bookmarkMap', 'showNsfw', 'showGalleryAuthors', 'showGalleryArtists') + [
                     // Same heading level as the first page (see home/index.blade.php).
-                    'cardHeading' => $sort === 'latest' ? 'h3' : 'h2',
+                    'cardHeading' => $sort === 'featured' ? 'h3' : 'h2',
                 ])->render(),
                 'offset' => $offset,
                 'next_page_url' => $images->nextPageUrl(),
@@ -450,10 +475,10 @@ class HomeController extends Controller
         $totalImages = $images->total();
         $lcpImage = $images->getCollection()->get(self::LCP_IMAGE_INDEX) ?? $images->first();
         $isFirstPage = $images->currentPage() === 1;
-        $isHome = $sort === 'latest' && $isFirstPage;
+        $isHome = $sort === 'featured' && $isFirstPage;
         // The masthead (what the site is, its figures, top artists) heads the
-        // three main feeds: Latest, Most viewed, Most liked.
-        $showMasthead = in_array($sort, ['latest', 'views', 'likes'], true) && $isFirstPage;
+        // main feeds: Featured, Latest, Most viewed, Most liked.
+        $showMasthead = in_array($sort, ['featured', 'latest', 'views', 'likes'], true) && $isFirstPage;
         $masthead = $showMasthead ? $this->mastheadData() : null;
         $featuredArtists = Artist::hydrate($masthead['featured_artists'] ?? []);
         $homeStats = $masthead['stats'] ?? null;
@@ -489,7 +514,7 @@ class HomeController extends Controller
         $sfwPreview = $images->getCollection()->first(fn (Image $image) => ! $image->is_nsfw);
         $pageMeta['og_image'] = $sfwPreview?->direct_url ?? $activity->defaultOgImageUrl();
 
-        $imageListSchema = $sort === 'latest' && $isFirstPage
+        $imageListSchema = $isHome
             ? $this->imageListSchema($images)
             : null;
 
@@ -890,8 +915,14 @@ class HomeController extends Controller
 
         $sortMeta = [
             'latest' => [
-                'title' => 'Adult Comics & Transformation Art — HeartLovePics',
+                'title' => 'Latest Adult Comics & Art — HeartLovePics',
                 'heading' => 'Latest posts',
+                'description' => 'The newest adult comics, transformation stories and parodies on HeartLovePics, each credited to the artist who drew it.',
+                'route' => 'gallery.latest',
+            ],
+            'featured' => [
+                'title' => 'Adult Comics & Transformation Art — HeartLovePics',
+                'heading' => 'Featured posts',
                 'description' => 'Adult comics, transformation stories and parodies, each credited to the artist who drew it. Free to browse, 18+.',
                 'route' => 'home',
             ],
@@ -930,9 +961,12 @@ class HomeController extends Controller
             'canonical' => $this->canonicalUrl($images, route($meta['route'])),
             // "Random" reshuffles on every request (duplicate/inconsistent content
             // for a crawler) and "following" is a personalized, auth-gated view —
-            // neither is meaningful to index. Every other sort is real, stable,
+            // neither is meaningful to index. Featured is reordered daily, so only
+            // its first page (the homepage) is; /latest is the stable way in to
+            // older posts. Every other sort is real, stable,
             // crawlable content and stays indexable.
-            'noindex' => in_array($sort, ['random', 'following'], true),
+            'noindex' => in_array($sort, ['random', 'following'], true)
+                || ($sort === 'featured' && $images->currentPage() > 1),
         ];
     }
 
