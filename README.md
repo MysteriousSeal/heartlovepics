@@ -103,7 +103,7 @@ the regular `/login` form and lives at `/admin`.
 | Command | Purpose |
 |---|---|
 | `php artisan images:prune-trashed` | Permanently deletes soft-deleted images (and their files) past the undo grace period (`--hours`, default 24). Scheduled hourly. |
-| `php artisan view-events:prune` | Deletes image view-event rows older than the retention window (`--days`, default 30). Scheduled daily. |
+| `php artisan view-events:prune` | Deletes image view-event rows older than the retention window (`--days`, default 400, for the 12-month stats). Scheduled daily. |
 | `php artisan engagement:seed-random` | Sprinkles a small batch of synthetic views (10–20), likes (1–2), and site visits (10–20) across public posts. Not scheduled — manual use only; supports `--dry-run`. |
 | `php artisan cron-logs:prune` | Deletes old scheduled-task log rows (`--days`, default 7) so the admin Cron log doesn't grow forever. Scheduled daily. |
 | `php artisan images:generate-thumbnails` | Backfills thumbnails and dimensions for existing images. Run manually as needed (e.g. after importing images outside the normal upload flow). |

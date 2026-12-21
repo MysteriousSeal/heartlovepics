@@ -74,20 +74,22 @@ class GalleryActivityService
     /** @return list<int> */
     private function fillDailyCounts(Builder $query, Carbon $since, int $days): array
     {
+        return $this->fillCounts($query, $since, $days, 'Y-m-d', '%Y-%m-%d', 'addDays');
+    }
+
+    /** @return list<int> one count per step from $since; $format and $sqlFormat must name steps alike */
+    private function fillCounts(Builder $query, Carbon $since, int $steps, string $format, string $sqlFormat, string $add): array
+    {
         $counts = $query
             ->where('created_at', '>=', $since)
-            ->selectRaw("strftime('%Y-%m-%d', created_at) as day, count(*) as total")
-            ->groupBy('day')
-            ->pluck('total', 'day');
+            ->selectRaw("strftime('{$sqlFormat}', created_at) as step, count(*) as total")
+            ->groupBy('step')
+            ->pluck('total', 'step');
 
-        $series = [];
-
-        for ($i = 0; $i < $days; $i++) {
-            $day = $since->copy()->addDays($i)->format('Y-m-d');
-            $series[] = (int) ($counts[$day] ?? 0);
-        }
-
-        return $series;
+        return array_map(
+            fn (int $i) => (int) ($counts[$since->copy()->{$add}($i)->format($format)] ?? 0),
+            range(0, $steps - 1),
+        );
     }
 
     /** @return list<string> */
@@ -103,39 +105,42 @@ class GalleryActivityService
     }
 
     /**
-     * Same shape as dailyTrend(), scoped to a single creator's own images —
-     * powers the per-user stats page. Not cached: personalized and cheap
-     * compared to the site-wide aggregate.
+     * A creator's own images over one of the stats page's ranges, oldest first
+     * and zero filled: one entry per day, or per month for the year.
      *
-     * @return array{posts: list<int>, likes: list<int>, comments: list<int>, views: list<int>, labels: list<string>}
+     * @return array{posts: list<int>, likes: list<int>, comments: list<int>, views: list<int>, labels: list<string>, since: Carbon}
      */
-    public function dailyTrendForUser(User $user, int $days = 30): array
+    public function trendForUser(User $user, string $range): array
     {
-        $since = now()->subDays($days - 1)->startOfDay();
+        $monthly = $range === 'year';
+        $since = $monthly
+            ? now()->startOfMonth()->subMonths(11)
+            : now()->subDays((int) $range - 1)->startOfDay();
+        $steps = $monthly ? 12 : (int) $range;
+
+        $ownImage = fn (Builder $query) => $query->where('user_id', $user->id);
+        $count = fn (Builder $query) => $monthly
+            ? $this->fillCounts($query, $since, $steps, 'Y-m', '%Y-%m', 'addMonths')
+            : $this->fillDailyCounts($query, $since, $steps);
 
         return [
-            'posts' => $this->fillDailyCounts(
-                Image::query()->where('user_id', $user->id)->where('is_published', true),
-                $since,
-                $days,
-            ),
-            'likes' => $this->fillDailyCounts(
-                ImageLike::query()->whereHas('image', fn (Builder $query) => $query->where('user_id', $user->id)),
-                $since,
-                $days,
-            ),
-            'comments' => $this->fillDailyCounts(
-                Comment::query()->whereHas('image', fn (Builder $query) => $query->where('user_id', $user->id)),
-                $since,
-                $days,
-            ),
-            'views' => $this->fillDailyCounts(
-                ImageViewEvent::query()->whereHas('image', fn (Builder $query) => $query->where('user_id', $user->id)),
-                $since,
-                $days,
-            ),
-            'labels' => $this->dayLabels($since, $days),
+            'posts' => $count(Image::query()->where('user_id', $user->id)->where('is_published', true)),
+            'likes' => $count(ImageLike::query()->whereHas('image', $ownImage)),
+            'comments' => $count(Comment::query()->whereHas('image', $ownImage)),
+            'views' => $count(ImageViewEvent::query()->whereHas('image', $ownImage)),
+            'labels' => $monthly
+                ? array_map(fn (int $i) => $since->copy()->addMonths($i)->format('M Y'), range(0, 11))
+                : $this->dayLabels($since, $steps),
+            'since' => $since,
         ];
+    }
+
+    /** When the site's view history starts, if that is after $since (older records are deleted). */
+    public function viewHistoryStartAfter(Carbon $since): ?Carbon
+    {
+        $first = ImageViewEvent::query()->min('created_at');
+
+        return $first && Carbon::parse($first)->startOfDay()->gt($since) ? Carbon::parse($first) : null;
     }
 
     /** @return array{uploads: int, views: int, likes: int, comments: int} */

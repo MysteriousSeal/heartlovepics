@@ -29,6 +29,9 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+    /** Stats page ranges: a number of days, or the last 12 months. */
+    private const STATS_RANGES = ['7', '30', '90', 'year'];
+
     public function show(User $user, Request $request, LikeService $likes, BookmarkService $bookmarks, FollowService $follows, GalleryActivityService $activity, SiteSettingsService $settings): View|JsonResponse
     {
         $isOwner = $request->user()?->is($user) ?? false;
@@ -267,7 +270,12 @@ class ProfileController extends Controller
         $followData = $this->profileFollowData($user, $request, $follows);
 
         $allTime = $activity->allTimeStatsForUser($user);
-        $trend = $activity->dailyTrendForUser($user, 30);
+        $range = $request->query('range');
+        $range = in_array($range, self::STATS_RANGES, true) ? $range : '30';
+        $trend = $activity->trendForUser($user, $range);
+        $viewsSince = $activity->viewHistoryStartAfter($trend['since']);
+        $metric = $request->query('metric');
+        $metric = is_string($metric) ? $metric : 'views';
         $topPosts = Image::query()
             ->where('user_id', $user->id)
             ->where('is_published', true)
@@ -290,7 +298,10 @@ class ProfileController extends Controller
             'journalCount',
             'activeTab',
             'allTime',
+            'range',
             'trend',
+            'viewsSince',
+            'metric',
             'topPosts',
             'showNsfw',
         ) + $followData);

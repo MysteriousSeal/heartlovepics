@@ -6,7 +6,7 @@ use App\Models\Comment;
 use App\Models\Image;
 use App\Models\ImageViewEvent;
 use App\Models\User;
-use App\Support\DailyChart;
+use App\Support\TrendChart;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -63,6 +63,53 @@ class StatsPageTest extends TestCase
             ->assertSee('No new likes in the last 30 days.');
     }
 
+    public function test_ranges_change_the_period_and_the_year_uses_months(): void
+    {
+        $image = $this->makeImage('Hit', ['created_at' => '2025-07-01 00:00:00']);
+        $this->makeImage('Too Old', ['created_at' => '2025-06-30 23:59:59']);
+        foreach (['2026-06-15', '2026-06-09', '2026-06-08', '2026-03-18', '2026-03-17'] as $day) {
+            ImageViewEvent::query()->insert(['image_id' => $image->id, 'created_at' => "{$day} 10:00:00"]);
+        }
+        $this->actingAs($this->member);
+
+        $this->assertSame([2, 7], $this->viewsIn('?range=7'));
+        $this->assertSame([3, 30], $this->viewsIn(''));
+        $this->assertSame([3, 30], $this->viewsIn('?range=9999'));
+        $this->assertSame([4, 90], $this->viewsIn('?range=90'));
+        $this->assertSame([5, 12], $this->viewsIn('?range=year'));
+
+        $year = $this->get('/users/maker/stats?range=year&metric=posts')
+            ->assertSee('Last 12 months')->assertSee('Jul 2025 – Jun 2026')
+            ->assertSee('Best month: Jun 2026, 3 views')
+            ->assertSee('Show posts per month, 1 in total')
+            ->assertSee('Views per month are only known from Mar 17, 2026.')
+            ->assertSee('range=7&amp;metric=posts#trend', false);
+        $this->assertMatchesRegularExpression('/id="stats-metric-posts"[^>]*checked/', $year->getContent());
+
+        $this->get('/users/maker/stats?range=7')->assertDontSee('only known from');
+        $this->get('/users/maker/stats?range[]=7&metric[]=x')->assertOk();
+    }
+
+    /** @return array{int, int} total views, number of columns */
+    private function viewsIn(string $query): array
+    {
+        $views = $this->get("/users/maker/stats{$query}")->assertOk()->viewData('trend')['views'];
+
+        return [array_sum($views), count($views)];
+    }
+
+    public function test_view_history_is_kept_long_enough_for_the_year(): void
+    {
+        $image = $this->makeImage('Hit');
+        foreach (['2025-07-01', '2025-01-01'] as $day) {
+            ImageViewEvent::query()->insert(['image_id' => $image->id, 'created_at' => "{$day} 10:00:00"]);
+        }
+
+        $this->artisan('view-events:prune')->assertSuccessful();
+
+        $this->assertSame(['2025-07-01'], ImageViewEvent::pluck('created_at')->map->toDateString()->all());
+    }
+
     public function test_lists_the_five_most_viewed_published_posts(): void
     {
         foreach (range(1, 6) as $i) {
@@ -99,7 +146,7 @@ class StatsPageTest extends TestCase
     public function test_chart_axis_rounds_up_to_an_even_number(): void
     {
         foreach ([0 => 2, 1 => 2, 3 => 4, 9 => 10, 10 => 10, 11 => 20, 61 => 80, 1001 => 2000] as $best => $axisMax) {
-            $this->assertSame($axisMax, (new DailyChart([$best], ['Jun 15']))->axisMax);
+            $this->assertSame($axisMax, (new TrendChart([$best], ['Jun 15']))->axisMax);
         }
     }
 }

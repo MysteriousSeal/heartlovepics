@@ -2,15 +2,15 @@
 
 namespace App\Support;
 
-/** One metric's daily counts, ready to draw as columns under a round-numbered axis. */
-class DailyChart
+/** One metric's counts per day or month, ready to draw as columns under a round-numbered axis. */
+class TrendChart
 {
     public readonly int $total;
 
     public readonly int $axisMax;
 
-    /** Label of the best day (the most recent one on a tie), null when nothing happened. */
-    public readonly ?string $bestDay;
+    /** Label of the best day or month (the most recent one on a tie), null when nothing happened. */
+    public readonly ?string $bestLabel;
 
     public readonly int $best;
 
@@ -22,7 +22,7 @@ class DailyChart
     {
         $this->total = array_sum($values);
         $this->best = $values === [] ? 0 : max($values);
-        $this->bestDay = $this->best > 0 ? $labels[max(array_keys($values, $this->best, true))] : null;
+        $this->bestLabel = $this->best > 0 ? $labels[max(array_keys($values, $this->best, true))] : null;
         $this->axisMax = self::roundUp($this->best);
     }
 
