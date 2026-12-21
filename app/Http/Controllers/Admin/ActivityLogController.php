@@ -34,6 +34,8 @@ class ActivityLogController extends Controller
             AdminActivityLog::ACTION_USER_DELETED => 'User deleted',
             AdminActivityLog::ACTION_IMAGE_UPDATED => 'Image updated',
             AdminActivityLog::ACTION_IMAGE_DELETED => 'Image deleted',
+            AdminActivityLog::ACTION_COMMENT_CREATED => 'Comment posted',
+            AdminActivityLog::ACTION_COMMENT_UPDATED => 'Comment edited',
             AdminActivityLog::ACTION_COMMENT_DELETED => 'Comment deleted',
             AdminActivityLog::ACTION_ARTIST_CREATED => 'Artist created',
             AdminActivityLog::ACTION_ARTIST_UPDATED => 'Artist updated',

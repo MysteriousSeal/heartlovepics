@@ -9,6 +9,8 @@
         \App\Models\AdminActivityLog::ACTION_USER_DELETED => 'badge-banned',
         \App\Models\AdminActivityLog::ACTION_IMAGE_UPDATED => 'badge-draft',
         \App\Models\AdminActivityLog::ACTION_IMAGE_DELETED => 'badge-banned',
+        \App\Models\AdminActivityLog::ACTION_COMMENT_CREATED => 'badge-published',
+        \App\Models\AdminActivityLog::ACTION_COMMENT_UPDATED => 'badge-draft',
         \App\Models\AdminActivityLog::ACTION_COMMENT_DELETED => 'badge-banned',
         \App\Models\AdminActivityLog::ACTION_ARTIST_CREATED => 'badge-published',
         \App\Models\AdminActivityLog::ACTION_ARTIST_UPDATED => 'badge-draft',
@@ -100,7 +102,7 @@
                                 @else
                                     <span class="admin-activity-admin-missing">
                                         <span class="admin-activity-avatar-placeholder" aria-hidden="true">?</span>
-                                        <span class="text-muted">Deleted admin</span>
+                                        <span class="text-muted">{{ $log->isViaApi() ? 'Admin API' : 'Deleted admin' }}</span>
                                     </span>
                                 @endif
                             </div>
