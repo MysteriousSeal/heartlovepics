@@ -7,6 +7,17 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.12] - 2026-12-21
+
+### Changed
+- Profile Stats tab redesigned: a daily chart for the last 30 days (views,
+  likes, comments or posts) with dates, a scale and the best day, a table of
+  daily numbers, the five most viewed posts, and all-time totals with
+  per-post averages. `StatsPageTest`
+
+### Fixed
+- Drafts no longer count as new posts in the daily figures on the Stats tab.
+
 ## [1.1.11] - 2026-12-21
 
 Run `php artisan optimize:clear` when deploying: a cached config keeps the
