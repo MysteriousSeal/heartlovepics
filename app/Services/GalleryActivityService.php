@@ -115,7 +115,7 @@ class GalleryActivityService
 
         return [
             'posts' => $this->fillDailyCounts(
-                Image::query()->where('user_id', $user->id),
+                Image::query()->where('user_id', $user->id)->where('is_published', true),
                 $since,
                 $days,
             ),
