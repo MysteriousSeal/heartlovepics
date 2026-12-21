@@ -7,6 +7,21 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.10] - 2026-12-21
+
+### Added
+- Admin API for comments: `GET /api/admin/comments` (50 per page; `search`,
+  `image`, `username` and `type=top|replies` filters), `GET`, `PATCH` (`body`)
+  and `DELETE /api/admin/comments/{id}` (replies go too), and
+  `POST /api/admin/images/{id or slug}/comments` (`username`, `body`,
+  optional `parent_id`). Same limits and notifications as the public form.
+  `CommentApiTest`
+- Activity log: comments posted, edited and deleted through the API, shown as
+  "Admin API".
+
+### Changed
+- Comment posting lives in `CommentService`, shared by the form and the API.
+
 ## [1.1.9] - 2026-12-19
 
 ### Added
