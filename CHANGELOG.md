@@ -7,6 +7,23 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.16] - 2026-12-21
+
+### Added
+- `images.meta_description` (migration, up to 160 characters): on the upload
+  and edit forms, and in the admin API (`GET` and `PATCH
+  /api/admin/images/{slug}`). Used for the meta, Open Graph and JSON-LD
+  descriptions; when blank, the automatic description is used as before.
+- Missing info tab: "No meta description" filter. The post-upload checklist
+  includes it too.
+- Profile Stats tab: Today, one bar per hour (UTC).
+- `PostSeoTest`
+
+### Changed
+- Post page titles name the kind of work (from the tags) and the artist, e.g.
+  "Title: Transformation Comic by Artist — HeartLovePics". The theme is
+  shortened, then dropped, when the title would pass 70 characters.
+
 ## [1.1.15] - 2026-12-21
 
 ### Added
