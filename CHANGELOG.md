@@ -7,6 +7,15 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.13] - 2026-12-21
+
+### Added
+- `php artisan engagement:reset`: scales post views down to at most 100
+  (order kept, posts under 10 untouched), deletes the likes added by
+  `engagement:seed-random` and clears the view history. Member and guest
+  likes stay. Previews by default; `--force` applies it. Back up the database
+  first. `ResetEngagementTest`
+
 ## [1.1.12] - 2026-12-21
 
 ### Changed
