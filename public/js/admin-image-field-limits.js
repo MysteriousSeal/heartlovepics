@@ -2,6 +2,7 @@
     const fields = [
         { inputId: 'title', counterId: 'title-char-count', max: 255 },
         { inputId: 'alt_text', counterId: 'alt-text-char-count', max: 125 },
+        { inputId: 'meta_description', counterId: 'meta-description-char-count', max: 160 },
     ];
 
     fields.forEach(function (field) {

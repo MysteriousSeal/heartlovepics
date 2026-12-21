@@ -898,7 +898,7 @@ img {
 
 .upload-done-meter {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 0.25rem;
     margin: 0.625rem 0 0.25rem;
 }
@@ -14964,6 +14964,7 @@ html[data-image-layout="side_by_side"] .image-detail-media-primary.image-detail-
     }
 
     /* Every other month, so the names don't run together. */
+    .stats-chart-days--today .stats-chart-day:nth-child(6n + 4) .stats-chart-date,
     .stats-chart-days--year .stats-chart-day:nth-child(odd) .stats-chart-date {
         display: none;
     }

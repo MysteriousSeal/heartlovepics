@@ -7,14 +7,20 @@
 @php
     $labels = $trend['labels'];
     $monthly = $range === 'year';
-    $unit = $monthly ? 'month' : 'day';
-    $period = $monthly ? 'last 12 months' : "last {$range} days";
-    $ranges = ['7' => '7 days', '30' => '30 days', '90' => '90 days', 'year' => 'Year'];
+    $hourly = $range === 'today';
+    $unit = $hourly ? 'hour' : ($monthly ? 'month' : 'day');
+    $period = $hourly ? 'today' : ($monthly ? 'last 12 months' : "last {$range} days");
+    $inPeriod = $hourly ? 'today' : "in the {$period}";
+    $ranges = ['today' => 'Today', '7' => '7 days', '30' => '30 days', '90' => '90 days', 'year' => 'Year'];
     $steps = count($labels);
     $last = $steps - 1;
-    // Days between dates under the chart, counted back from today.
-    $dateEvery = ['7' => 1, '30' => 7, '90' => 30, 'year' => 1][$range];
+    // The hours after this one haven't happened yet.
+    $current = $hourly ? now()->hour : $last;
+    // Columns between dates under the chart, counted back from the last one (hours: from midnight).
+    $dateEvery = ['today' => 3, '7' => 1, '30' => 7, '90' => 30, 'year' => 1][$range];
+    $hasDate = fn (int $i) => ($hourly ? $i : $last - $i) % $dateEvery === 0;
     $axisLabel = fn (int $i) => match (true) {
+        $hourly => $labels[$i],
         $monthly => substr($labels[$i], 0, 3),
         $i === $last => 'Today',
         $range === '7' => $trend['since']->copy()->addDays($i)->format('D'),
@@ -50,7 +56,7 @@
                 <header class="stats-panel-header stats-panel-header--ranges">
                     <div>
                         <h2 class="stats-panel-title" id="stats-trend-title">{{ ucfirst($period) }}</h2>
-                        <p class="stats-panel-note">{{ $labels[0] }} – {{ $labels[$last] }} · only you can see this page</p>
+                        <p class="stats-panel-note">{{ $hourly ? $trend['since']->format('M j').' · hours are in UTC' : $labels[0].' – '.$labels[$last] }} · only you can see this page</p>
                     </div>
                     <nav class="stats-ranges" aria-label="Time range">
                         @foreach ($ranges as $key => $label)
@@ -89,9 +95,9 @@
                                     @endif
                                 </p>
                                 @if ($chart->total === 0)
-                                    <p class="stats-plot-empty">No new {{ $key }} in the {{ $period }}.</p>
+                                    <p class="stats-plot-empty">No new {{ $key }} {{ $inPeriod }}.</p>
                                 @else
-                                    <div class="stats-chart" role="img" aria-label="{{ number_format($chart->total) }} {{ \Illuminate\Support\Str::plural($noun, $chart->total) }} in the {{ $period }}, at most {{ number_format($chart->best) }} in {{ $chart->bestLabel }}. All numbers are in the table below.">
+                                    <div class="stats-chart" role="img" aria-label="{{ number_format($chart->total) }} {{ \Illuminate\Support\Str::plural($noun, $chart->total) }} {{ $inPeriod }}, at most {{ number_format($chart->best) }} {{ $hourly ? 'at' : 'in' }} {{ $chart->bestLabel }}. All numbers are in the table below.">
                                         <div class="stats-chart-axis">
                                             <span>{{ number_format($chart->axisMax) }}</span>
                                             <span>{{ number_format($chart->axisMax / 2) }}</span>
@@ -103,8 +109,10 @@
                                                     @if ($value > 0)
                                                         <span class="stats-chart-bar" style="height: {{ round($value / $chart->axisMax * 100, 2) }}%"></span>
                                                     @endif
-                                                    <span class="stats-chart-tip"><strong>{{ number_format($value) }} {{ \Illuminate\Support\Str::plural($noun, $value) }}</strong> {{ $labels[$i] }}</span>
-                                                    @if (($last - $i) % $dateEvery === 0)
+                                                    @if ($i <= $current)
+                                                        <span class="stats-chart-tip"><strong>{{ number_format($value) }} {{ \Illuminate\Support\Str::plural($noun, $value) }}</strong> {{ $labels[$i] }}</span>
+                                                    @endif
+                                                    @if ($hasDate($i))
                                                         <span class="stats-chart-date">{{ $axisLabel($i) }}</span>
                                                     @endif
                                                 </div>
@@ -121,7 +129,7 @@
                 </div>
 
                 <details class="stats-table-toggle">
-                    <summary>{{ $monthly ? 'Monthly' : 'Daily' }} numbers</summary>
+                    <summary>{{ $hourly ? 'Hourly' : ($monthly ? 'Monthly' : 'Daily') }} numbers</summary>
                     <div class="stats-table-wrap">
                         <table class="stats-table">
                             <thead>
@@ -133,7 +141,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (array_reverse($labels, true) as $i => $label)
+                                @foreach (array_reverse(array_slice($labels, 0, $current + 1), true) as $i => $label)
                                     <tr>
                                         <th scope="row">{{ $label }}</th>
                                         @foreach ($metrics as [$noun, $chart])

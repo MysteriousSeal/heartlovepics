@@ -239,6 +239,25 @@
 </div>
 
 <div class="form-group">
+    <label for="meta_description">Meta description</label>
+    <input
+        type="text"
+        id="meta_description"
+        name="meta_description"
+        class="form-control"
+        value="{{ old('meta_description', $image->meta_description ?? '') }}"
+        placeholder="One or two sentences on what happens in this post"
+        maxlength="160"
+        aria-describedby="meta-description-hint meta-description-char-count"
+    >
+    <p class="form-hint" id="meta-description-hint">Shown under the title in search results and link previews. Leave it empty to use the start of the description.</p>
+    <p class="form-char-count" id="meta-description-char-count" aria-live="polite">0 / 160</p>
+    @error('meta_description')
+        <p class="form-error">{{ $message }}</p>
+    @enderror
+</div>
+
+<div class="form-group">
     <label for="artist_name">Original artist</label>
     <input
         type="text"

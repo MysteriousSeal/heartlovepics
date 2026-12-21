@@ -61,6 +61,7 @@ class ImageApiController extends Controller
             'title' => $image->title,
             'description' => $image->description,
             'alt_text' => $image->alt_text,
+            'meta_description' => $image->meta_description,
             'is_published' => $image->is_published,
             'is_private' => $image->is_private,
             'is_nsfw' => $image->is_nsfw,
@@ -101,7 +102,7 @@ class ImageApiController extends Controller
     }
 
     /**
-     * Partial metadata update for a post — title, description, tags, artist
+     * Partial metadata update for a post — title, description, meta description, tags, artist
      * credit, NSFW flagging. Not a replacement for the full admin edit form:
      * this intentionally can't touch the image files or publish state.
      * Artist links live on the Artist record now (see ArtistApiController),
@@ -115,6 +116,8 @@ class ImageApiController extends Controller
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string'],
             'alt_text' => ['sometimes', 'nullable', 'string', 'max:125'],
+            // Blank or null goes back to the automatic description.
+            'meta_description' => ['sometimes', 'nullable', 'string', 'max:160'],
             'is_nsfw' => ['sometimes', 'boolean'],
             'content_warning' => ['sometimes', 'nullable', 'string', 'max:100'],
             'artist_name' => ['sometimes', 'nullable', 'string', 'max:100'],
@@ -160,6 +163,7 @@ class ImageApiController extends Controller
             'title' => $image->title,
             'description' => $image->description,
             'alt_text' => $image->alt_text,
+            'meta_description' => $image->meta_description,
             'is_nsfw' => $image->is_nsfw,
             'media_type' => $image->media_type,
             'video_url' => $image->video_url ? url($image->video_url) : null,

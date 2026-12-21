@@ -18,6 +18,7 @@ class UpdateImageRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'alt_text' => ['nullable', 'string', 'max:125'],
+            'meta_description' => ['nullable', 'string', 'max:160'],
             'is_published' => ['sometimes', 'boolean'],
             'is_private' => ['sometimes', 'boolean'],
             'is_nsfw' => ['sometimes', 'boolean'],
