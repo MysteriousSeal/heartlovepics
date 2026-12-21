@@ -14425,3 +14425,482 @@ html[data-image-layout="side_by_side"] .image-detail-media-primary.image-detail-
         height: 2.75rem;
     }
 }
+
+/* ---- Creator stats (profile "Stats" tab) ---- */
+.creator-stats,
+.stats-columns {
+    display: grid;
+    gap: 1rem;
+}
+
+.stats-columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+}
+
+.stats-panel {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.08);
+}
+
+.stats-panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding: 1.25rem 1.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.stats-panel-title {
+    font-size: 1.125rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+}
+
+.stats-panel-note {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.stats-panel-empty {
+    padding: 2.5rem 1.75rem;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+/* Metric tiles double as the chart's tabs. */
+.stats-trend {
+    position: relative;
+}
+
+.stats-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: color-mix(in srgb, var(--bg) 45%, var(--surface));
+    border-bottom: 1px solid var(--border);
+}
+
+.stats-metric {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 1.125rem 1.75rem;
+    cursor: pointer;
+}
+
+.stats-metric + .stats-metric {
+    border-left: 1px solid var(--border);
+}
+
+.stats-metric::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+}
+
+.stats-metric-value {
+    font-size: 1.625rem;
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+
+.stats-metric-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.stats-metric:hover .stats-metric-label {
+    color: var(--text);
+}
+
+.stats-metric-input:nth-of-type(1):checked ~ .stats-metrics > :nth-child(1),
+.stats-metric-input:nth-of-type(2):checked ~ .stats-metrics > :nth-child(2),
+.stats-metric-input:nth-of-type(3):checked ~ .stats-metrics > :nth-child(3),
+.stats-metric-input:nth-of-type(4):checked ~ .stats-metrics > :nth-child(4) {
+    background: var(--surface);
+}
+
+.stats-metric-input:nth-of-type(1):checked ~ .stats-metrics > :nth-child(1)::after,
+.stats-metric-input:nth-of-type(2):checked ~ .stats-metrics > :nth-child(2)::after,
+.stats-metric-input:nth-of-type(3):checked ~ .stats-metrics > :nth-child(3)::after,
+.stats-metric-input:nth-of-type(4):checked ~ .stats-metrics > :nth-child(4)::after {
+    background: var(--text);
+}
+
+.stats-metric-input:nth-of-type(1):focus-visible ~ .stats-metrics > :nth-child(1),
+.stats-metric-input:nth-of-type(2):focus-visible ~ .stats-metrics > :nth-child(2),
+.stats-metric-input:nth-of-type(3):focus-visible ~ .stats-metrics > :nth-child(3),
+.stats-metric-input:nth-of-type(4):focus-visible ~ .stats-metrics > :nth-child(4) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.stats-plot {
+    display: none;
+    padding: 1.25rem 1.75rem 2.75rem;
+}
+
+.stats-metric-input:nth-of-type(1):checked ~ .stats-plots > :nth-child(1),
+.stats-metric-input:nth-of-type(2):checked ~ .stats-plots > :nth-child(2),
+.stats-metric-input:nth-of-type(3):checked ~ .stats-plots > :nth-child(3),
+.stats-metric-input:nth-of-type(4):checked ~ .stats-plots > :nth-child(4) {
+    display: block;
+}
+
+.stats-plot-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.125rem 1.5rem;
+    /* Room for the hover label above the chart. */
+    margin-bottom: 2.375rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.stats-plot-caption strong {
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* As tall as a chart with its dates, so switching metric doesn't move the page. */
+.stats-plot-empty {
+    display: grid;
+    place-items: center;
+    height: 13rem;
+    color: var(--text-muted);
+}
+
+.stats-chart {
+    display: flex;
+    gap: 0.75rem;
+    height: 13rem;
+}
+
+.stats-chart-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    /* Centres each number on its gridline. */
+    margin-block: -0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+.stats-chart-days {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    border-bottom: 1px solid var(--border);
+    background:
+        linear-gradient(var(--border), var(--border)) 0 0 / 100% 1px no-repeat,
+        linear-gradient(var(--border), var(--border)) 0 50% / 100% 1px no-repeat;
+}
+
+.stats-chart-day {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 1px;
+}
+
+.stats-chart-day:hover {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.stats-chart-bar {
+    width: 100%;
+    max-width: 1.5rem;
+    min-height: 2px;
+    background: var(--accent);
+    border-radius: 3px 3px 0 0;
+}
+
+.stats-chart-day:hover .stats-chart-bar {
+    background: var(--text);
+}
+
+.stats-chart-tip {
+    position: absolute;
+    bottom: calc(100% + 0.375rem);
+    left: 50%;
+    z-index: 2;
+    display: none;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: var(--surface);
+    background: var(--text);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.stats-chart-day:hover .stats-chart-tip {
+    display: block;
+}
+
+.stats-chart-day.is-start .stats-chart-tip {
+    left: 0;
+    transform: none;
+}
+
+.stats-chart-day.is-end .stats-chart-tip {
+    right: 0;
+    left: auto;
+    transform: none;
+}
+
+.stats-chart-date {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 50%;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    white-space: nowrap;
+    color: var(--text-muted);
+    transform: translateX(-50%);
+}
+
+.stats-chart-day.is-end .stats-chart-date {
+    right: 0;
+    left: auto;
+    transform: none;
+}
+
+.stats-table-toggle {
+    border-top: 1px solid var(--border);
+}
+
+.stats-table-toggle summary {
+    padding: 0.875rem 1.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.stats-table-toggle summary:hover {
+    color: var(--text);
+}
+
+.stats-table-wrap {
+    max-height: 22rem;
+    overflow: auto;
+    border-top: 1px solid var(--border);
+}
+
+.stats-table {
+    width: 100%;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    border-collapse: collapse;
+}
+
+.stats-table th,
+.stats-table td {
+    padding: 0.5rem 1.75rem;
+    font-weight: 400;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+}
+
+.stats-table th:first-child {
+    text-align: left;
+}
+
+.stats-table thead th {
+    position: sticky;
+    top: 0;
+    font-weight: 600;
+    background: var(--surface);
+}
+
+.stats-top {
+    list-style: none;
+}
+
+.stats-top > li + li {
+    border-top: 1px solid var(--border);
+}
+
+.stats-top-post {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 1.75rem;
+}
+
+.stats-top-post:hover {
+    background: color-mix(in srgb, var(--bg) 45%, var(--surface));
+}
+
+.stats-top-post:hover .stats-top-title {
+    text-decoration: underline;
+}
+
+.stats-top-thumb {
+    flex-shrink: 0;
+    width: 3.5rem;
+    height: 3.5rem;
+    overflow: hidden;
+    background: var(--bg);
+}
+
+.stats-top-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+}
+
+.stats-top-thumb.is-blurred img {
+    filter: blur(8px);
+    transform: scale(1.3);
+}
+
+.stats-top-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+}
+
+.stats-top-title {
+    overflow: hidden;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stats-top-track {
+    height: 4px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.stats-top-track > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+}
+
+.stats-top-meta,
+.stats-top-views {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--text-muted);
+}
+
+.stats-top-views {
+    min-width: 3.5rem;
+    text-align: right;
+}
+
+.stats-top-views strong {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.stats-totals > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.125rem 1.75rem;
+}
+
+.stats-totals > div + div {
+    border-top: 1px solid var(--border);
+}
+
+.stats-totals dt {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+.stats-totals dd {
+    text-align: right;
+}
+
+.stats-totals strong {
+    display: block;
+    font-size: 1.375rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+}
+
+.stats-totals dd span {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+    .stats-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .stats-panel-header,
+    .stats-top-post,
+    .stats-totals > div,
+    .stats-table-toggle summary {
+        padding-inline: 1.125rem;
+    }
+
+    .stats-metric {
+        padding: 0.875rem 0.625rem;
+        text-align: center;
+    }
+
+    .stats-metric-value {
+        font-size: 1.25rem;
+    }
+
+    .stats-metric-label {
+        font-size: 0.625rem;
+        letter-spacing: 0.04em;
+    }
+
+    .stats-plot {
+        padding-inline: 1.125rem;
+    }
+
+    .stats-chart,
+    .stats-plot-empty {
+        height: 10rem;
+    }
+
+    .stats-table th,
+    .stats-table td {
+        padding-inline: 0.625rem;
+    }
+
+    .stats-table th:first-child {
+        padding-left: 1.125rem;
+    }
+}

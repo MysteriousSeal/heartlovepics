@@ -20,7 +20,6 @@ use App\Support\GalleryColumns;
 use App\Support\HtmlSanitizer;
 use App\Support\NsfwPreference;
 use App\Support\SeoGaps;
-use App\Support\Sparkline;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -269,12 +268,16 @@ class ProfileController extends Controller
 
         $allTime = $activity->allTimeStatsForUser($user);
         $trend = $activity->dailyTrendForUser($user, 30);
-        $trendCharts = [
-            'posts' => $this->sparklineFor($trend['posts']),
-            'likes' => $this->sparklineFor($trend['likes']),
-            'comments' => $this->sparklineFor($trend['comments']),
-            'views' => $this->sparklineFor($trend['views']),
-        ];
+        $topPosts = Image::query()
+            ->where('user_id', $user->id)
+            ->where('is_published', true)
+            ->where('views', '>', 0)
+            ->withCount(['likes', 'comments'])
+            ->orderByDesc('views')
+            ->latest()
+            ->limit(5)
+            ->get();
+        $showNsfw = NsfwPreference::isEnabled($request);
 
         return view('users.stats', compact(
             'user',
@@ -287,7 +290,9 @@ class ProfileController extends Controller
             'journalCount',
             'activeTab',
             'allTime',
-            'trendCharts',
+            'trend',
+            'topPosts',
+            'showNsfw',
         ) + $followData);
     }
 
@@ -364,18 +369,6 @@ class ProfileController extends Controller
             'journalCount',
             'activeTab',
         ) + $followData);
-    }
-
-    /** @param  list<int>  $series
-     *  @return array{points: string, area: string, total: int, max: int} */
-    private function sparklineFor(array $series): array
-    {
-        return [
-            'points' => Sparkline::points($series),
-            'area' => Sparkline::areaPath($series),
-            'total' => array_sum($series),
-            'max' => $series === [] ? 0 : max($series),
-        ];
     }
 
     /** @return array{isFollowing: bool, followersCount: int, followingCount: int} */
