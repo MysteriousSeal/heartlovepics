@@ -30,7 +30,7 @@ use Illuminate\View\View;
 class ProfileController extends Controller
 {
     /** Stats page ranges: a number of days, or the last 12 months. */
-    private const STATS_RANGES = ['7', '30', '90', 'year'];
+    private const STATS_RANGES = ['today', '7', '30', '90', 'year'];
 
     public function show(User $user, Request $request, LikeService $likes, BookmarkService $bookmarks, FollowService $follows, GalleryActivityService $activity, SiteSettingsService $settings): View|JsonResponse
     {

@@ -106,31 +106,36 @@ class GalleryActivityService
 
     /**
      * A creator's own images over one of the stats page's ranges, oldest first
-     * and zero filled: one entry per day, or per month for the year.
+     * and zero filled: one entry per day, per month for the year, or per hour for
+     * today (all 24, so the hours still to come are zero).
      *
      * @return array{posts: list<int>, likes: list<int>, comments: list<int>, views: list<int>, labels: list<string>, since: Carbon}
      */
     public function trendForUser(User $user, string $range): array
     {
-        $monthly = $range === 'year';
-        $since = $monthly
-            ? now()->startOfMonth()->subMonths(11)
-            : now()->subDays((int) $range - 1)->startOfDay();
-        $steps = $monthly ? 12 : (int) $range;
+        [$since, $steps] = match ($range) {
+            'today' => [now()->startOfDay(), 24],
+            'year' => [now()->startOfMonth()->subMonths(11), 12],
+            default => [now()->subDays((int) $range - 1)->startOfDay(), (int) $range],
+        };
 
         $ownImage = fn (Builder $query) => $query->where('user_id', $user->id);
-        $count = fn (Builder $query) => $monthly
-            ? $this->fillCounts($query, $since, $steps, 'Y-m', '%Y-%m', 'addMonths')
-            : $this->fillDailyCounts($query, $since, $steps);
+        $count = fn (Builder $query) => match ($range) {
+            'today' => $this->fillCounts($query, $since, $steps, 'Y-m-d H', '%Y-%m-%d %H', 'addHours'),
+            'year' => $this->fillCounts($query, $since, $steps, 'Y-m', '%Y-%m', 'addMonths'),
+            default => $this->fillDailyCounts($query, $since, $steps),
+        };
 
         return [
             'posts' => $count(Image::query()->where('user_id', $user->id)->where('is_published', true)),
             'likes' => $count(ImageLike::query()->whereHas('image', $ownImage)),
             'comments' => $count(Comment::query()->whereHas('image', $ownImage)),
             'views' => $count(ImageViewEvent::query()->whereHas('image', $ownImage)),
-            'labels' => $monthly
-                ? array_map(fn (int $i) => $since->copy()->addMonths($i)->format('M Y'), range(0, 11))
-                : $this->dayLabels($since, $steps),
+            'labels' => match ($range) {
+                'today' => array_map(fn (int $i) => sprintf('%02d:00', $i), range(0, 23)),
+                'year' => array_map(fn (int $i) => $since->copy()->addMonths($i)->format('M Y'), range(0, 11)),
+                default => $this->dayLabels($since, $steps),
+            },
             'since' => $since,
         ];
     }

@@ -90,6 +90,32 @@ class StatsPageTest extends TestCase
         $this->get('/users/maker/stats?range[]=7&metric[]=x')->assertOk();
     }
 
+    public function test_today_shows_hours_and_matches_todays_bar(): void
+    {
+        $image = $this->makeImage('Hit');
+        foreach (['2026-06-15 00:00:00', '2026-06-15 09:05:00', '2026-06-15 09:59:59', '2026-06-14 23:59:59'] as $time) {
+            ImageViewEvent::query()->insert(['image_id' => $image->id, 'created_at' => $time]);
+        }
+        $this->actingAs($this->member);
+
+        $response = $this->get('/users/maker/stats?range=today')->assertOk()
+            ->assertSee('Jun 15 · hours are in UTC')
+            ->assertSee('Best hour: 09:00, 2 views')
+            ->assertSee('Show views per hour, 3 in total')
+            ->assertSee('Hourly numbers')
+            ->assertSee('No new likes today.')
+            // It is 12:00: later hours are drawn empty and left out of the table.
+            ->assertSee('<th scope="row">12:00</th>', false)
+            ->assertDontSee('<th scope="row">13:00</th>', false);
+
+        $views = $response->viewData('trend')['views'];
+        $this->assertCount(24, $views);
+        $this->assertSame([0 => 1, 9 => 2], array_filter($views));
+
+        $week = $this->get('/users/maker/stats?range=7')->viewData('trend')['views'];
+        $this->assertSame(array_sum($views), end($week));
+    }
+
     /** @return array{int, int} total views, number of columns */
     private function viewsIn(string $query): array
     {
