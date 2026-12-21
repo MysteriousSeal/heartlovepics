@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.14] - 2026-12-21
+
+### Added
+- `php artisan engagement:spread-views [backup]`: spreads post views from
+  about 250 down in their order before `engagement:reset`, read from the
+  backup made before it (`storage/app/private/before-reset.sqlite` by
+  default). At most four posts per number, except at the lowest numbers when
+  too many posts really had few views; no post goes above its real count.
+  Previews by default; `--force` applies it. `SpreadViewsTest`
+
 ## [1.1.13] - 2026-12-21
 
 ### Added
