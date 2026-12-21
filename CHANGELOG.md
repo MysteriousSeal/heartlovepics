@@ -7,6 +7,17 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.15] - 2026-12-21
+
+### Added
+- Profile Stats tab: 7 days, 30 days, 90 days and Year (last 12 months, one
+  bar per month). A note under the views chart says when the view history
+  starts if the range reaches further back.
+
+### Changed
+- `view-events:prune` keeps view events for 400 days by default instead of
+  30, so the longer ranges have data.
+
 ## [1.1.14] - 2026-12-21
 
 ### Added
