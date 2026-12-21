@@ -18,6 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.api' => \App\Http\Middleware\EnsureAdminApiToken::class,
         ]);
 
+        // Check the token before route models load, so a request without one
+        // can't tell which ids exist.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            prepend: \App\Http\Middleware\EnsureAdminApiToken::class,
+        );
+
         $middleware->encryptCookies(except: [
             'show_nsfw',
             'nsfw_age_confirmed',
