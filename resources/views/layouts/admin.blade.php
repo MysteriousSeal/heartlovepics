@@ -85,9 +85,9 @@
         @yield('content')
     </main>
 
-    <script src="{{ asset('js/theme-toggle.js') }}" defer></script>
+    <script src="{{ asset('js/theme-toggle.js') }}?v={{ filemtime(public_path('js/theme-toggle.js')) }}" defer></script>
     <script
-        src="{{ asset('js/admin-active-now.js') }}"
+        src="{{ asset('js/admin-active-now.js') }}?v={{ filemtime(public_path('js/admin-active-now.js')) }}"
         data-active-now-url="{{ route('admin.analytics.active-now') }}"
         defer
     ></script>

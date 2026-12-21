@@ -172,11 +172,11 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/comments.js') }}" defer></script>
-    <script src="{{ asset('js/image-detail-gallery.js') }}" defer></script>
-    <script src="{{ asset('js/lightbox.js') }}?v={{ config('app.version') }}" defer></script>
+    <script src="{{ asset('js/comments.js') }}?v={{ filemtime(public_path('js/comments.js')) }}" defer></script>
+    <script src="{{ asset('js/image-detail-gallery.js') }}?v={{ filemtime(public_path('js/image-detail-gallery.js')) }}" defer></script>
+    <script src="{{ asset('js/lightbox.js') }}?v={{ filemtime(public_path('js/lightbox.js')) }}" defer></script>
     {{-- Layout switch disabled (see the toolbar above). --}}
-    {{-- <script src="{{ asset('js/image-detail-layout.js') }}" defer></script> --}}
+    {{-- <script src="{{ asset('js/image-detail-layout.js') }}?v={{ filemtime(public_path('js/image-detail-layout.js')) }}" defer></script> --}}
     @if ($image->is_nsfw)
         <script src="{{ asset('js/nsfw-toggle.js') }}?v={{ filemtime(public_path('js/nsfw-toggle.js')) }}" defer></script>
     @endif
