@@ -33,12 +33,13 @@ class UploadSuccessPageTest extends TestCase
             ->assertOk()
             ->assertSee('Published')
             ->assertSee('data-copy-url="'.route('images.show', 'night-shift').'"', false)
-            ->assertSee('1 of 3')
+            ->assertSee('1 of 4')
             ->getContent();
 
         // Description and tags link to their field on the edit page; alt text is done.
         $edit = route('profile.images.edit', $image);
         $this->assertStringContainsString('href="'.$edit.'#description-editor"', $html);
+        $this->assertStringContainsString('href="'.$edit.'#meta_description"', $html);
         $this->assertStringContainsString('href="'.$edit.'#tag-input"', $html);
         $this->assertStringNotContainsString('href="'.$edit.'#alt_text"', $html);
     }

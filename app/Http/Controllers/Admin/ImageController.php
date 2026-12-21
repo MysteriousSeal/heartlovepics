@@ -83,6 +83,7 @@ class ImageController extends Controller
             'slug' => Image::generateUniqueSlug($request->input('title'), $image->id),
             'description' => HtmlSanitizer::clean($request->input('description')),
             'alt_text' => $request->input('alt_text'),
+            'meta_description' => $request->input('meta_description'),
             'is_published' => $request->boolean('is_published'),
             'is_nsfw' => $isNsfw,
             'is_nsfw_locked' => $image->is_nsfw_locked || $isNsfw !== $image->is_nsfw,

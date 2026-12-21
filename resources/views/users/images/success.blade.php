@@ -11,6 +11,7 @@
     $editUrl = route('profile.images.edit', $image);
     $checklist = [
         'description' => ['Description', 'Tell people what the post is about.', '#description-editor'],
+        'meta' => ['Meta description', 'The short text shown under the title in search results.', '#meta_description'],
         'alt' => ['Alt text', 'Describes the image for screen readers and search engines.', '#alt_text'],
         'tags' => ['Tags', 'How people find it when they browse or search.', '#tag-input'],
     ];

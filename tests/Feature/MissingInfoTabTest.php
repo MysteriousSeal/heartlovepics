@@ -40,6 +40,7 @@ class MissingInfoTabTest extends TestCase
             'user_id' => $this->member->id,
             'description' => 'A description.',
             'alt_text' => 'Alt text.',
+            'meta_description' => 'Meta description.',
             ...$attributes,
         ])->save();
 
@@ -78,6 +79,24 @@ class MissingInfoTabTest extends TestCase
 
         $this->actingAs($this->admin)->get('/users/boss/missing-info?missing=tags')
             ->assertSee('Untagged Post')
+            ->assertDontSee('Blank Alt Post');
+    }
+
+    public function test_posts_without_a_meta_description_have_their_own_filter(): void
+    {
+        $this->makeImage('Complete Post');
+        $this->makeImage('Blank Alt Post', ['alt_text' => null]);
+        $this->makeImage('No Meta Post', ['meta_description' => null]);
+        $this->actingAs($this->admin);
+
+        $this->get('/users/boss/missing-info')
+            ->assertSee('No Meta Post')
+            ->assertSee('<li class="missing-info-gap">No meta description</li>', false)
+            ->assertDontSee('Complete Post')
+            ->assertViewHas('gapCounts', ['all' => 2, 'description' => 0, 'meta' => 1, 'alt' => 1, 'tags' => 0]);
+
+        $this->get('/users/boss/missing-info?missing=meta')
+            ->assertSee('No Meta Post')
             ->assertDontSee('Blank Alt Post');
     }
 

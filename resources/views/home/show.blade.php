@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $image->title . ' — HeartLovePics')
+@section('title', $image->seoTitle())
 
 @php
     $ogDescription = $image->seoDescription();
@@ -21,7 +21,7 @@
 
 @push('meta')
     @include('partials.og-meta', [
-        'title' => $image->title . ' — HeartLovePics',
+        'title' => $image->seoTitle(),
         'description' => $ogDescription,
         'url' => url(route('images.show', $image->slug)),
         // NSFW posts never get their raw image in the OG/Twitter preview — link

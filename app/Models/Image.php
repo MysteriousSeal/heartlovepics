@@ -20,6 +20,7 @@ use Illuminate\Support\Str;
     'slug',
     'description',
     'alt_text',
+    'meta_description',
     'file_path',
     'thumbnail_path',
     'width',
@@ -137,14 +138,71 @@ class Image extends Model
         return ! HtmlSanitizer::isEmpty($this->description);
     }
 
+    /** One line of plain text; blank means "use the automatic description". */
+    public function setMetaDescriptionAttribute(?string $value): void
+    {
+        $value = Str::squish((string) $value);
+
+        $this->attributes['meta_description'] = $value === '' ? null : $value;
+    }
+
     /**
-     * Meta/OG/JSON-LD description. Uses the post's own description when it has
-     * one; otherwise builds "Title by Artist on HeartLovePics. Tags: a, b, …"
+     * Page title for search results: "Title: Transformation Comic by Artist —
+     * HeartLovePics". The kind of work comes from the post's tags. When that is
+     * too long for a search result, the theme is shortened, then dropped.
+     */
+    public function seoTitle(int $limit = 70): string
+    {
+        $tags = $this->tags->pluck('name')->map(fn (string $name) => Str::lower($name));
+
+        $medium = match (true) {
+            $this->isVideo() => 'Video',
+            $tags->contains('comic') => 'Comic',
+            $tags->contains('illustration') => 'Illustration',
+            default => null,
+        };
+        $themes = match (true) {
+            $tags->contains('gender transformation') => ['Gender Transformation ', 'Transformation ', ''],
+            $tags->contains('transformation') => ['Transformation ', ''],
+            $tags->contains('pinup') => ['Pinup ', ''],
+            default => [''],
+        };
+
+        $by = $this->hasArtistCredit() ? ' by '.$this->artist_name : '';
+        $separator = match (true) {
+            // "What now?" already ends the phrase; a colon after it reads wrong.
+            preg_match('/[?!.…]$/u', $this->title) === 1 => ' ',
+            str_contains($this->title, ':') => ' – ',
+            default => ': ',
+        };
+
+        $title = $this->title.$by.' — HeartLovePics';
+
+        if ($medium !== null) {
+            foreach ($themes as $theme) {
+                $title = $this->title.$separator.$theme.$medium.$by.' — HeartLovePics';
+
+                if (mb_strlen($title) <= $limit) {
+                    break;
+                }
+            }
+        }
+
+        return $title;
+    }
+
+    /**
+     * Meta/OG/JSON-LD description. Uses the post's meta description when one was
+     * written, then the start of its own description; otherwise builds "Title by Artist on HeartLovePics. Tags: a, b, …"
      * so search snippets aren't just the title repeated. Tags are added whole
      * until the next one would push past the limit.
      */
     public function seoDescription(int $limit = 160): string
     {
+        if (filled($this->meta_description)) {
+            return Str::limit($this->meta_description, $limit);
+        }
+
         if ($this->hasDescription()) {
             return Str::limit($this->description_plain, $limit);
         }

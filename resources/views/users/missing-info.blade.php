@@ -15,7 +15,7 @@
             <header class="missing-info-header">
                 <div>
                     <h2 class="missing-info-title" id="missing-info-title">Posts missing information</h2>
-                    <p class="missing-info-lead">Every post on the site, by any author, that has no description, no alt text or no tags. Only admins see this.</p>
+                    <p class="missing-info-lead">Every post on the site, by any author, that has no description, no meta description, no alt text or no tags. Only admins see this.</p>
                 </div>
                 <nav class="missing-info-filters" aria-label="Filter by what is missing">
                     <a href="{{ route('users.missing-info', $user) }}" class="missing-info-filter {{ $missing === null ? 'is-active' : '' }}" @if ($missing === null) aria-current="page" @endif>
@@ -30,7 +30,7 @@
             </header>
 
             @if ($images->isEmpty())
-                <p class="missing-info-empty">Nothing missing here. Every post has {{ $missing ? strtolower(substr(\App\Support\SeoGaps::FILTERS[$missing], 3)) : 'a description, alt text and tags' }}.</p>
+                <p class="missing-info-empty">Nothing missing here. Every post has {{ $missing ? strtolower(substr(\App\Support\SeoGaps::FILTERS[$missing], 3)) : 'a description, a meta description, alt text and tags' }}.</p>
             @else
                 <div class="missing-info-table-wrap">
                     <table class="missing-info-table">
