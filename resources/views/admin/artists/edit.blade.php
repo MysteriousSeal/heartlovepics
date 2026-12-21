@@ -179,10 +179,10 @@
 @endsection
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/vendor/quill.snow.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/vendor/quill.snow.css') }}?v={{ filemtime(public_path('css/vendor/quill.snow.css')) }}">
 @endpush
 
 @push('scripts')
-    <script src="{{ asset('js/vendor/quill.js') }}"></script>
-    <script src="{{ asset('js/description-editor.js') }}" defer></script>
+    <script src="{{ asset('js/vendor/quill.js') }}?v={{ filemtime(public_path('js/vendor/quill.js')) }}"></script>
+    <script src="{{ asset('js/description-editor.js') }}?v={{ filemtime(public_path('js/description-editor.js')) }}" defer></script>
 @endpush

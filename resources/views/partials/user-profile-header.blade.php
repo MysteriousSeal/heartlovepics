@@ -85,6 +85,6 @@
 
 @once
     @push('scripts')
-        <script src="{{ asset('js/profile-bio.js') }}?v={{ config('app.version') }}" defer></script>
+        <script src="{{ asset('js/profile-bio.js') }}?v={{ filemtime(public_path('js/profile-bio.js')) }}" defer></script>
     @endpush
 @endonce

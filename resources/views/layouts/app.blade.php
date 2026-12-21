@@ -124,16 +124,16 @@
         ></div>
     @endif
 
-    <script src="{{ asset('js/site-header.js') }}" defer></script>
-    <script src="{{ asset('js/site-menu-toggle.js') }}" defer></script>
-    <script src="{{ asset('js/theme-toggle.js') }}" defer></script>
-    <script src="{{ asset('js/likes.js') }}" defer></script>
-    <script src="{{ asset('js/bookmarks.js') }}" defer></script>
-    <script src="{{ asset('js/collections.js') }}" defer></script>
-    <script src="{{ asset('js/follows.js') }}" defer></script>
-    <script src="{{ asset('js/notifications-poll.js') }}" defer></script>
-    <script src="{{ asset('js/toast.js') }}" defer></script>
-    <script src="{{ asset('js/confirm-dialog.js') }}" defer></script>
+    <script src="{{ asset('js/site-header.js') }}?v={{ filemtime(public_path('js/site-header.js')) }}" defer></script>
+    <script src="{{ asset('js/site-menu-toggle.js') }}?v={{ filemtime(public_path('js/site-menu-toggle.js')) }}" defer></script>
+    <script src="{{ asset('js/theme-toggle.js') }}?v={{ filemtime(public_path('js/theme-toggle.js')) }}" defer></script>
+    <script src="{{ asset('js/likes.js') }}?v={{ filemtime(public_path('js/likes.js')) }}" defer></script>
+    <script src="{{ asset('js/bookmarks.js') }}?v={{ filemtime(public_path('js/bookmarks.js')) }}" defer></script>
+    <script src="{{ asset('js/collections.js') }}?v={{ filemtime(public_path('js/collections.js')) }}" defer></script>
+    <script src="{{ asset('js/follows.js') }}?v={{ filemtime(public_path('js/follows.js')) }}" defer></script>
+    <script src="{{ asset('js/notifications-poll.js') }}?v={{ filemtime(public_path('js/notifications-poll.js')) }}" defer></script>
+    <script src="{{ asset('js/toast.js') }}?v={{ filemtime(public_path('js/toast.js')) }}" defer></script>
+    <script src="{{ asset('js/confirm-dialog.js') }}?v={{ filemtime(public_path('js/confirm-dialog.js')) }}" defer></script>
     <script src="{{ asset('js/video-previews.js') }}?v={{ filemtime(public_path('js/video-previews.js')) }}" defer></script>
     @stack('scripts')
 </body>

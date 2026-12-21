@@ -7,6 +7,13 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.17] - 2026-12-21
+
+### Fixed
+- Every script and stylesheet address carries the file's modification time
+  (`?v=`). Browsers cache them for 30 days, so returning visitors kept running
+  old scripts after a release. `VersionedAssetsTest`
+
 ## [1.1.16] - 2026-12-21
 
 ### Added
