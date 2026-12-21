@@ -7,9 +7,9 @@ use Illuminate\Console\Command;
 
 class PruneImageViewEvents extends Command
 {
-    protected $signature = 'view-events:prune {--days=30 : Delete events older than this many days}';
+    protected $signature = 'view-events:prune {--days=400 : Delete events older than this many days}';
 
-    protected $description = 'Delete image view events older than the retention period';
+    protected $description = 'Delete image view events older than the retention period (the stats page shows up to 12 months)';
 
     public function handle(): int
     {

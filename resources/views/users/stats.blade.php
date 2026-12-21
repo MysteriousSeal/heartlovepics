@@ -6,11 +6,25 @@
 
 @php
     $labels = $trend['labels'];
-    $lastDay = count($labels) - 1;
+    $monthly = $range === 'year';
+    $unit = $monthly ? 'month' : 'day';
+    $period = $monthly ? 'last 12 months' : "last {$range} days";
+    $ranges = ['7' => '7 days', '30' => '30 days', '90' => '90 days', 'year' => 'Year'];
+    $steps = count($labels);
+    $last = $steps - 1;
+    // Days between dates under the chart, counted back from today.
+    $dateEvery = ['7' => 1, '30' => 7, '90' => 30, 'year' => 1][$range];
+    $axisLabel = fn (int $i) => match (true) {
+        $monthly => substr($labels[$i], 0, 3),
+        $i === $last => 'Today',
+        $range === '7' => $trend['since']->copy()->addDays($i)->format('D'),
+        default => $labels[$i],
+    };
     $metrics = [];
     foreach (['views' => 'view', 'likes' => 'like', 'comments' => 'comment', 'posts' => 'post'] as $key => $noun) {
-        $metrics[$key] = [$noun, new \App\Support\DailyChart($trend[$key], $labels)];
+        $metrics[$key] = [$noun, new \App\Support\TrendChart($trend[$key], $labels)];
     }
+    $metric = array_key_exists($metric, $metrics) ? $metric : 'views';
     $perPost = function (int $count) use ($allTime) {
         $average = $allTime['uploads'] > 0 ? $count / $allTime['uploads'] : null;
 
@@ -32,16 +46,28 @@
         @include('partials.user-profile-tabs', compact('user', 'activeTab', 'uploadCount', 'likedCount', 'bookmarkCount', 'draftCount', 'journalCount', 'isOwner'))
 
         <div class="creator-stats">
-            <section class="stats-panel" aria-labelledby="stats-trend-title">
-                <header class="stats-panel-header">
-                    <h2 class="stats-panel-title" id="stats-trend-title">Last 30 days</h2>
-                    <p class="stats-panel-note">{{ $labels[0] }} – {{ $labels[$lastDay] }} · only you can see this page</p>
+            <section class="stats-panel" id="trend" aria-labelledby="stats-trend-title">
+                <header class="stats-panel-header stats-panel-header--ranges">
+                    <div>
+                        <h2 class="stats-panel-title" id="stats-trend-title">{{ ucfirst($period) }}</h2>
+                        <p class="stats-panel-note">{{ $labels[0] }} – {{ $labels[$last] }} · only you can see this page</p>
+                    </div>
+                    <nav class="stats-ranges" aria-label="Time range">
+                        @foreach ($ranges as $key => $label)
+                            {{-- PHP turns the numeric keys into integers. --}}
+                            <a
+                                href="{{ route('users.stats', [$user, 'range' => $key, 'metric' => $metric]) }}#trend"
+                                class="stats-range {{ (string) $key === $range ? 'is-active' : '' }}"
+                                @if ((string) $key === $range) aria-current="page" @endif
+                            >{{ $label }}</a>
+                        @endforeach
+                    </nav>
                 </header>
 
                 {{-- Radios switch the chart without JavaScript; the nth-of-type rules in app.css pair them up. --}}
                 <div class="stats-trend">
                     @foreach ($metrics as $key => [$noun, $chart])
-                        <input type="radio" name="stats-metric" id="stats-metric-{{ $key }}" class="stats-metric-input sr-only" aria-label="Show {{ $key }} per day, {{ number_format($chart->total) }} in total" @checked($loop->first)>
+                        <input type="radio" name="stats-metric" id="stats-metric-{{ $key }}" value="{{ $key }}" class="stats-metric-input sr-only" aria-label="Show {{ $key }} per {{ $unit }}, {{ number_format($chart->total) }} in total" @checked($key === $metric)>
                     @endforeach
 
                     <div class="stats-metrics">
@@ -57,34 +83,37 @@
                         @foreach ($metrics as $key => [$noun, $chart])
                             <div class="stats-plot">
                                 <p class="stats-plot-caption">
-                                    <strong>{{ ucfirst($key) }} per day</strong>
-                                    @if ($chart->bestDay)
-                                        <span>Best day: {{ $chart->bestDay }}, {{ number_format($chart->best) }} {{ \Illuminate\Support\Str::plural($noun, $chart->best) }}</span>
+                                    <strong>{{ ucfirst($key) }} per {{ $unit }}</strong>
+                                    @if ($chart->bestLabel)
+                                        <span>Best {{ $unit }}: {{ $chart->bestLabel }}, {{ number_format($chart->best) }} {{ \Illuminate\Support\Str::plural($noun, $chart->best) }}</span>
                                     @endif
                                 </p>
                                 @if ($chart->total === 0)
-                                    <p class="stats-plot-empty">No new {{ $key }} in the last 30 days.</p>
+                                    <p class="stats-plot-empty">No new {{ $key }} in the {{ $period }}.</p>
                                 @else
-                                    <div class="stats-chart" role="img" aria-label="{{ number_format($chart->total) }} {{ \Illuminate\Support\Str::plural($noun, $chart->total) }} in 30 days, at most {{ number_format($chart->best) }} on {{ $chart->bestDay }}. Daily numbers are in the table below.">
+                                    <div class="stats-chart" role="img" aria-label="{{ number_format($chart->total) }} {{ \Illuminate\Support\Str::plural($noun, $chart->total) }} in the {{ $period }}, at most {{ number_format($chart->best) }} in {{ $chart->bestLabel }}. All numbers are in the table below.">
                                         <div class="stats-chart-axis">
                                             <span>{{ number_format($chart->axisMax) }}</span>
                                             <span>{{ number_format($chart->axisMax / 2) }}</span>
                                             <span>0</span>
                                         </div>
-                                        <div class="stats-chart-days">
+                                        <div class="stats-chart-days stats-chart-days--{{ $range }}">
                                             @foreach ($chart->values as $i => $value)
-                                                <div class="stats-chart-day {{ $i < 4 ? 'is-start' : ($i > $lastDay - 4 ? 'is-end' : '') }}">
+                                                <div class="stats-chart-day {{ $i < $steps * 0.2 ? 'is-start' : ($i >= $steps * 0.8 ? 'is-end' : '') }}">
                                                     @if ($value > 0)
                                                         <span class="stats-chart-bar" style="height: {{ round($value / $chart->axisMax * 100, 2) }}%"></span>
                                                     @endif
                                                     <span class="stats-chart-tip"><strong>{{ number_format($value) }} {{ \Illuminate\Support\Str::plural($noun, $value) }}</strong> {{ $labels[$i] }}</span>
-                                                    @if (($lastDay - $i) % 7 === 0)
-                                                        <span class="stats-chart-date">{{ $i === $lastDay ? 'Today' : $labels[$i] }}</span>
+                                                    @if (($last - $i) % $dateEvery === 0)
+                                                        <span class="stats-chart-date">{{ $axisLabel($i) }}</span>
                                                     @endif
                                                 </div>
                                             @endforeach
                                         </div>
                                     </div>
+                                @endif
+                                @if ($key === 'views' && $viewsSince)
+                                    <p class="stats-plot-note">Views per {{ $unit }} are only known from {{ $viewsSince->format('M j, Y') }}.</p>
                                 @endif
                             </div>
                         @endforeach
@@ -92,12 +121,12 @@
                 </div>
 
                 <details class="stats-table-toggle">
-                    <summary>Daily numbers</summary>
+                    <summary>{{ $monthly ? 'Monthly' : 'Daily' }} numbers</summary>
                     <div class="stats-table-wrap">
                         <table class="stats-table">
                             <thead>
                                 <tr>
-                                    <th scope="col">Day</th>
+                                    <th scope="col">{{ ucfirst($unit) }}</th>
                                     @foreach ($metrics as $key => $metric)
                                         <th scope="col">{{ ucfirst($key) }}</th>
                                     @endforeach
@@ -171,3 +200,7 @@
         </div>
     </section>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/stats-range.js') }}?v={{ filemtime(public_path('js/stats-range.js')) }}" defer></script>
+@endpush
