@@ -41,7 +41,11 @@ return [
             'busy_timeout' => null,
             'journal_mode' => null,
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // Take the write lock up front, so simultaneous requests queue.
+            // DEFERRED reads first, and SQLite then refuses the write at once
+            // ("database is locked") whatever the timeout; the rate limiter
+            // hits this on every request. Needs PHP 8.4+, ignored before.
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [

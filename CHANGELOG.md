@@ -7,6 +7,18 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.11] - 2026-12-21
+
+Run `php artisan optimize:clear` when deploying: a cached config keeps the
+old database setting.
+
+### Fixed
+- Simultaneous requests could fail with a 500 ("database is locked") in the
+  rate limiter. SQLite transactions now use `IMMEDIATE` mode and queue
+  (needs PHP 8.4+).
+- Admin API: requests without a valid token get a 401 even for unknown ids,
+  which used to answer 404. `AdminApiTokenTest`
+
 ## [1.1.10] - 2026-12-21
 
 ### Added
