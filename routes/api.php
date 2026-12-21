@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AnalyticsApiController;
 use App\Http\Controllers\Admin\ArtistApiController;
+use App\Http\Controllers\Admin\CommentApiController;
 use App\Http\Controllers\Admin\ImageApiController;
 use App\Http\Controllers\Admin\JournalApiController;
 use App\Http\Controllers\Admin\ParodyApiController;
@@ -16,6 +17,17 @@ Route::middleware(['throttle:admin-api', 'admin.api'])->prefix('admin')->group(f
     Route::get('/images', [ImageApiController::class, 'index'])->name('api.admin.images.index');
     Route::get('/images/{idOrSlug}', [ImageApiController::class, 'show'])->name('api.admin.images.show');
     Route::patch('/images/{image:slug}', [ImageApiController::class, 'update'])->name('api.admin.images.update');
+    Route::post('/images/{idOrSlug}/comments', [CommentApiController::class, 'store'])->name('api.admin.images.comments.store');
+    Route::get('/comments', [CommentApiController::class, 'index'])->name('api.admin.comments.index');
+    Route::get('/comments/{comment}', [CommentApiController::class, 'show'])
+        ->whereNumber('comment')
+        ->name('api.admin.comments.show');
+    Route::patch('/comments/{comment}', [CommentApiController::class, 'update'])
+        ->whereNumber('comment')
+        ->name('api.admin.comments.update');
+    Route::delete('/comments/{comment}', [CommentApiController::class, 'destroy'])
+        ->whereNumber('comment')
+        ->name('api.admin.comments.destroy');
     Route::get('/artists/{name}', [ArtistApiController::class, 'show'])
         ->where('name', '.*')
         ->name('api.admin.artists.show');

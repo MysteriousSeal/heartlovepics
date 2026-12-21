@@ -19,6 +19,10 @@ class AdminActivityLog extends Model
 
     public const ACTION_IMAGE_DELETED = 'image.deleted';
 
+    public const ACTION_COMMENT_CREATED = 'comment.created';
+
+    public const ACTION_COMMENT_UPDATED = 'comment.updated';
+
     public const ACTION_COMMENT_DELETED = 'comment.deleted';
 
     public const ACTION_ARTIST_CREATED = 'artist.created';
@@ -38,6 +42,14 @@ class AdminActivityLog extends Model
     public const ACTION_CONTACT_MESSAGE_DELETED = 'contact_message.deleted';
 
     public const ACTION_CONTACT_MESSAGE_REPLIED = 'contact_message.replied';
+
+    /** Ends the description of actions made with the API token, which have no admin account. */
+    public const VIA_API = ' (via the API)';
+
+    public function isViaApi(): bool
+    {
+        return $this->admin_id === null && str_ends_with($this->description, self::VIA_API);
+    }
 
     public function admin(): BelongsTo
     {

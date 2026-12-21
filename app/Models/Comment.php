@@ -54,4 +54,6 @@ class Comment extends Model
     }
 
     public const MAX_REPLY_DEPTH = 3;
+
+    public const BODY_MAX_LENGTH = 1000;
 }

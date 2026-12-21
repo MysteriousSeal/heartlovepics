@@ -3,16 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCommentRequest;
-use App\Models\Comment;
 use App\Models\Image;
-use App\Services\NotificationService;
+use App\Services\CommentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class CommentController extends Controller
 {
-    public function store(StoreCommentRequest $request, string $slug, NotificationService $notifications): RedirectResponse
+    public function store(StoreCommentRequest $request, string $slug, CommentService $comments): RedirectResponse
     {
         if ($request->user()?->is_banned) {
             abort(403, 'Your account is restricted from commenting.');
@@ -21,41 +19,14 @@ class CommentController extends Controller
         $image = $this->findImageForComment($slug, $request);
 
         $parentId = $request->input('parent_id');
-
-        if ($parentId) {
-            $parent = Comment::query()
-                ->where('image_id', $image->id)
-                ->whereKey($parentId)
-                ->firstOrFail();
-
-            if ($parent->depth() >= Comment::MAX_REPLY_DEPTH) {
-                throw ValidationException::withMessages([
-                    'body' => 'Replies cannot be nested deeper than '.Comment::MAX_REPLY_DEPTH.' levels.',
-                ]);
-            }
-
-            $parentId = $parent->id;
-        }
+        $parent = $parentId ? $image->comments()->findOrFail($parentId) : null;
 
         $user = $request->user();
         $authorName = $user
             ? $user->username
             : ($request->input('author_name') ?: 'Anonymous');
 
-        $reply = $image->comments()->create([
-            'parent_id' => $parentId,
-            'user_id' => $user?->id,
-            'author_name' => $authorName,
-            'body' => $request->input('body'),
-        ]);
-
-        $actor = $user;
-        $notifications->recordImageComment($image, $reply, $actor);
-        $notifications->recordCommentMentions($image, $reply, $actor, $parentId ? $parent : null);
-
-        if ($parentId) {
-            $notifications->recordCommentReply($reply, $parent, $actor);
-        }
+        $comments->post($image, $user, $authorName, $request->input('body'), $parent);
 
         return redirect()
             ->route('images.show', $slug)
