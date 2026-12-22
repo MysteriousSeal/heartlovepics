@@ -7,6 +7,13 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.23] - 2026-12-22
+
+### Changed
+- Gallery cards and layout are back to 1.1.17: wide posts are shown one column
+  wide at their own shape, with no cropping, two-column span or full-image
+  `srcset`. Undoes 1.1.18 to 1.1.22.
+
 ## [1.1.22] - 2026-12-22
 
 ### Fixed
