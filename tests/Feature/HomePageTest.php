@@ -125,17 +125,21 @@ class HomePageTest extends TestCase
     {
         $this->makeImage('Wide Strip', ['width' => 3000, 'height' => 600]);
         $this->makeImage('Normal Post', ['width' => 1000, 'height' => 900]);
+        $this->makeImage('Landscape Post', ['width' => 1500, 'height' => 1000]);
 
         $html = $this->get('/latest')->assertOk()->getContent();
 
-        $this->assertSame(1, substr_count($html, 'is-wide'));
+        $this->assertSame(2, substr_count($html, 'is-wide'));
         $this->assertStringNotContainsString('masonry-card-backdrop', $html);
         // Column balancing counts the card's own shape, not the strip's.
-        preg_match('/is-wide"\s*style="aspect-ratio: 1 \/ ([\d.]+)"/', $html, $wide);
+        preg_match('/is-wide"\s*style="--card-ratio: ([\d.]+)"/', $html, $wide);
         $this->assertNotEmpty($wide);
         $this->assertStringContainsString('data-ratio="'.$wide[1].'"', $html);
         $this->assertGreaterThanOrEqual(0.75, (float) $wide[1]);
         $this->assertLessThanOrEqual(1.25, (float) $wide[1]);
+        // Only posts at least twice as wide as tall may span two columns.
+        $this->assertSame(1, substr_count($html, 'data-wide-ratio="0.2"'));
+        $this->assertSame(1, substr_count($html, 'data-wide-ratio'));
         // Same post, same height on the next load.
         $this->assertStringContainsString($wide[0], $this->get('/latest')->getContent());
         $this->assertStringContainsString('data-ratio="0.9"', $html);
