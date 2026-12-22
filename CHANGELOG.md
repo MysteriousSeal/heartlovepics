@@ -7,6 +7,13 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.25] - 2026-12-22
+
+### Added
+- `POST /api/admin/journals` takes an optional `created_at` to backfill an
+  entry: any date PHP reads, stored in UTC, not in the future and not before
+  the member joined. `JournalApiTest`
+
 ## [1.1.24] - 2026-12-22
 
 ### Added
