@@ -7,21 +7,26 @@
     // Long comic strips are cropped to 2:3 so one post can't fill the screen.
     $ratio = $image->width && $image->height ? $image->height / $image->width : 1;
     $isCapped = $ratio > 1.5;
+    // Wide strips get a 4:3 card so the caption has room under the image.
+    $isWide = $ratio < 0.75;
     $pageCount = 1 + (int) ($image->additional_images_count ?? 0);
     $isNew = $image->created_at && $image->created_at->gt(now()->subDays(7));
     $showArtist = ($showGalleryArtists ?? false) && $image->hasArtistCredit();
     $showAuthor = ! $showArtist && ($showGalleryAuthors ?? true) && $image->user;
 @endphp
-<div class="masonry-item" data-ratio="{{ round(min($ratio, 1.5), 4) }}">
+<div class="masonry-item" data-ratio="{{ round(min(max($ratio, 0.75), 1.5), 4) }}">
     <article class="masonry-card">
         <a
             href="{{ route('images.show', $image->slug) }}"
             class="masonry-card-link {{ $image->is_nsfw ? 'nsfw-gallery-link' : '' }}"
         >
             <div
-                class="masonry-card-media {{ $blurNsfw ? 'is-nsfw' : '' }} {{ $isCapped ? 'is-capped' : '' }}"
+                class="masonry-card-media {{ $blurNsfw ? 'is-nsfw' : '' }} {{ $isCapped ? 'is-capped' : '' }} {{ $isWide ? 'is-wide' : '' }}"
                 @if ($image->is_nsfw) data-is-nsfw="1" @endif
             >
+                @if ($isWide)
+                    <img src="{{ $image->thumbnail_url }}" alt="" class="masonry-card-backdrop" loading="lazy" aria-hidden="true">
+                @endif
                 <img
                     src="{{ $image->thumbnail_url }}"
                     alt="{{ $image->seo_alt }}"
