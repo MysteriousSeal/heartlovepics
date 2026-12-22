@@ -24,6 +24,21 @@
                 <div class="changelog-entry-marker" aria-hidden="true"></div>
                 <div class="changelog-entry-card">
                     <header class="changelog-entry-heading">
+                        <span class="changelog-version">v1.1.29</span>
+                        <time class="changelog-date" datetime="2026-12-22">December 22, 2026</time>
+                    </header>
+                    <ul class="changelog-list">
+                        <li>
+                            <span class="changelog-tag changelog-tag-polish">Polish</span>
+                            <span class="changelog-text">Your avatar now opens a menu with all your pages, and pressing / jumps to search.</span>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            <li class="changelog-entry">
+                <div class="changelog-entry-marker" aria-hidden="true"></div>
+                <div class="changelog-entry-card">
+                    <header class="changelog-entry-heading">
                         <span class="changelog-version">v1.1.28</span>
                         <time class="changelog-date" datetime="2026-12-22">December 22, 2026</time>
                     </header>
