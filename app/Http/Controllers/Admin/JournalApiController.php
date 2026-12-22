@@ -3,15 +3,77 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminActivityLog;
 use App\Models\Journal;
 use App\Models\User;
 use App\Support\HtmlSanitizer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class JournalApiController extends Controller
 {
+    private const PER_PAGE = 50;
+
+    /**
+     * Every member's journal entries, newest first. Filter by username, by
+     * the day they were written (YYYY-MM-DD, UTC) or by words in the title.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'username' => ['nullable', 'string', 'exists:users,username'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'search' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $journals = Journal::query()
+            ->with('user')
+            ->when($filters['username'] ?? null, fn (Builder $query, string $username) => $query
+                ->whereHas('user', fn (Builder $user) => $user->where('username', $username)))
+            ->when($filters['date'] ?? null, fn (Builder $query, string $date) => $query->whereDate('created_at', $date))
+            ->when($filters['search'] ?? null, fn (Builder $query, string $search) => $query->where('title', 'like', "%{$search}%"))
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(self::PER_PAGE);
+
+        return response()->json([
+            'data' => $journals->getCollection()->map(fn (Journal $journal) => $this->present($journal)),
+            'meta' => [
+                'current_page' => $journals->currentPage(),
+                'last_page' => $journals->lastPage(),
+                'per_page' => $journals->perPage(),
+                'total' => $journals->total(),
+            ],
+        ]);
+    }
+
+    public function show(Journal $journal): JsonResponse
+    {
+        return response()->json($this->present($journal));
+    }
+
+    /** Permanent: journal entries have no trash. Logged in the activity log. */
+    public function destroy(Journal $journal): JsonResponse
+    {
+        $journal->loadMissing('user');
+        $author = $journal->user?->username ?? 'a deleted member';
+
+        $journal->delete();
+
+        AdminActivityLog::record(
+            null,
+            AdminActivityLog::ACTION_JOURNAL_DELETED,
+            "Deleted journal entry \"{$journal->title}\" by {$author}".AdminActivityLog::VIA_API,
+            'journal',
+            $journal->id,
+            $journal->title,
+        );
+
+        return response()->json(['deleted' => $journal->id]);
+    }
+
     /**
      * Post a journal entry on behalf of any member, by username. Same limits
      * and HTML sanitising as the member-facing journal form.

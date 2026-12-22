@@ -43,6 +43,8 @@ class AdminActivityLog extends Model
 
     public const ACTION_CONTACT_MESSAGE_REPLIED = 'contact_message.replied';
 
+    public const ACTION_JOURNAL_DELETED = 'journal.deleted';
+
     /** Ends the description of actions made with the API token, which have no admin account. */
     public const VIA_API = ' (via the API)';
 
