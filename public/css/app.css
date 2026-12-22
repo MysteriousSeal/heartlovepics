@@ -11543,7 +11543,7 @@ a.image-detail-stat:hover {
 }
 
 .image-artist-platform--deviantart { --platform: #05cc47; }
-.image-artist-platform--furaffinity { --platform: #faaf3a; }
+.image-artist-platform--furaffinity { --platform: var(--text); }
 .image-artist-platform--patreon { --platform: #ff424d; }
 .image-artist-platform--pixiv { --platform: #0096fa; }
 .image-artist-platform--subscribestar { --platform: #009688; }
@@ -14102,7 +14102,16 @@ html[data-image-layout="side_by_side"] .image-detail-media-primary.image-detail-
 }
 
 .platform-icon--deviantart { color: #05cc47; }
-.platform-icon--furaffinity { color: #faaf3a; }
+.platform-icon--furaffinity { color: var(--text); }
+
+/* One-colour image icons: the image is only a shape, filled with the icon colour. */
+.platform-icon--mask {
+    display: inline-block;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask: var(--platform-mask) center / contain no-repeat;
+    mask: var(--platform-mask) center / contain no-repeat;
+}
 .platform-icon--pixiv { color: #0096fa; }
 .platform-icon--x { color: var(--text); }
 .platform-icon--patreon { color: #ff424d; }

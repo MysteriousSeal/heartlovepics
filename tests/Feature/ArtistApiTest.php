@@ -124,4 +124,16 @@ class ArtistApiTest extends TestCase
             ->assertSee('SubscribeStar')
             ->assertSee('src="'.asset('images/platforms/subscribestar.png').'?v=', false);
     }
+
+    public function test_furaffinity_shows_the_paw_icon(): void
+    {
+        $this->withToken(self::TOKEN)->patchJson('/api/admin/artists/XChange-Pill', [
+            'furaffinity_url' => 'https://www.furaffinity.net/user/xchangepill',
+        ])->assertOk();
+
+        $this->get(route('gallery.artist', 'XChange-Pill'))->assertOk()
+            ->assertSee('href="https://www.furaffinity.net/user/xchangepill"', false)
+            ->assertSee('platform-icon--mask platform-icon--furaffinity', false)
+            ->assertSee("url('".asset('images/platforms/furaffinity.png').'?v=', false);
+    }
 }

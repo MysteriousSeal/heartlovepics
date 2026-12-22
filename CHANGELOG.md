@@ -7,6 +7,14 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.27] - 2026-12-22
+
+### Changed
+- FurAffinity artist links use a paw-print icon
+  (`public/images/platforms/furaffinity.png`), drawn through a CSS mask in
+  the text colour so it works in light and dark mode. `PlatformIcons` image
+  entries may be marked `'mask'`. `ArtistApiTest`
+
 ## [1.1.26] - 2026-12-22
 
 ### Added
