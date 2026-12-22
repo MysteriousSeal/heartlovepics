@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.28] - 2026-12-22
+
+### Changed
+- Site header on screens wider than 768px, in the style of the newer pages:
+  a shorter masthead with the tagline beside the logo; a sticky bar with a
+  soft search field (icon inside), underlined nav tabs, an outlined
+  "+ Upload" button (icon only below 1100px), ghost theme and notification
+  buttons, a round avatar and a quiet Logout. The bar's links take their own
+  width and the search field shrinks first. Phone header and menu unchanged.
+
 ## [1.1.27] - 2026-12-22
 
 ### Changed
