@@ -7,6 +7,15 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.24] - 2026-12-22
+
+### Added
+- Admin API for journals: `GET /api/admin/journals` (newest first, 50 per
+  page; filters `username`, `date` as YYYY-MM-DD in UTC, `search` in titles),
+  `GET /api/admin/journals/{id}` and `DELETE /api/admin/journals/{id}`.
+  Deleting is permanent and is logged as "Journal entry deleted" in the
+  activity log. `JournalApiTest`
+
 ## [1.1.23] - 2026-12-22
 
 ### Changed

@@ -38,8 +38,15 @@ Route::middleware(['throttle:admin-api', 'admin.api'])->prefix('admin')->group(f
         ->where('name', '.*')
         ->name('api.admin.parodies.update');
     Route::get('/analytics', [AnalyticsApiController::class, 'index'])->name('api.admin.analytics.index');
+    Route::get('/journals', [JournalApiController::class, 'index'])->name('api.admin.journals.index');
+    Route::get('/journals/{journal}', [JournalApiController::class, 'show'])
+        ->whereNumber('journal')
+        ->name('api.admin.journals.show');
     Route::post('/journals', [JournalApiController::class, 'store'])->name('api.admin.journals.store');
     Route::patch('/journals/{journal}', [JournalApiController::class, 'update'])
         ->whereNumber('journal')
         ->name('api.admin.journals.update');
+    Route::delete('/journals/{journal}', [JournalApiController::class, 'destroy'])
+        ->whereNumber('journal')
+        ->name('api.admin.journals.destroy');
 });

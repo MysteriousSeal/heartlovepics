@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AdminActivityLog;
 use App\Models\Journal;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -131,5 +132,50 @@ class JournalApiTest extends TestCase
         $journal->refresh();
         $this->assertSame('Original title', $journal->title);
         $this->assertSame('<p>Original body</p>', $journal->body);
+    }
+
+    public function test_lists_entries_newest_first_with_filters(): void
+    {
+        $writer = User::where('username', 'writer')->value('id');
+        $other = User::factory()->create(['username' => 'other']);
+        $old = Journal::create(['user_id' => $writer, 'title' => 'Old news', 'body' => '<p>a</p>']);
+        $old->forceFill(['created_at' => '2026-08-02 21:12:39'])->save();
+        Journal::create(['user_id' => $writer, 'title' => 'Fresh news', 'body' => '<p>b</p>']);
+        Journal::create(['user_id' => $other->id, 'title' => 'Someone else', 'body' => '<p>c</p>']);
+        $this->withToken(self::TOKEN);
+
+        $this->getJson('/api/admin/journals')->assertOk()
+            ->assertJsonPath('meta.total', 3)
+            ->assertJsonPath('data.2.title', 'Old news');
+        $this->getJson('/api/admin/journals?date=2026-08-02')->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $old->id)
+            ->assertJsonPath('data.0.username', 'writer');
+        $this->getJson('/api/admin/journals?username=other')->assertJsonPath('meta.total', 1);
+        $this->getJson('/api/admin/journals?search=news')->assertJsonPath('meta.total', 2);
+        $this->getJson("/api/admin/journals/{$old->id}")->assertOk()->assertJsonPath('title', 'Old news');
+
+        $this->getJson('/api/admin/journals?date=2026-8-2')->assertUnprocessable()->assertJsonValidationErrors('date');
+        $this->getJson('/api/admin/journals?username=nobody')->assertUnprocessable();
+        $this->getJson('/api/admin/journals/999999')->assertNotFound();
+    }
+
+    public function test_deletes_an_entry_and_logs_it(): void
+    {
+        $journal = $this->makeJournal();
+        $keep = $this->makeJournal();
+
+        $this->flushHeaders()->deleteJson("/api/admin/journals/{$journal->id}")->assertUnauthorized();
+        $this->assertSame(2, Journal::count());
+
+        $this->withToken(self::TOKEN)->deleteJson("/api/admin/journals/{$journal->id}")
+            ->assertOk()->assertExactJson(['deleted' => $journal->id]);
+        $this->withToken(self::TOKEN)->deleteJson("/api/admin/journals/{$journal->id}")->assertNotFound();
+
+        $this->assertSame([$keep->id], Journal::pluck('id')->all());
+        $this->get(route('journals.show', $journal->id))->assertNotFound();
+        $log = AdminActivityLog::sole();
+        $this->assertSame('journal.deleted', $log->action);
+        $this->assertSame('Deleted journal entry "Original title" by writer (via the API)', $log->description);
     }
 }
