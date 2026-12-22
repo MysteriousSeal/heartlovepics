@@ -178,4 +178,26 @@ class JournalApiTest extends TestCase
         $this->assertSame('journal.deleted', $log->action);
         $this->assertSame('Deleted journal entry "Original title" by writer (via the API)', $log->description);
     }
+
+    public function test_an_entry_can_be_backdated(): void
+    {
+        $this->travelTo('2026-12-22 10:00:00');
+        User::where('username', 'writer')->update(['created_at' => '2026-07-01 00:00:00']);
+        $this->withToken(self::TOKEN);
+        $entry = ['username' => 'writer', 'title' => 'Back then', 'body' => '<p>Hello</p>'];
+
+        $this->postJson('/api/admin/journals', [...$entry, 'created_at' => '2026-08-14T19:30:00+02:00'])->assertCreated()
+            ->assertJsonPath('created_at', '2026-08-14T17:30:00+00:00')
+            ->assertJsonPath('updated_at', '2026-08-14T17:30:00+00:00');
+        $this->postJson('/api/admin/journals', $entry)->assertCreated()->assertJsonPath('created_at', '2026-12-22T10:00:00+00:00');
+
+        foreach (['2026-12-23', '2026-06-30', 'last summer'] as $bad) {
+            $this->postJson('/api/admin/journals', [...$entry, 'created_at' => $bad])
+                ->assertUnprocessable()->assertJsonValidationErrors('created_at');
+        }
+
+        $this->assertSame(2, Journal::count());
+        // The journal lists it by the date it was written.
+        $this->getJson('/api/admin/journals?date=2026-08-14')->assertJsonPath('meta.total', 1);
+    }
 }

@@ -10,6 +10,7 @@ use App\Support\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 class JournalApiController extends Controller
@@ -84,6 +85,8 @@ class JournalApiController extends Controller
             'username' => ['required', 'string', 'exists:users,username'],
             'title' => ['required', 'string', 'max:'.Journal::TITLE_MAX_LENGTH],
             'body' => ['required', 'string', 'max:'.Journal::BODY_MAX_LENGTH],
+            // Optional, to backfill an entry: when it was written. Not in the future.
+            'created_at' => ['nullable', 'date', 'before_or_equal:now'],
         ]);
 
         $author = User::query()->where('username', $validated['username'])->firstOrFail();
@@ -102,11 +105,26 @@ class JournalApiController extends Controller
             ]);
         }
 
-        $journal = Journal::create([
+        $writtenAt = isset($validated['created_at']) ? Carbon::parse($validated['created_at'])->utc() : null;
+
+        if ($writtenAt && $writtenAt->lt($author->created_at)) {
+            throw ValidationException::withMessages([
+                'created_at' => 'This is before the member joined, on '.$author->created_at->toDateString().'.',
+            ]);
+        }
+
+        $journal = new Journal([
             'user_id' => $author->id,
             'title' => $validated['title'],
             'body' => $body,
         ]);
+
+        if ($writtenAt) {
+            $journal->created_at = $writtenAt;
+            $journal->updated_at = $writtenAt;
+        }
+
+        $journal->save();
 
         return response()->json($this->present($journal), 201);
     }
