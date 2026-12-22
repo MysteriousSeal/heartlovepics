@@ -12273,23 +12273,6 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
     object-position: top;
 }
 
-/* Wide strips: cropped from the middle, so the title, artist and counts fit
-   on the card. The card's height is set per post (see gallery-item). */
-.masonry-card-media.is-wide {
-    aspect-ratio: 1 / var(--card-ratio, 0.75);
-}
-
-/* A wide post spanning two columns (gallery.js): about its own shape, only
-   as much taller as its caption needs. */
-.masonry-item.is-spanned .masonry-card-media.is-wide {
-    aspect-ratio: var(--span-ratio);
-}
-
-.masonry-card-media.is-wide > img {
-    height: 100%;
-    object-fit: cover;
-}
-
 .masonry-card-caption {
     position: absolute;
     inset: auto 0 0;
@@ -12440,14 +12423,13 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
     }
 }
 
-/* With JS, gallery.js places every card itself (see place()). */
+/* With JS, gallery.js sets the column count; columns never wrap. */
 .masonry.masonry--js {
-    position: relative;
-    display: block;
+    flex-wrap: nowrap;
 }
 
-.masonry.masonry--js > .masonry-item {
-    position: absolute;
+.masonry.masonry--js .masonry-column {
+    flex: 1 1 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
