@@ -7,14 +7,17 @@
     // Long comic strips are cropped to 2:3 so one post can't fill the screen.
     $ratio = $image->width && $image->height ? $image->height / $image->width : 1;
     $isCapped = $ratio > 1.5;
-    // Wide strips get a 4:3 card, cropped at the sides, so the caption fits.
+    // Wide strips are cropped at the sides to a card between 4:3 and 4:5, so
+    // the caption fits. The height comes from the post's id: the same on
+    // every load, but not every wide post the same shape.
     $isWide = $ratio < 0.75;
+    $cardRatio = $isWide ? 0.75 + (crc32('wide-card-'.$imageId) % 51) / 100 : min($ratio, 1.5);
     $pageCount = 1 + (int) ($image->additional_images_count ?? 0);
     $isNew = $image->created_at && $image->created_at->gt(now()->subDays(7));
     $showArtist = ($showGalleryArtists ?? false) && $image->hasArtistCredit();
     $showAuthor = ! $showArtist && ($showGalleryAuthors ?? true) && $image->user;
 @endphp
-<div class="masonry-item" data-ratio="{{ round(min(max($ratio, 0.75), 1.5), 4) }}">
+<div class="masonry-item" data-ratio="{{ round($cardRatio, 4) }}">
     <article class="masonry-card">
         <a
             href="{{ route('images.show', $image->slug) }}"
@@ -22,6 +25,7 @@
         >
             <div
                 class="masonry-card-media {{ $blurNsfw ? 'is-nsfw' : '' }} {{ $isCapped ? 'is-capped' : '' }} {{ $isWide ? 'is-wide' : '' }}"
+                @if ($isWide) style="aspect-ratio: 1 / {{ $cardRatio }}" @endif
                 @if ($image->is_nsfw) data-is-nsfw="1" @endif
             >
                 <img

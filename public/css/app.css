@@ -12273,8 +12273,8 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
     object-position: top;
 }
 
-/* Wide strips: cropped to 4:3 from the middle, so the title, artist and
-   counts fit on the card. */
+/* Wide strips: cropped from the middle, so the title, artist and counts fit
+   on the card. The card's height is set per post (see gallery-item). */
 .masonry-card-media.is-wide {
     aspect-ratio: 4 / 3;
 }
