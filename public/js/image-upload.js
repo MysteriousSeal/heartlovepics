@@ -8,7 +8,6 @@
     const progressRoot = document.getElementById('upload-progress');
     const progressBar = document.getElementById('upload-progress-bar');
     const progressLabel = document.getElementById('upload-progress-label');
-    const altTextInput = document.getElementById('alt_text');
     const mainInput = document.getElementById('image-input');
     const additionalInput = document.getElementById('additional-images-input');
     const token = document.querySelector('meta[name="csrf-token"]')?.content;
@@ -49,16 +48,6 @@
         form.querySelectorAll('button[type="submit"]').forEach((button) => {
             button.disabled = submitting;
         });
-    };
-
-    const confirmAltText = () => {
-        if (!altTextInput || altTextInput.value.trim() !== '') {
-            return true;
-        }
-
-        return window.confirm(
-            'Alt text helps people using screen readers understand your image. Post without alt text?',
-        );
     };
 
     // PHP can prepend raw warning/notice text before the JSON body (e.g. a
@@ -126,7 +115,7 @@
     });
 
     form.addEventListener('submit', async (event) => {
-        if (isSubmitting || !confirmAltText()) {
+        if (isSubmitting) {
             event.preventDefault();
             return;
         }

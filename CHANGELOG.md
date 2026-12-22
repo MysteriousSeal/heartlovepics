@@ -7,6 +7,12 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.30] - 2026-12-22
+
+### Removed
+- Upload form no longer shows a `confirm()` prompt when alt text is empty
+  (`image-upload.js`); alt text stays optional.
+
 ## [1.1.29] - 2026-12-22
 
 ### Changed
