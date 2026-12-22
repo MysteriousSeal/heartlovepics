@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.20] - 2026-12-22
+
+### Changed
+- Gallery: posts at least twice as wide as tall span two columns when that
+  leaves little empty space, sized to the image plus what the caption needs.
+  `gallery.js` now positions every card on one grid instead of filling
+  separate column elements, so cards also follow the page's order for screen
+  readers. The no-JS layout is unchanged. Other wide posts keep the cropped
+  single-column card from 1.1.19.
+
 ## [1.1.19] - 2026-12-22
 
 ### Changed
