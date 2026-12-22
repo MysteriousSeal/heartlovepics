@@ -7,6 +7,14 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.19] - 2026-12-22
+
+### Changed
+- Gallery cards for images wider than 4:3 are cropped from the middle to fill
+  the card (`object-fit: cover`) instead of sitting over a blurred copy. Each
+  card's height is between 4:3 and 4:5, taken from the post's id, so it is
+  the same on every load. `HomePageTest`
+
 ## [1.1.18] - 2026-12-22
 
 ### Fixed
