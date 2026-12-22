@@ -36,6 +36,7 @@ class ArtistApiController extends Controller
             'deviantart_url' => ['sometimes', 'nullable', 'url', 'max:255'],
             'furaffinity_url' => ['sometimes', 'nullable', 'url', 'max:255'],
             'patreon_url' => ['sometimes', 'nullable', 'url', 'max:255'],
+            'subscribestar_url' => ['sometimes', 'nullable', 'url', 'max:255'],
             'x_url' => ['sometimes', 'nullable', 'url', 'max:255'],
             'pixiv_url' => ['sometimes', 'nullable', 'url', 'max:255'],
         ]);
@@ -80,6 +81,7 @@ class ArtistApiController extends Controller
             'deviantart_url' => $artist->deviantart_url,
             'furaffinity_url' => $artist->furaffinity_url,
             'patreon_url' => $artist->patreon_url,
+            'subscribestar_url' => $artist->subscribestar_url,
             'x_url' => $artist->x_url,
             'pixiv_url' => $artist->pixiv_url,
             'avatar_url' => $artist->avatar_url ? url($artist->avatar_url) : null,

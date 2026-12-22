@@ -109,4 +109,19 @@ class ArtistApiTest extends TestCase
             ->assertSee('href="https://x.com/xchangepill"', false)
             ->assertSee('href="https://www.pixiv.net/users/12345"', false);
     }
+
+    public function test_subscribestar_link_is_saved_and_shown(): void
+    {
+        $this->withToken(self::TOKEN)->patchJson('/api/admin/artists/XChange-Pill', [
+            'subscribestar_url' => 'https://subscribestar.adult/xchangepill',
+        ])->assertOk()->assertJsonPath('subscribestar_url', 'https://subscribestar.adult/xchangepill');
+
+        $this->withToken(self::TOKEN)->patchJson('/api/admin/artists/XChange-Pill', ['subscribestar_url' => 'nope'])
+            ->assertUnprocessable()->assertJsonValidationErrors('subscribestar_url');
+
+        $this->get(route('gallery.artist', 'XChange-Pill'))->assertOk()
+            ->assertSee('href="https://subscribestar.adult/xchangepill"', false)
+            ->assertSee('SubscribeStar')
+            ->assertSee('src="'.asset('images/platforms/subscribestar.png').'?v=', false);
+    }
 }

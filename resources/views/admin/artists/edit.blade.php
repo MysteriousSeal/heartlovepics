@@ -130,6 +130,22 @@
             </div>
 
             <div class="form-group">
+                <label for="artist-subscribestar">SubscribeStar</label>
+                <input
+                    type="url"
+                    id="artist-subscribestar"
+                    name="subscribestar_url"
+                    class="form-control"
+                    value="{{ old('subscribestar_url', $artist->subscribestar_url) }}"
+                    placeholder="https://subscribestar.adult/username"
+                    maxlength="255"
+                >
+                @error('subscribestar_url')
+                    <p class="form-error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="form-group">
                 <label for="artist-pixiv">Pixiv</label>
                 <input
                     type="url"
