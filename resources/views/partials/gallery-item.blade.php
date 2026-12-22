@@ -11,13 +11,15 @@
     // the caption fits. The height comes from the post's id: the same on
     // every load, but not every wide post the same shape.
     $isWide = $ratio < 0.75;
+    // At least twice as wide as tall: gallery.js may stretch it over two columns.
+    $canSpan = $ratio < 0.5;
     $cardRatio = $isWide ? 0.75 + (crc32('wide-card-'.$imageId) % 51) / 100 : min($ratio, 1.5);
     $pageCount = 1 + (int) ($image->additional_images_count ?? 0);
     $isNew = $image->created_at && $image->created_at->gt(now()->subDays(7));
     $showArtist = ($showGalleryArtists ?? false) && $image->hasArtistCredit();
     $showAuthor = ! $showArtist && ($showGalleryAuthors ?? true) && $image->user;
 @endphp
-<div class="masonry-item" data-ratio="{{ round($cardRatio, 4) }}">
+<div class="masonry-item" data-ratio="{{ round($cardRatio, 4) }}" @if ($canSpan) data-wide-ratio="{{ round($ratio, 4) }}" @endif>
     <article class="masonry-card">
         <a
             href="{{ route('images.show', $image->slug) }}"
@@ -25,7 +27,7 @@
         >
             <div
                 class="masonry-card-media {{ $blurNsfw ? 'is-nsfw' : '' }} {{ $isCapped ? 'is-capped' : '' }} {{ $isWide ? 'is-wide' : '' }}"
-                @if ($isWide) style="aspect-ratio: 1 / {{ $cardRatio }}" @endif
+                @if ($isWide) style="--card-ratio: {{ $cardRatio }}" @endif
                 @if ($image->is_nsfw) data-is-nsfw="1" @endif
             >
                 <img
