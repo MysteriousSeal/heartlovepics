@@ -121,6 +121,21 @@ class HomePageTest extends TestCase
         $this->get('/')->assertOk()->assertSee('is-capped', false)->assertSee('data-ratio="1.5"', false);
     }
 
+    public function test_wide_strips_get_room_for_the_caption(): void
+    {
+        $this->makeImage('Wide Strip', ['width' => 3000, 'height' => 600]);
+        $this->makeImage('Normal Post', ['width' => 1000, 'height' => 900]);
+
+        $html = $this->get('/latest')->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($html, 'is-wide'));
+        $this->assertSame(1, substr_count($html, 'class="masonry-card-backdrop"'));
+        // Column balancing counts the card's real 4:3 shape, not the strip's.
+        $this->assertStringContainsString('data-ratio="0.75"', $html);
+        $this->assertStringContainsString('data-ratio="0.9"', $html);
+        $this->assertStringContainsString('alt="Wide Strip"', $html);
+    }
+
     public function test_other_gallery_pages_keep_their_own_h1_and_the_18_switch(): void
     {
         $this->makeImage('First Post');

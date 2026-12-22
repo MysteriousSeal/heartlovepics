@@ -12273,6 +12273,31 @@ a.home-masthead-figure:hover .home-masthead-figure-label {
     object-position: top;
 }
 
+/* Wide strips: the whole image at the top of a 4:3 card, over a blurred copy
+   of itself, so the title, artist and counts fit below it. */
+.masonry-card-media.is-wide {
+    aspect-ratio: 4 / 3;
+    background: #1c1c1c;
+}
+
+.masonry-card-media.is-wide > .masonry-card-backdrop {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(18px) brightness(0.55);
+    transform: scale(1.15);
+}
+
+.masonry-card-media.is-wide > img:not(.masonry-card-backdrop) {
+    position: relative;
+}
+
+.masonry-card:hover .masonry-card-media.is-wide:not(.is-nsfw) > .masonry-card-backdrop,
+.masonry-card-media.is-wide.is-nsfw > .masonry-card-backdrop {
+    transform: scale(1.15);
+}
+
 .masonry-card-caption {
     position: absolute;
     inset: auto 0 0;
