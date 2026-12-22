@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.26] - 2026-12-22
+
+### Added
+- SubscribeStar link for artists (`artists.subscribestar_url`, migration):
+  admin artist forms, artists API (read and PATCH), images API
+  `artist_links`, and shown after Patreon on artist and post pages. Its icon
+  is SubscribeStar's own logo as an image
+  (`public/images/platforms/subscribestar.png`); `PlatformIcons` entries may
+  now carry an image instead of a path. `ArtistApiTest`
+
 ## [1.1.25] - 2026-12-22
 
 ### Added

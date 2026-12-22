@@ -110,6 +110,18 @@
                         >
                     </div>
                     <div class="form-group">
+                        <label for="new-artist-subscribestar">SubscribeStar</label>
+                        <input
+                            type="url"
+                            id="new-artist-subscribestar"
+                            name="subscribestar_url"
+                            class="form-control"
+                            value="{{ old('subscribestar_url') }}"
+                            placeholder="https://subscribestar.adult/…"
+                            maxlength="255"
+                        >
+                    </div>
+                    <div class="form-group">
                         <label for="new-artist-pixiv">Pixiv</label>
                         <input
                             type="url"

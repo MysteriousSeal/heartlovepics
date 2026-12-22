@@ -11546,6 +11546,7 @@ a.image-detail-stat:hover {
 .image-artist-platform--furaffinity { --platform: #faaf3a; }
 .image-artist-platform--patreon { --platform: #ff424d; }
 .image-artist-platform--pixiv { --platform: #0096fa; }
+.image-artist-platform--subscribestar { --platform: #009688; }
 /* X's brand is black/white: follow the text colour so it shows in both themes. */
 .image-artist-platform--x { --platform: var(--text); }
 
@@ -14105,6 +14106,7 @@ html[data-image-layout="side_by_side"] .image-detail-media-primary.image-detail-
 .platform-icon--pixiv { color: #0096fa; }
 .platform-icon--x { color: var(--text); }
 .platform-icon--patreon { color: #ff424d; }
+.platform-icon--subscribestar { color: #009688; }
 
 .admin-artist-link-chip .platform-icon {
     margin-right: 0.3125rem;

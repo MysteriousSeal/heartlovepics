@@ -43,6 +43,7 @@ class ArtistController extends Controller
             'deviantart_url' => ['nullable', 'url', 'max:255'],
             'furaffinity_url' => ['nullable', 'url', 'max:255'],
             'patreon_url' => ['nullable', 'url', 'max:255'],
+            'subscribestar_url' => ['nullable', 'url', 'max:255'],
             'x_url' => ['nullable', 'url', 'max:255'],
             'pixiv_url' => ['nullable', 'url', 'max:255'],
         ]);
@@ -80,6 +81,7 @@ class ArtistController extends Controller
             'deviantart_url' => ['nullable', 'url', 'max:255'],
             'furaffinity_url' => ['nullable', 'url', 'max:255'],
             'patreon_url' => ['nullable', 'url', 'max:255'],
+            'subscribestar_url' => ['nullable', 'url', 'max:255'],
             'x_url' => ['nullable', 'url', 'max:255'],
             'pixiv_url' => ['nullable', 'url', 'max:255'],
         ]);
