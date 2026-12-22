@@ -7,6 +7,14 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.18] - 2026-12-22
+
+### Fixed
+- Gallery cards for images wider than 4:3 are at least 4:3: the whole image
+  sits at the top over a blurred copy of itself, so the title, credit and
+  counts no longer run off the top of short cards. Column balancing uses the
+  card's shape. `HomePageTest`
+
 ## [1.1.17] - 2026-12-21
 
 ### Fixed
