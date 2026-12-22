@@ -11056,6 +11056,191 @@ a.admin-message-username:hover {
     }
 }
 
+/* Skip link: hidden until a keyboard user tabs onto it. */
+.skip-link {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1000;
+    padding: 0.5rem 0.875rem;
+    background: var(--text);
+    color: var(--surface);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transform: translateY(-200%);
+    transition: transform 0.15s;
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+.site-main:focus {
+    outline: none;
+}
+
+/* Account menu and "/" hint exist only in the wide header. */
+.site-account,
+.gallery-search-kbd {
+    display: none;
+}
+
+@media (min-width: 769px) {
+    .site-subheader.is-stuck {
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    [data-theme='dark'] .site-subheader.is-stuck {
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .site-subheader .gallery-search-kbd {
+        position: absolute;
+        top: 50%;
+        right: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.25rem;
+        height: 1.25rem;
+        padding: 0 0.25rem;
+        transform: translateY(-50%);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.6875rem;
+        line-height: 1;
+        pointer-events: none;
+    }
+
+    .site-subheader .gallery-search-input {
+        padding-right: 2rem;
+    }
+
+    .site-subheader .gallery-search:focus-within .gallery-search-kbd,
+    .site-subheader .gallery-search:has(.gallery-search-input:not(:placeholder-shown)) .gallery-search-kbd {
+        display: none;
+    }
+
+    /* The menu replaces the profile link and Logout button in the bar. */
+    .site-subheader .site-auth > .site-auth-profile,
+    .site-subheader .site-auth > .site-auth-logout {
+        display: none;
+    }
+
+    .site-subheader .site-account {
+        position: relative;
+        display: inline-flex;
+    }
+
+    .site-subheader .site-account-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        max-width: 13rem;
+        margin-left: 0.25rem;
+        padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+
+    .site-subheader .site-account-toggle:hover,
+    .site-subheader .site-account-toggle[aria-expanded='true'] {
+        background: var(--bg);
+    }
+
+    .site-subheader .site-account-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .site-account-chevron {
+        flex-shrink: 0;
+        color: var(--text-muted);
+        transition: transform 0.15s;
+    }
+
+    .site-account-toggle[aria-expanded='true'] .site-account-chevron {
+        transform: rotate(180deg);
+    }
+
+    .site-account-menu {
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        right: 0;
+        z-index: 120;
+        width: 14rem;
+        padding: 0.375rem 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .site-account-menu[hidden] {
+        display: none;
+    }
+
+    .site-account-head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        padding: 0.5rem 1rem 0.625rem;
+        color: var(--text);
+    }
+
+    .site-account-head-name {
+        overflow: hidden;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .site-account-head-hint {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .site-account-group {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0.375rem 0;
+        border-top: 1px solid var(--border);
+    }
+
+    .site-account-item {
+        display: block;
+        width: 100%;
+        padding: 0.4375rem 1rem;
+        border: 0;
+        background: none;
+        color: var(--text);
+        font: inherit;
+        font-size: 0.8125rem;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .site-account-head:hover,
+    .site-account-head:focus-visible,
+    .site-account-item:hover,
+    .site-account-item:focus-visible {
+        background: var(--bg);
+        outline: none;
+    }
+
+    .site-account-logout {
+        color: var(--text-muted);
+    }
+}
+
 /* Narrower desktops: drop the name beside the avatar so the bar fits. */
 @media (min-width: 769px) and (max-width: 1100px) {
     .site-subheader .site-auth-name {

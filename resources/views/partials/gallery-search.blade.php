@@ -14,6 +14,9 @@
         maxlength="100"
         autocomplete="off"
     >
+    @if ($shortcutHint ?? false)
+        <kbd class="gallery-search-kbd" title="Press / to search" aria-hidden="true">/</kbd>
+    @endif
     <button type="submit" class="gallery-search-btn" aria-label="Search">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
             <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>

@@ -7,6 +7,18 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.29] - 2026-12-22
+
+### Changed
+- Desktop header: the avatar opens an account menu (`site-account-menu.js`) listing the
+  profile, bookmarks, likes, journal, drafts, stats, missing info, edit profile, admin
+  dashboard and log out, with arrow/Home/End/Escape keys and outside-click closing. The
+  separate profile link and Logout button are hidden on desktop.
+- `/` focuses the desktop search field (hint shown in the field); skip-to-content link;
+  `aria-current` on the active sort tab; theme toggle labelled "Switch to light/dark mode".
+- Sticky subheader gets an `is-stuck` shadow after the masthead scrolls away.
+- Phone menu closes on Escape (focus returns to the toggle) or a tap outside.
+
 ## [1.1.28] - 2026-12-22
 
 ### Changed

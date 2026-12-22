@@ -12,8 +12,8 @@
         class="theme-toggle-btn"
         id="theme-toggle"
         data-theme="{{ $theme ?? \App\Support\ThemePreference::resolve(request()) }}"
-        title="Toggle dark mode"
-        aria-label="Toggle dark mode"
+        title="{{ ($theme ?? \App\Support\ThemePreference::resolve(request())) === 'dark' ? 'Switch to light mode' : 'Switch to dark mode' }}"
+        aria-label="{{ ($theme ?? \App\Support\ThemePreference::resolve(request())) === 'dark' ? 'Switch to light mode' : 'Switch to dark mode' }}"
     >
         <span class="theme-toggle-icon theme-toggle-icon-sun" aria-hidden="true">☀</span>
         <span class="theme-toggle-icon theme-toggle-icon-moon" aria-hidden="true">☾</span>
@@ -48,6 +48,57 @@
             @csrf
             <button type="submit" class="btn btn-sm btn-secondary">Logout</button>
         </form>
+        @php $me = auth()->user(); @endphp
+        <div class="site-account" data-account-menu>
+            <button
+                type="button"
+                class="site-account-toggle"
+                id="site-account-toggle"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="site-account-menu"
+                title="Your account"
+            >
+                @include('partials.user-avatar', [
+                    'user' => $me,
+                    'class' => 'site-auth-avatar',
+                    'width' => 28,
+                    'height' => 28,
+                ])
+                <span class="site-auth-name">{{ $me->username }}</span>
+                <svg class="site-account-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                    <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+            <div class="site-account-menu" id="site-account-menu" aria-labelledby="site-account-toggle" hidden>
+                <a href="{{ route('users.show', $me) }}" class="site-account-head">
+                    <span class="site-account-head-name">{{ $me->username }}</span>
+                    <span class="site-account-head-hint">View your profile</span>
+                </a>
+                <div class="site-account-group">
+                    <a href="{{ route('users.bookmarks', $me) }}" class="site-account-item">Bookmarks</a>
+                    <a href="{{ route('users.likes', $me) }}" class="site-account-item">Likes</a>
+                    <a href="{{ route('users.journal', $me) }}" class="site-account-item">Journal</a>
+                    @if ($me->canUploadImages())
+                        <a href="{{ route('users.drafts', $me) }}" class="site-account-item">Drafts</a>
+                    @endif
+                    <a href="{{ route('users.stats', $me) }}" class="site-account-item">Stats</a>
+                    @if ($me->is_admin)
+                        <a href="{{ route('users.missing-info', $me) }}" class="site-account-item">Missing info</a>
+                    @endif
+                </div>
+                <div class="site-account-group">
+                    <a href="{{ route('profile.edit') }}" class="site-account-item">Edit profile</a>
+                    @if ($me->is_admin)
+                        <a href="{{ route('admin.dashboard') }}" class="site-account-item">Admin dashboard</a>
+                    @endif
+                </div>
+                <form action="{{ route('logout') }}" method="POST" class="site-account-group">
+                    @csrf
+                    <button type="submit" class="site-account-item site-account-logout">Log out</button>
+                </form>
+            </div>
+        </div>
     @else
         <a href="{{ route('login') }}" class="btn btn-sm btn-secondary">Login</a>
         <a href="{{ route('register') }}" class="btn btn-sm btn-primary">Register</a>

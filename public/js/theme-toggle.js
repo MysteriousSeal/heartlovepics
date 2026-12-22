@@ -12,6 +12,10 @@
     function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
         toggle.setAttribute('data-theme', theme);
+
+        var label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
     }
 
     toggle.addEventListener('click', function () {
