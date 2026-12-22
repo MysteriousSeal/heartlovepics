@@ -7,6 +7,11 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.21] - 2026-12-22
+
+### Changed
+- Gallery: posts at least 3:2 (was 2:1) may span two columns. `HomePageTest`
+
 ## [1.1.20] - 2026-12-22
 
 ### Changed
