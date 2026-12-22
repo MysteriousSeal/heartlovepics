@@ -20,12 +20,9 @@
 
     // ---- Responsive masonry ------------------------------------------------
     // The server renders 4 columns dealt round-robin (that's the no-JS layout).
-    // Here every card is positioned on one grid with as many columns as the
-    // screen fits, each into the currently shortest column, so the columns keep
-    // filling as infinite scroll appends more. Wide posts span two columns when
-    // that leaves little empty space; otherwise they stay one column wide.
-    const SPAN_SLACK = 0.3; // empty space a span may leave, in column widths
-
+    // Here the cards are re-dealt into as many columns as the screen fits,
+    // each into the currently shortest column, so every column keeps filling
+    // as infinite scroll appends more.
     function columnCountFor(width) {
         if (width >= 1025) {
             return 4;
@@ -52,146 +49,60 @@
     }
 
     const items = itemsInServerOrder();
+    let columns = [];
     let heights = [];
     let columnCount = 0;
-    let columnWidth = 0;
-    let gap = 0;
-    let layoutWidth = 0;
-    // Real heights, measured once a card is drawn (e.g. a post saved without
-    // its size), keyed by the width they were measured at.
-    const measured = new WeakMap();
 
-    function cardHeight(item, width, ratio) {
-        const known = measured.get(item);
-
-        return known && Math.abs(known.width - width) < 0.5 ? known.height : width * ratio;
-    }
-
-    function setBox(item, left, top, width, spanRatio) {
-        item.style.left = `${left}px`;
-        item.style.top = `${top}px`;
-        item.style.width = `${width}px`;
-        item.classList.toggle('is-spanned', spanRatio !== null);
-
-        if (spanRatio === null) {
-            item.style.removeProperty('--span-ratio');
-        } else {
-            item.style.setProperty('--span-ratio', `1 / ${spanRatio}`);
-        }
-
-        // Wide posts offer their full image: say how wide it is really drawn
-        // (cropped cards zoom in), so sharp screens pick the full one.
-        const img = item.querySelector('img[data-natural-ratio]');
-
-        if (img) {
-            const cardRatio = spanRatio ?? (parseFloat(item.dataset.ratio) || 1);
-            const shown = width * Math.max(1, cardRatio / parseFloat(img.dataset.naturalRatio));
-
-            img.sizes = `${Math.ceil(shown)}px`;
-        }
+    function itemHeight(item) {
+        // Card height in column widths (cards are image-only); a small constant
+        // stands in for the gap.
+        return (parseFloat(item.dataset.ratio) || 1) + 0.08;
     }
 
     function place(item) {
         let shortest = 0;
 
         heights.forEach((height, index) => {
-            if (height < heights[shortest] - 0.5) {
+            if (height < heights[shortest] - 0.001) {
                 shortest = index;
             }
         });
 
-        const wideRatio = parseFloat(item.dataset.wideRatio);
-
-        if (wideRatio && columnCount >= 2) {
-            let pair = 0;
-
-            for (let index = 1; index < columnCount - 1; index += 1) {
-                if (Math.max(heights[index], heights[index + 1]) < Math.max(heights[pair], heights[pair + 1]) - 0.5) {
-                    pair = index;
-                }
-            }
-
-            const top = Math.max(heights[pair], heights[pair + 1]);
-            const slack = SPAN_SLACK * columnWidth;
-
-            if (Math.abs(heights[pair] - heights[pair + 1]) <= slack && top <= heights[shortest] + slack) {
-                const width = columnWidth * 2 + gap;
-                // Only as much taller than the image as the caption needs.
-                item.style.width = `${width}px`;
-                const caption = item.querySelector('.masonry-card-caption');
-                const ratio = Math.max(wideRatio, caption ? caption.offsetHeight / width : 0);
-
-                setBox(item, pair * (columnWidth + gap), top, width, ratio);
-                heights[pair] = heights[pair + 1] = top + cardHeight(item, width, ratio) + gap;
-
-                return;
-            }
-        }
-
-        const ratio = parseFloat(item.dataset.ratio) || 1;
-
-        setBox(item, shortest * (columnWidth + gap), heights[shortest], columnWidth, null);
-        heights[shortest] += cardHeight(item, columnWidth, ratio) + gap;
+        columns[shortest].appendChild(item);
+        heights[shortest] += itemHeight(item);
     }
 
-    function fitHeight() {
-        const style = getComputedStyle(gallery);
-        const padding = style.boxSizing === 'border-box' ? parseFloat(style.paddingBottom) || 0 : 0;
+    function layout() {
+        const count = columnCountFor(window.innerWidth);
 
-        gallery.style.height = `${Math.max(0, Math.max(...heights) - gap) + padding}px`;
-    }
-
-    function layout(force = false) {
-        const width = gallery.clientWidth;
-
-        if (!force && Math.abs(width - layoutWidth) < 0.5) {
+        if (count === columnCount) {
             return;
         }
 
-        layoutWidth = width;
-        columnCount = columnCountFor(window.innerWidth);
-        gap = parseFloat(getComputedStyle(gallery).rowGap) || 16;
-        columnWidth = (width - gap * (columnCount - 1)) / columnCount;
-        heights = new Array(columnCount).fill(0);
-        items.forEach(place);
-        fitHeight();
-    }
+        columnCount = count;
+        gallery.replaceChildren();
+        columns = [];
+        heights = [];
 
-    let relayoutFrame = 0;
-
-    function relayout(force) {
-        cancelAnimationFrame(relayoutFrame);
-        relayoutFrame = requestAnimationFrame(() => layout(force));
-    }
-
-    // A card drawn taller or shorter than expected moves the cards below it.
-    const cardObserver = 'ResizeObserver' in window ? new ResizeObserver((entries) => {
-        let changed = false;
-
-        entries.forEach((entry) => {
-            const item = entry.target;
-            const box = entry.borderBoxSize?.[0];
-            const width = box ? box.inlineSize : item.offsetWidth;
-            const height = box ? box.blockSize : item.offsetHeight;
-            const known = measured.get(item);
-
-            if (width > 0 && (!known || Math.abs(known.height - height) > 1 || Math.abs(known.width - width) > 0.5)) {
-                measured.set(item, { width, height });
-                changed = true;
-            }
-        });
-
-        if (changed) {
-            relayout(true);
+        for (let index = 0; index < count; index += 1) {
+            const column = document.createElement('div');
+            column.className = 'masonry-column';
+            gallery.appendChild(column);
+            columns.push(column);
+            heights.push(0);
         }
-    }) : null;
 
-    gallery.replaceChildren(...items);
+        items.forEach(place);
+    }
+
     gallery.classList.add('masonry--js');
-    layout(true);
-    items.forEach((item) => cardObserver?.observe(item));
+    layout();
 
-    window.addEventListener('resize', () => relayout(false));
+    let resizeFrame = 0;
+    window.addEventListener('resize', () => {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(layout);
+    });
 
     function appendItems(html) {
         const wrapper = document.createElement('div');
@@ -201,11 +112,8 @@
 
         newItems.forEach((item) => {
             items.push(item);
-            gallery.appendChild(item);
             place(item);
-            cardObserver?.observe(item);
         });
-        fitHeight();
 
         return newItems.length;
     }
@@ -220,9 +128,13 @@
     let retryAfter = 0;
 
     function shortestColumnBottom() {
-        return heights.length
-            ? gallery.getBoundingClientRect().top + Math.min(...heights)
-            : gallery.getBoundingClientRect().bottom;
+        let bottom = Infinity;
+
+        columns.forEach((column) => {
+            bottom = Math.min(bottom, column.getBoundingClientRect().bottom);
+        });
+
+        return bottom === Infinity ? gallery.getBoundingClientRect().bottom : bottom;
     }
 
     function nearTheEnd() {

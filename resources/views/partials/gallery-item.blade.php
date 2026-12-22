@@ -7,43 +7,23 @@
     // Long comic strips are cropped to 2:3 so one post can't fill the screen.
     $ratio = $image->width && $image->height ? $image->height / $image->width : 1;
     $isCapped = $ratio > 1.5;
-    // Wide strips are cropped at the sides to a card between 4:3 and 4:5, so
-    // the caption fits. The height comes from the post's id: the same on
-    // every load, but not every wide post the same shape.
-    $isWide = $ratio < 0.75;
-    // At least 3:2: gallery.js may stretch it over two columns.
-    $canSpan = $ratio <= 2 / 3 + 0.001;
-    // Wide cards show the image larger than its 600px thumbnail (spanned, or
-    // cropped and zoomed), so sharp screens may load the full image instead.
-    $fullSrc = $isWide && ! $image->isVideo() && $image->width > 600
-        && $image->thumbnail_path && $image->thumbnail_path !== $image->file_path
-        && $image->fileExtension() !== 'GIF'
-        ? $image->url : null;
-    $cardRatio = $isWide ? 0.75 + (crc32('wide-card-'.$imageId) % 51) / 100 : min($ratio, 1.5);
     $pageCount = 1 + (int) ($image->additional_images_count ?? 0);
     $isNew = $image->created_at && $image->created_at->gt(now()->subDays(7));
     $showArtist = ($showGalleryArtists ?? false) && $image->hasArtistCredit();
     $showAuthor = ! $showArtist && ($showGalleryAuthors ?? true) && $image->user;
 @endphp
-<div class="masonry-item" data-ratio="{{ round($cardRatio, 4) }}" @if ($canSpan) data-wide-ratio="{{ round($ratio, 4) }}" @endif>
+<div class="masonry-item" data-ratio="{{ round(min($ratio, 1.5), 4) }}">
     <article class="masonry-card">
         <a
             href="{{ route('images.show', $image->slug) }}"
             class="masonry-card-link {{ $image->is_nsfw ? 'nsfw-gallery-link' : '' }}"
         >
             <div
-                class="masonry-card-media {{ $blurNsfw ? 'is-nsfw' : '' }} {{ $isCapped ? 'is-capped' : '' }} {{ $isWide ? 'is-wide' : '' }}"
-                @if ($isWide) style="--card-ratio: {{ $cardRatio }}" @endif
+                class="masonry-card-media {{ $blurNsfw ? 'is-nsfw' : '' }} {{ $isCapped ? 'is-capped' : '' }}"
                 @if ($image->is_nsfw) data-is-nsfw="1" @endif
             >
                 <img
                     src="{{ $image->thumbnail_url }}"
-                    @if ($fullSrc)
-                        @php $zoom = round(max(1, $cardRatio / $ratio), 2); @endphp
-                        srcset="{{ $image->thumbnail_url }} 600w, {{ $fullSrc }} {{ $image->width }}w"
-                        sizes="(min-width: 1025px) calc(25vw * {{ $zoom }}), (min-width: 641px) calc(33vw * {{ $zoom }}), calc(50vw * {{ $zoom }})"
-                        data-natural-ratio="{{ round($ratio, 4) }}"
-                    @endif
                     alt="{{ $image->seo_alt }}"
                     @if ($isLcp)
                         fetchpriority="high"

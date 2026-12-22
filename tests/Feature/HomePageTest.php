@@ -121,37 +121,6 @@ class HomePageTest extends TestCase
         $this->get('/')->assertOk()->assertSee('is-capped', false)->assertSee('data-ratio="1.5"', false);
     }
 
-    public function test_wide_strips_get_room_for_the_caption(): void
-    {
-        $this->makeImage('Wide Strip', ['width' => 3000, 'height' => 600]);
-        $this->makeImage('Normal Post', ['width' => 1000, 'height' => 900]);
-        $this->makeImage('Landscape Post', ['width' => 1500, 'height' => 1000]);
-        $this->makeImage('Wide Square', ['width' => 1400, 'height' => 1000]);
-
-        $html = $this->get('/latest')->assertOk()->getContent();
-
-        $this->assertSame(3, substr_count($html, 'is-wide'));
-        $this->assertStringNotContainsString('masonry-card-backdrop', $html);
-        // Column balancing counts the card's own shape, not the strip's.
-        preg_match('/is-wide"\s*style="--card-ratio: ([\d.]+)"/', $html, $wide);
-        $this->assertNotEmpty($wide);
-        $this->assertStringContainsString('data-ratio="'.$wide[1].'"', $html);
-        $this->assertGreaterThanOrEqual(0.75, (float) $wide[1]);
-        $this->assertLessThanOrEqual(1.25, (float) $wide[1]);
-        // Wide posts offer their full image to sharp screens; others don't.
-        $this->assertStringContainsString('srcset="/storage/images/thumbnails/wide-strip.webp 600w, /storage/images/wide-strip.webp 3000w"', $html);
-        $this->assertSame(3, substr_count($html, 'srcset='));
-        $this->assertStringContainsString('data-natural-ratio="0.2"', $html);
-        // Posts at least 3:2 may span two columns; squarer ones may not.
-        $this->assertSame(1, substr_count($html, 'data-wide-ratio="0.2"'));
-        $this->assertSame(1, substr_count($html, 'data-wide-ratio="0.6667"'));
-        $this->assertSame(2, substr_count($html, 'data-wide-ratio'));
-        // Same post, same height on the next load.
-        $this->assertStringContainsString($wide[0], $this->get('/latest')->getContent());
-        $this->assertStringContainsString('data-ratio="0.9"', $html);
-        $this->assertStringContainsString('alt="Wide Strip"', $html);
-    }
-
     public function test_other_gallery_pages_keep_their_own_h1_and_the_18_switch(): void
     {
         $this->makeImage('First Post');
