@@ -102,8 +102,12 @@ class MissingInfoTabTest extends TestCase
 
     public function test_tab_shows_only_for_an_admin_on_their_own_profile(): void
     {
-        $this->actingAs($this->admin)->get('/users/boss')->assertSee('Missing info');
-        $this->actingAs($this->admin)->get('/users/member')->assertDontSee('Missing info');
+        // The profile tab, not the admin's own account menu in the header.
+        $tab = fn (string $username) => 'href="'.route('users.missing-info', $username).'"
+                class="user-profile-tab';
+
+        $this->actingAs($this->admin)->get('/users/boss')->assertSee($tab('boss'), false);
+        $this->actingAs($this->admin)->get('/users/member')->assertDontSee(route('users.missing-info', 'member'), false);
         $this->actingAs($this->member)->get('/users/member')->assertDontSee('Missing info');
     }
 

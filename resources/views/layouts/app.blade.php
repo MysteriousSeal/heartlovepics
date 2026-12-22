@@ -39,6 +39,7 @@
     @include('partials.async-styles')
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
     <header class="site-header">
         <div class="site-header-inner">
             <div class="site-header-main">
@@ -70,7 +71,7 @@
 
     <div class="site-subheader" id="site-subheader">
         <div class="site-subheader-inner">
-            @include('partials.gallery-search', ['searchId' => 'gallery-search-input-desktop', 'searchClass' => 'gallery-search gallery-search--desktop'])
+            @include('partials.gallery-search', ['searchId' => 'gallery-search-input-desktop', 'searchClass' => 'gallery-search gallery-search--desktop', 'shortcutHint' => true])
 
             <div class="site-menu-panel" id="site-menu-panel">
                 @include('partials.gallery-search', ['searchId' => 'gallery-search-input-menu', 'searchClass' => 'gallery-search gallery-search--menu'])
@@ -87,7 +88,7 @@
 
     @include('partials.account-restricted-banner')
 
-    <main class="site-main">
+    <main class="site-main" id="main-content" tabindex="-1">
         <div class="container">
             @yield('content')
         </div>
@@ -126,6 +127,7 @@
 
     <script src="{{ asset('js/site-header.js') }}?v={{ filemtime(public_path('js/site-header.js')) }}" defer></script>
     <script src="{{ asset('js/site-menu-toggle.js') }}?v={{ filemtime(public_path('js/site-menu-toggle.js')) }}" defer></script>
+    <script src="{{ asset('js/site-account-menu.js') }}?v={{ filemtime(public_path('js/site-account-menu.js')) }}" defer></script>
     <script src="{{ asset('js/theme-toggle.js') }}?v={{ filemtime(public_path('js/theme-toggle.js')) }}" defer></script>
     <script src="{{ asset('js/likes.js') }}?v={{ filemtime(public_path('js/likes.js')) }}" defer></script>
     <script src="{{ asset('js/bookmarks.js') }}?v={{ filemtime(public_path('js/bookmarks.js')) }}" defer></script>
