@@ -129,7 +129,7 @@ class HomePageTest extends TestCase
         $html = $this->get('/latest')->assertOk()->getContent();
 
         $this->assertSame(1, substr_count($html, 'is-wide'));
-        $this->assertSame(1, substr_count($html, 'class="masonry-card-backdrop"'));
+        $this->assertStringNotContainsString('masonry-card-backdrop', $html);
         // Column balancing counts the card's real 4:3 shape, not the strip's.
         $this->assertStringContainsString('data-ratio="0.75"', $html);
         $this->assertStringContainsString('data-ratio="0.9"', $html);
