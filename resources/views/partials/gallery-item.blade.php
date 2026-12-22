@@ -13,6 +13,12 @@
     $isWide = $ratio < 0.75;
     // At least 3:2: gallery.js may stretch it over two columns.
     $canSpan = $ratio <= 2 / 3 + 0.001;
+    // Wide cards show the image larger than its 600px thumbnail (spanned, or
+    // cropped and zoomed), so sharp screens may load the full image instead.
+    $fullSrc = $isWide && ! $image->isVideo() && $image->width > 600
+        && $image->thumbnail_path && $image->thumbnail_path !== $image->file_path
+        && $image->fileExtension() !== 'GIF'
+        ? $image->url : null;
     $cardRatio = $isWide ? 0.75 + (crc32('wide-card-'.$imageId) % 51) / 100 : min($ratio, 1.5);
     $pageCount = 1 + (int) ($image->additional_images_count ?? 0);
     $isNew = $image->created_at && $image->created_at->gt(now()->subDays(7));
@@ -32,6 +38,12 @@
             >
                 <img
                     src="{{ $image->thumbnail_url }}"
+                    @if ($fullSrc)
+                        @php $zoom = round(max(1, $cardRatio / $ratio), 2); @endphp
+                        srcset="{{ $image->thumbnail_url }} 600w, {{ $fullSrc }} {{ $image->width }}w"
+                        sizes="(min-width: 1025px) calc(25vw * {{ $zoom }}), (min-width: 641px) calc(33vw * {{ $zoom }}), calc(50vw * {{ $zoom }})"
+                        data-natural-ratio="{{ round($ratio, 4) }}"
+                    @endif
                     alt="{{ $image->seo_alt }}"
                     @if ($isLcp)
                         fetchpriority="high"

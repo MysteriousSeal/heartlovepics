@@ -78,6 +78,17 @@
         } else {
             item.style.setProperty('--span-ratio', `1 / ${spanRatio}`);
         }
+
+        // Wide posts offer their full image: say how wide it is really drawn
+        // (cropped cards zoom in), so sharp screens pick the full one.
+        const img = item.querySelector('img[data-natural-ratio]');
+
+        if (img) {
+            const cardRatio = spanRatio ?? (parseFloat(item.dataset.ratio) || 1);
+            const shown = width * Math.max(1, cardRatio / parseFloat(img.dataset.naturalRatio));
+
+            img.sizes = `${Math.ceil(shown)}px`;
+        }
     }
 
     function place(item) {

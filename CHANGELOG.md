@@ -7,6 +7,15 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.22] - 2026-12-22
+
+### Fixed
+- Blurry wide posts in the gallery: wide cards (spanned, or cropped and
+  zoomed) offer the full image next to the 600px thumbnail (`srcset`), and
+  `gallery.js` sets `sizes` to the width the image is really drawn at, so the
+  browser loads the full image only when the screen needs it. Not for videos
+  or GIFs. `HomePageTest`
+
 ## [1.1.21] - 2026-12-22
 
 ### Changed

@@ -138,6 +138,10 @@ class HomePageTest extends TestCase
         $this->assertStringContainsString('data-ratio="'.$wide[1].'"', $html);
         $this->assertGreaterThanOrEqual(0.75, (float) $wide[1]);
         $this->assertLessThanOrEqual(1.25, (float) $wide[1]);
+        // Wide posts offer their full image to sharp screens; others don't.
+        $this->assertStringContainsString('srcset="/storage/images/thumbnails/wide-strip.webp 600w, /storage/images/wide-strip.webp 3000w"', $html);
+        $this->assertSame(3, substr_count($html, 'srcset='));
+        $this->assertStringContainsString('data-natural-ratio="0.2"', $html);
         // Posts at least 3:2 may span two columns; squarer ones may not.
         $this->assertSame(1, substr_count($html, 'data-wide-ratio="0.2"'));
         $this->assertSame(1, substr_count($html, 'data-wide-ratio="0.6667"'));
