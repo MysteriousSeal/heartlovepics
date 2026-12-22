@@ -11,8 +11,8 @@
     // the caption fits. The height comes from the post's id: the same on
     // every load, but not every wide post the same shape.
     $isWide = $ratio < 0.75;
-    // At least twice as wide as tall: gallery.js may stretch it over two columns.
-    $canSpan = $ratio < 0.5;
+    // At least 3:2: gallery.js may stretch it over two columns.
+    $canSpan = $ratio <= 2 / 3 + 0.001;
     $cardRatio = $isWide ? 0.75 + (crc32('wide-card-'.$imageId) % 51) / 100 : min($ratio, 1.5);
     $pageCount = 1 + (int) ($image->additional_images_count ?? 0);
     $isNew = $image->created_at && $image->created_at->gt(now()->subDays(7));
