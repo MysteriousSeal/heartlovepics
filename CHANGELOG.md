@@ -7,6 +7,13 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.35] - 2026-12-23
+
+### Performance
+- Added an `(image_id, is_bot, created_at)` index on `image_view_events`. Per-post view
+  counts on the stats page (all-time top posts and the top 10 of the range) scanned the whole
+  table once per post; with 300k events the page went from about 8.8 s to 0.3 s.
+
 ## [1.1.34] - 2026-12-23
 
 ### Added
