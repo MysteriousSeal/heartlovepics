@@ -27,7 +27,10 @@
         default => $labels[$i],
     };
     $metrics = [];
-    foreach (['views' => 'view', 'bot_views' => 'bot view', 'likes' => 'like', 'comments' => 'comment', 'posts' => 'post'] as $key => $noun) {
+    // Views stack people and bots in each bar; $split holds the two parts.
+    $split = ['people' => $trend['views'], 'bots' => $trend['bot_views']];
+    $trend['views'] = array_map(fn (int $people, int $bots) => $people + $bots, $split['people'], $split['bots']);
+    foreach (['views' => 'view', 'likes' => 'like', 'comments' => 'comment', 'posts' => 'post'] as $key => $noun) {
         $metrics[$key] = [$noun, new \App\Support\TrendChart($trend[$key], $labels)];
     }
     $metric = array_key_exists($metric, $metrics) ? $metric : 'views';
@@ -81,6 +84,9 @@
                             <label class="stats-metric" for="stats-metric-{{ $key }}">
                                 <span class="stats-metric-value">{{ number_format($chart->total) }}</span>
                                 <span class="stats-metric-label">{{ \Illuminate\Support\Str::plural($noun, $chart->total) }}</span>
+                                @if ($key === 'views' && $chart->total > 0)
+                                    <span class="stats-metric-split">{{ number_format(array_sum($split['people'])) }} people · {{ number_format(array_sum($split['bots'])) }} bots</span>
+                                @endif
                             </label>
                         @endforeach
                     </div>
@@ -94,6 +100,12 @@
                                         <span>Best {{ $unit }}: {{ $chart->bestLabel }}, {{ number_format($chart->best) }} {{ \Illuminate\Support\Str::plural($noun, $chart->best) }}</span>
                                     @endif
                                 </p>
+                                @if ($key === 'views' && $chart->total > 0)
+                                    <ul class="stats-legend" aria-hidden="true">
+                                        <li><span class="stats-legend-swatch is-people"></span>People</li>
+                                        <li><span class="stats-legend-swatch is-bots"></span>Bots (search engines, SEO tools…)</li>
+                                    </ul>
+                                @endif
                                 @if ($chart->total === 0)
                                     <p class="stats-plot-empty">No new {{ \Illuminate\Support\Str::plural($noun) }} {{ $inPeriod }}.</p>
                                 @else
@@ -106,11 +118,20 @@
                                         <div class="stats-chart-days stats-chart-days--{{ $range }}">
                                             @foreach ($chart->values as $i => $value)
                                                 <div class="stats-chart-day {{ $i < $steps * 0.2 ? 'is-start' : ($i >= $steps * 0.8 ? 'is-end' : '') }}">
-                                                    @if ($value > 0)
+                                                    @if ($value > 0 && $key === 'views')
+                                                        <span class="stats-chart-bar stats-chart-bar--stacked" style="height: {{ round($value / $chart->axisMax * 100, 2) }}%">
+                                                            @if ($split['bots'][$i] > 0)
+                                                                <span class="stats-chart-part is-bots" style="flex-grow: {{ $split['bots'][$i] }}"></span>
+                                                            @endif
+                                                            @if ($split['people'][$i] > 0)
+                                                                <span class="stats-chart-part is-people" style="flex-grow: {{ $split['people'][$i] }}"></span>
+                                                            @endif
+                                                        </span>
+                                                    @elseif ($value > 0)
                                                         <span class="stats-chart-bar" style="height: {{ round($value / $chart->axisMax * 100, 2) }}%"></span>
                                                     @endif
                                                     @if ($i <= $current)
-                                                        <span class="stats-chart-tip"><strong>{{ number_format($value) }} {{ \Illuminate\Support\Str::plural($noun, $value) }}</strong> {{ $labels[$i] }}</span>
+                                                        <span class="stats-chart-tip"><strong>{{ number_format($value) }} {{ \Illuminate\Support\Str::plural($noun, $value) }}</strong> {{ $labels[$i] }}@if ($key === 'views' && $value > 0)<br>{{ number_format($split['people'][$i]) }} people · {{ number_format($split['bots'][$i]) }} bots @endif</span>
                                                     @endif
                                                     @if ($hasDate($i))
                                                         <span class="stats-chart-date">{{ $axisLabel($i) }}</span>
@@ -120,13 +141,10 @@
                                         </div>
                                     </div>
                                 @endif
-                                @if ($key === 'views')
-                                    <p class="stats-plot-note">Views from people's browsers. Search engines, SEO tools and other bots are under Bot views.</p>
+                                @if ($key === 'views' && $trend['unknown_views'] > 0)
+                                    <p class="stats-plot-note">{{ number_format($trend['unknown_views']) }} other {{ \Illuminate\Support\Str::plural('view', $trend['unknown_views']) }} {{ $inPeriod }} {{ $trend['unknown_views'] === 1 ? 'was' : 'were' }} recorded without browser details and {{ $trend['unknown_views'] === 1 ? 'isn’t' : 'aren’t' }} counted here.</p>
                                 @endif
-                                @if (in_array($key, ['views', 'bot_views'], true) && $trend['unknown_views'] > 0)
-                                    <p class="stats-plot-note">{{ number_format($trend['unknown_views']) }} other {{ \Illuminate\Support\Str::plural('view', $trend['unknown_views']) }} {{ $inPeriod }} {{ $trend['unknown_views'] === 1 ? 'was' : 'were' }} recorded without browser details and {{ $trend['unknown_views'] === 1 ? 'isn’t' : 'aren’t' }} counted in either.</p>
-                                @endif
-                                @if (in_array($key, ['views', 'bot_views'], true) && $viewsSince)
+                                @if ($key === 'views' && $viewsSince)
                                     <p class="stats-plot-note">Views per {{ $unit }} are only known from {{ $viewsSince->format('M j, Y') }}.</p>
                                 @endif
                             </div>
@@ -141,8 +159,12 @@
                             <thead>
                                 <tr>
                                     <th scope="col">{{ ucfirst($unit) }}</th>
-                                    @foreach ($metrics as [$noun, $chart])
+                                    @foreach ($metrics as $key => [$noun, $chart])
                                         <th scope="col">{{ ucfirst(\Illuminate\Support\Str::plural($noun)) }}</th>
+                                        @if ($key === 'views')
+                                            <th scope="col">People</th>
+                                            <th scope="col">Bots</th>
+                                        @endif
                                     @endforeach
                                 </tr>
                             </thead>
@@ -150,8 +172,12 @@
                                 @foreach (array_reverse(array_slice($labels, 0, $current + 1), true) as $i => $label)
                                     <tr>
                                         <th scope="row">{{ $label }}</th>
-                                        @foreach ($metrics as [$noun, $chart])
+                                        @foreach ($metrics as $key => [$noun, $chart])
                                             <td>{{ number_format($chart->values[$i]) }}</td>
+                                            @if ($key === 'views')
+                                                <td>{{ number_format($split['people'][$i]) }}</td>
+                                                <td>{{ number_format($split['bots'][$i]) }}</td>
+                                            @endif
                                         @endforeach
                                     </tr>
                                 @endforeach
@@ -180,7 +206,7 @@
                                         <span class="stats-top-text">
                                             <span class="stats-top-title">{{ $post->title }}</span>
                                             <span class="stats-top-track" aria-hidden="true"><span style="width: {{ round($post->views / $mostViews * 100, 1) }}%"></span></span>
-                                            <span class="stats-top-meta">{{ number_format($post->likes_count) }} {{ \Illuminate\Support\Str::plural('like', $post->likes_count) }} · {{ number_format($post->comments_count) }} {{ \Illuminate\Support\Str::plural('comment', $post->comments_count) }}</span>
+                                            <span class="stats-top-meta">{{ number_format($post->likes_count) }} {{ \Illuminate\Support\Str::plural('like', $post->likes_count) }} · {{ number_format($post->comments_count) }} {{ \Illuminate\Support\Str::plural('comment', $post->comments_count) }}@if ($post->people_views_count + $post->bot_views_count > 0) · {{ number_format($post->people_views_count) }} from people · {{ number_format($post->bot_views_count) }} from bots @endif</span>
                                         </span>
                                         <span class="stats-top-views">
                                             <strong>{{ number_format($post->views) }}</strong>

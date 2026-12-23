@@ -280,7 +280,12 @@ class ProfileController extends Controller
             ->where('user_id', $user->id)
             ->where('is_published', true)
             ->where('views', '>', 0)
-            ->withCount(['likes', 'comments'])
+            ->withCount([
+                'likes',
+                'comments',
+                'viewEvents as people_views_count' => fn ($query) => $query->where('is_bot', false),
+                'viewEvents as bot_views_count' => fn ($query) => $query->where('is_bot', true),
+            ])
             ->orderByDesc('views')
             ->latest()
             ->limit(5)
