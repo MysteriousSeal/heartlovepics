@@ -286,7 +286,7 @@ class HomeController extends Controller
 
         $isDraft = ! $image->is_published;
 
-        $views->recordDetailView($image);
+        $views->recordDetailView($image, $request->userAgent());
 
         $isLiked = $likes->isLiked($image, $request);
         $isBookmarked = $bookmarks->isBookmarked($image, $request);

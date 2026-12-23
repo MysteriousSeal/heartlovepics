@@ -27,7 +27,7 @@
         default => $labels[$i],
     };
     $metrics = [];
-    foreach (['views' => 'view', 'likes' => 'like', 'comments' => 'comment', 'posts' => 'post'] as $key => $noun) {
+    foreach (['views' => 'view', 'bot_views' => 'bot view', 'likes' => 'like', 'comments' => 'comment', 'posts' => 'post'] as $key => $noun) {
         $metrics[$key] = [$noun, new \App\Support\TrendChart($trend[$key], $labels)];
     }
     $metric = array_key_exists($metric, $metrics) ? $metric : 'views';
@@ -73,7 +73,7 @@
                 {{-- Radios switch the chart without JavaScript; the nth-of-type rules in app.css pair them up. --}}
                 <div class="stats-trend">
                     @foreach ($metrics as $key => [$noun, $chart])
-                        <input type="radio" name="stats-metric" id="stats-metric-{{ $key }}" value="{{ $key }}" class="stats-metric-input sr-only" aria-label="Show {{ $key }} per {{ $unit }}, {{ number_format($chart->total) }} in total" @checked($key === $metric)>
+                        <input type="radio" name="stats-metric" id="stats-metric-{{ $key }}" value="{{ $key }}" class="stats-metric-input sr-only" aria-label="Show {{ \Illuminate\Support\Str::plural($noun) }} per {{ $unit }}, {{ number_format($chart->total) }} in total" @checked($key === $metric)>
                     @endforeach
 
                     <div class="stats-metrics">
@@ -89,13 +89,13 @@
                         @foreach ($metrics as $key => [$noun, $chart])
                             <div class="stats-plot">
                                 <p class="stats-plot-caption">
-                                    <strong>{{ ucfirst($key) }} per {{ $unit }}</strong>
+                                    <strong>{{ ucfirst(\Illuminate\Support\Str::plural($noun)) }} per {{ $unit }}</strong>
                                     @if ($chart->bestLabel)
                                         <span>Best {{ $unit }}: {{ $chart->bestLabel }}, {{ number_format($chart->best) }} {{ \Illuminate\Support\Str::plural($noun, $chart->best) }}</span>
                                     @endif
                                 </p>
                                 @if ($chart->total === 0)
-                                    <p class="stats-plot-empty">No new {{ $key }} {{ $inPeriod }}.</p>
+                                    <p class="stats-plot-empty">No new {{ \Illuminate\Support\Str::plural($noun) }} {{ $inPeriod }}.</p>
                                 @else
                                     <div class="stats-chart" role="img" aria-label="{{ number_format($chart->total) }} {{ \Illuminate\Support\Str::plural($noun, $chart->total) }} {{ $inPeriod }}, at most {{ number_format($chart->best) }} {{ $hourly ? 'at' : 'in' }} {{ $chart->bestLabel }}. All numbers are in the table below.">
                                         <div class="stats-chart-axis">
@@ -120,7 +120,13 @@
                                         </div>
                                     </div>
                                 @endif
-                                @if ($key === 'views' && $viewsSince)
+                                @if ($key === 'views')
+                                    <p class="stats-plot-note">Views from people's browsers. Search engines, SEO tools and other bots are under Bot views.</p>
+                                @endif
+                                @if (in_array($key, ['views', 'bot_views'], true) && $trend['unknown_views'] > 0)
+                                    <p class="stats-plot-note">{{ number_format($trend['unknown_views']) }} other {{ \Illuminate\Support\Str::plural('view', $trend['unknown_views']) }} {{ $inPeriod }} {{ $trend['unknown_views'] === 1 ? 'was' : 'were' }} recorded without browser details and {{ $trend['unknown_views'] === 1 ? 'isn’t' : 'aren’t' }} counted in either.</p>
+                                @endif
+                                @if (in_array($key, ['views', 'bot_views'], true) && $viewsSince)
                                     <p class="stats-plot-note">Views per {{ $unit }} are only known from {{ $viewsSince->format('M j, Y') }}.</p>
                                 @endif
                             </div>
@@ -135,8 +141,8 @@
                             <thead>
                                 <tr>
                                     <th scope="col">{{ ucfirst($unit) }}</th>
-                                    @foreach ($metrics as $key => $metric)
-                                        <th scope="col">{{ ucfirst($key) }}</th>
+                                    @foreach ($metrics as [$noun, $chart])
+                                        <th scope="col">{{ ucfirst(\Illuminate\Support\Str::plural($noun)) }}</th>
                                     @endforeach
                                 </tr>
                             </thead>
@@ -199,6 +205,9 @@
                                 <dd>
                                     <strong>{{ number_format($allTime[$key]) }}</strong>
                                     <span>{{ $perPost($allTime[$key]) }} per post</span>
+                                    @if ($key === 'views' && $allTime['people_views'] + $allTime['bot_views'] > 0)
+                                        <span>{{ number_format($allTime['people_views']) }} from people · {{ number_format($allTime['bot_views']) }} from bots</span>
+                                    @endif
                                 </dd>
                             </div>
                         @endforeach
