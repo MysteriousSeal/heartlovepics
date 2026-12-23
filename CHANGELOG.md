@@ -7,6 +7,14 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.34] - 2026-12-23
+
+### Added
+- Stats page: a "Top 10 posts" panel under the trend chart that follows the chosen range
+  (today, 7, 30, 90 days, year). Posts are ranked by view events in the range, with the
+  people/bot split and the likes and comments received in the same range
+  (`GalleryActivityService::topPostsSince`).
+
 ## [1.1.33] - 2026-12-23
 
 ### Changed
