@@ -250,6 +250,11 @@ class Image extends Model
         return $this->hasMany(ImageLike::class);
     }
 
+    public function viewEvents(): HasMany
+    {
+        return $this->hasMany(ImageViewEvent::class);
+    }
+
     public function bookmarks(): HasMany
     {
         return $this->hasMany(ImageBookmark::class);

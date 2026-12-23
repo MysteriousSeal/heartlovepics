@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.32] - 2026-12-23
+
+### Changed
+- Stats page: "Views" now includes bots, each bar stacked people (base) and bots (lighter, on
+  top) with a legend, both numbers in the tooltip, a people/bots line under the total and
+  People and Bots columns in the table. The separate "Bot views" tab is gone
+  (`metric=bot_views` falls back to Views).
+- "Your most viewed posts" shows how many views of each post came from people and from bots
+  (`Image::viewEvents()` relation, `withCount` on `is_bot`).
+
 ## [1.1.31] - 2026-12-23
 
 ### Added

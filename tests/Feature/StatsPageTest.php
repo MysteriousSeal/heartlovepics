@@ -185,12 +185,16 @@ class StatsPageTest extends TestCase
             ->selectRaw('is_bot, count(*) as total')->groupBy('is_bot')->pluck('total', 'is_bot')->map(fn ($n) => (int) $n)->all());
 
         $response = $this->actingAs($this->member)->get('/users/maker/stats?metric=bot_views')->assertOk()
-            ->assertSee('Show views per day, 2 in total')
-            ->assertSee('Show bot views per day, 2 in total')
-            ->assertSee('id="stats-metric-bot_views" value="bot_views" class="stats-metric-input sr-only" aria-label="Show bot views per day, 2 in total" checked', false)
-            ->assertSee('1 other view in the last 30 days was recorded without browser details')
+            // Views include bots, stacked in each bar; the old Bot views tab falls back to Views.
+            ->assertSee('id="stats-metric-views" value="views" class="stats-metric-input sr-only" aria-label="Show views per day, 4 in total" checked', false)
+            ->assertDontSee('stats-metric-bot_views', false)
+            ->assertSee('2 people · 2 bots')
+            ->assertSee('<span class="stats-chart-part is-bots" style="flex-grow: 2"></span>', false)
+            ->assertSee('<span class="stats-chart-part is-people" style="flex-grow: 2"></span>', false)
+            ->assertSee('1 other view in the last 30 days was recorded without browser details and isn’t counted here.')
             ->assertSee('2 from people · 2 from bots')
-            ->assertSee('<th scope="col">Bot views</th>', false);
+            ->assertSee('<th scope="col">People</th>', false)
+            ->assertSee('0 comments · 2 from people · 2 from bots');
 
         $this->assertSame(2, array_sum($response->viewData('trend')['views']));
         $this->assertSame(2, array_sum($response->viewData('trend')['bot_views']));
