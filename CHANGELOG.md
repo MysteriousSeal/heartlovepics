@@ -7,6 +7,18 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.33] - 2026-12-23
+
+### Changed
+- Upload page (`/profile/upload`) reworked: "New post" heading; fields grouped into Files,
+  Details, Accessibility and search, Credits (two columns) and Audience sections
+  (`$sectioned` in `partials/image-form`, Private moved to `partials/image-form-private`);
+  the form now wraps a sticky side panel with the preview, a live "Ready to post?" checklist
+  and the Publish / Save draft buttons (`upload-page.js`).
+- Leaving the upload page with unsaved work asks for confirmation; Ctrl/Cmd + Enter publishes.
+- Alt text callout replaced by the short hint; empty "Suggested:" tag row hidden
+  (`.tag-suggestions[hidden]`). Edit forms are unchanged.
+
 ## [1.1.32] - 2026-12-23
 
 ### Changed

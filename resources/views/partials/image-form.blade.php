@@ -4,6 +4,8 @@
     $lockContentRating = ($userUpload ?? false) && $isEdit && ($image->is_nsfw_locked ?? false);
     $isNsfw = (bool) old('is_nsfw', $image->is_nsfw ?? false);
     $contentWarning = old('content_warning', $image->content_warning ?? '');
+    // The upload page groups the fields into titled sections; edit forms keep one column.
+    $sectioned = ($userUpload ?? false) && ! $isEdit;
 @endphp
 
 @if ($isEdit && $image->isVideo())
@@ -16,6 +18,13 @@
     </div>
 @endif
 
+@if ($sectioned)
+    <section class="upload-section" aria-labelledby="upload-section-files">
+        <header class="upload-section-header">
+            <h2 class="upload-section-title" id="upload-section-files">Files</h2>
+            <p class="upload-section-hint">Images, a comic or one video. Drag the tiles to change the order; the first one is the cover.</p>
+        </header>
+@endif
 @if ($allowImageUpload)
     <div class="form-group">
         <label>{{ $isEdit ? 'Images' : 'Images or video' }} @unless($isEdit)<span style="color:#c44">*</span>@endunless</label>
@@ -106,6 +115,17 @@
         @enderror
     </div>
 @endif
+@if ($sectioned)
+    </section>
+@endif
+
+@if ($sectioned)
+    <section class="upload-section" aria-labelledby="upload-section-details">
+        <header class="upload-section-header">
+            <h2 class="upload-section-title" id="upload-section-details">Details</h2>
+            <p class="upload-section-hint">What people see first on your post.</p>
+        </header>
+@endif
 
 <div class="form-group">
     <label for="title">Title <span style="color:#c44">*</span></label>
@@ -124,25 +144,8 @@
     @enderror
 </div>
 
-@if ($userUpload ?? false)
-    <div class="form-group">
-        <label class="form-switch">
-            <input
-                type="checkbox"
-                name="is_private"
-                value="1"
-                @checked(old('is_private', $image->is_private ?? false))
-            >
-            <span class="form-switch-track"></span>
-            <span class="form-switch-text">
-                <span class="form-switch-label">Private</span>
-                <span class="form-switch-hint">Only you can see this on your profile. Hidden from the gallery, search, tags, and everyone else.</span>
-            </span>
-        </label>
-        @error('is_private')
-            <p class="form-error">{{ $message }}</p>
-        @enderror
-    </div>
+@if (($userUpload ?? false) && ! $sectioned)
+    @include('partials.image-form-private')
 @endif
 
 <div class="form-group description-editor-group">
@@ -206,19 +209,25 @@
     @enderror
 </div>
 
-<div class="form-group alt-text-group {{ ($userUpload ?? false) && ! $isEdit ? 'alt-text-group--prompt' : '' }}">
+@if ($sectioned)
+    </section>
+@endif
+
+@if ($sectioned)
+    <section class="upload-section" aria-labelledby="upload-section-search">
+        <header class="upload-section-header">
+            <h2 class="upload-section-title" id="upload-section-search">Accessibility and search</h2>
+            <p class="upload-section-hint">Help screen readers and search engines understand your post. Both are optional.</p>
+        </header>
+@endif
+
+<div class="form-group alt-text-group">
     <label for="alt_text">
         Alt text
         @if ($userUpload ?? false)
             <span class="alt-text-recommended">Recommended</span>
         @endif
     </label>
-    @if (($userUpload ?? false) && ! $isEdit)
-        <div class="alt-text-callout" role="note">
-            <p><strong>Describe what is in the image.</strong> Alt text is read aloud by screen readers and shown when the image cannot load.</p>
-            <p class="alt-text-callout-examples">Examples: “Golden retriever on a beach at sunset”, “Watercolor portrait of a woman in a red hat”.</p>
-        </div>
-    @endif
     <input
         type="text"
         id="alt_text"
@@ -257,6 +266,20 @@
     @enderror
 </div>
 
+@if ($sectioned)
+    </section>
+@endif
+
+@if ($sectioned)
+    <section class="upload-section" aria-labelledby="upload-section-credits">
+        <header class="upload-section-header">
+            <h2 class="upload-section-title" id="upload-section-credits">Credits</h2>
+            <p class="upload-section-hint">Who made it, and what it’s based on. Leave empty for your own original work.</p>
+        </header>
+@endif
+@if ($sectioned)
+    <div class="upload-field-row">
+@endif
 <div class="form-group">
     <label for="artist_name">Original artist</label>
     <input
@@ -290,6 +313,20 @@
         <p class="form-error">{{ $message }}</p>
     @enderror
 </div>
+@if ($sectioned)
+    </div>
+@endif
+@if ($sectioned)
+    </section>
+@endif
+
+@if ($sectioned)
+    <section class="upload-section" aria-labelledby="upload-section-audience">
+        <header class="upload-section-header">
+            <h2 class="upload-section-title" id="upload-section-audience">Audience</h2>
+            <p class="upload-section-hint">Who can see this post, and how it’s shown.</p>
+        </header>
+@endif
 
 @if ($lockContentRating)
     <div class="form-group content-rating-locked-group">
@@ -354,6 +391,11 @@
             <p class="form-error">{{ $message }}</p>
         @enderror
     </div>
+@endif
+
+@if ($sectioned)
+    @include('partials.image-form-private')
+    </section>
 @endif
 
 @unless($userUpload ?? false)
