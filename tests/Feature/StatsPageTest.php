@@ -52,7 +52,7 @@ class StatsPageTest extends TestCase
         $image = $this->makeImage('Hit', ['views' => 5]);
         $this->makeImage('Draft', ['is_published' => false]);
         foreach ([0, 2, 2, 2, 40] as $daysAgo) {
-            ImageViewEvent::query()->insert(['image_id' => $image->id, 'created_at' => now()->subDays($daysAgo), 'updated_at' => now()]);
+            ImageViewEvent::query()->insert(['image_id' => $image->id, 'is_bot' => false, 'created_at' => now()->subDays($daysAgo), 'updated_at' => now()]);
         }
 
         $this->actingAs($this->member)->get('/users/maker/stats')->assertOk()
@@ -68,7 +68,7 @@ class StatsPageTest extends TestCase
         $image = $this->makeImage('Hit', ['created_at' => '2025-07-01 00:00:00']);
         $this->makeImage('Too Old', ['created_at' => '2025-06-30 23:59:59']);
         foreach (['2026-06-15', '2026-06-09', '2026-06-08', '2026-03-18', '2026-03-17'] as $day) {
-            ImageViewEvent::query()->insert(['image_id' => $image->id, 'created_at' => "{$day} 10:00:00"]);
+            ImageViewEvent::query()->insert(['image_id' => $image->id, 'is_bot' => false, 'created_at' => "{$day} 10:00:00"]);
         }
         $this->actingAs($this->member);
 
@@ -94,7 +94,7 @@ class StatsPageTest extends TestCase
     {
         $image = $this->makeImage('Hit');
         foreach (['2026-06-15 00:00:00', '2026-06-15 09:05:00', '2026-06-15 09:59:59', '2026-06-14 23:59:59'] as $time) {
-            ImageViewEvent::query()->insert(['image_id' => $image->id, 'created_at' => $time]);
+            ImageViewEvent::query()->insert(['image_id' => $image->id, 'is_bot' => false, 'created_at' => $time]);
         }
         $this->actingAs($this->member);
 
@@ -128,7 +128,7 @@ class StatsPageTest extends TestCase
     {
         $image = $this->makeImage('Hit');
         foreach (['2025-07-01', '2025-01-01'] as $day) {
-            ImageViewEvent::query()->insert(['image_id' => $image->id, 'created_at' => "{$day} 10:00:00"]);
+            ImageViewEvent::query()->insert(['image_id' => $image->id, 'is_bot' => false, 'created_at' => "{$day} 10:00:00"]);
         }
 
         $this->artisan('view-events:prune')->assertSuccessful();
@@ -167,6 +167,71 @@ class StatsPageTest extends TestCase
         $this->actingAs($this->member)->get('/users/maker/stats')->assertOk()
             ->assertSee('Your published posts will show up here')
             ->assertSee('– per post');
+    }
+
+    public function test_views_are_split_between_people_and_bots(): void
+    {
+        $image = $this->makeImage('Hit');
+        $browser = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+        $this->withHeader('User-Agent', $browser)->get('/images/hit')->assertOk();
+        $this->withHeader('User-Agent', $browser)->get('/images/hit')->assertOk();
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)')->get('/images/hit')->assertOk();
+        $this->withHeader('User-Agent', '')->get('/images/hit')->assertOk();
+        // Added by the engagement commands: no browser details.
+        ImageViewEvent::query()->insert(['image_id' => $image->id, 'created_at' => now()]);
+
+        $this->assertSame([0 => 2, 1 => 2], ImageViewEvent::query()->whereNotNull('is_bot')
+            ->selectRaw('is_bot, count(*) as total')->groupBy('is_bot')->pluck('total', 'is_bot')->map(fn ($n) => (int) $n)->all());
+
+        $response = $this->actingAs($this->member)->get('/users/maker/stats?metric=bot_views')->assertOk()
+            ->assertSee('Show views per day, 2 in total')
+            ->assertSee('Show bot views per day, 2 in total')
+            ->assertSee('id="stats-metric-bot_views" value="bot_views" class="stats-metric-input sr-only" aria-label="Show bot views per day, 2 in total" checked', false)
+            ->assertSee('1 other view in the last 30 days was recorded without browser details')
+            ->assertSee('2 from people · 2 from bots')
+            ->assertSee('<th scope="col">Bot views</th>', false);
+
+        $this->assertSame(2, array_sum($response->viewData('trend')['views']));
+        $this->assertSame(2, array_sum($response->viewData('trend')['bot_views']));
+        $this->assertSame(1, $response->viewData('trend')['unknown_views']);
+    }
+
+    public function test_older_views_are_classified_from_the_visit_log(): void
+    {
+        $hit = $this->makeImage('Hit');
+        $other = $this->makeImage('Other');
+        $browser = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+        $visit = fn (string $path, ?string $agent, string $at) => \DB::table('site_visits')->insert(['path' => $path, 'user_agent' => $agent, 'created_at' => $at]);
+        $view = fn (Image $image, string $at, ?bool $isBot = null) => ImageViewEvent::query()->insertGetId(['image_id' => $image->id, 'is_bot' => $isBot, 'created_at' => $at]);
+
+        $visit('/images/hit', $browser, '2026-06-01 10:00:00');
+        $person = $view($hit, '2026-06-01 10:00:01');
+        $visit('/images/hit', 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)', '2026-06-01 10:00:00');
+        $bot = $view($hit, '2026-06-01 10:00:01');
+        $visit('/images/hit', null, '2026-06-02 08:00:00');
+        $noAgent = $view($hit, '2026-06-02 08:00:00');
+        // A visit to another post, and a view long after any visit: no match.
+        $visit('/images/other', $browser, '2026-06-03 09:00:00');
+        $seeded = $view($hit, '2026-06-03 09:00:00');
+        $late = $view($other, '2026-06-03 09:05:00');
+        // Already known views are left alone.
+        $known = $view($other, '2026-06-03 09:00:01', true);
+
+        $this->artisan('view-events:classify')
+            ->expectsOutput('Checked 5 unknown view(s): 1 from people, 2 from bots, 2 left unknown.')
+            ->assertSuccessful();
+
+        $flags = ImageViewEvent::query()->pluck('is_bot', 'id')->map(fn ($flag) => $flag === null ? null : (bool) $flag);
+        $this->assertFalse($flags[$person]);
+        $this->assertTrue($flags[$bot]);
+        $this->assertTrue($flags[$noAgent]);
+        $this->assertNull($flags[$seeded]);
+        $this->assertNull($flags[$late]);
+        $this->assertTrue($flags[$known]);
+
+        $this->artisan('view-events:classify')
+            ->expectsOutput('Checked 2 unknown view(s): 0 from people, 0 from bots, 2 left unknown.');
     }
 
     public function test_chart_axis_rounds_up_to_an_even_number(): void

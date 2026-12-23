@@ -7,6 +7,20 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.31] - 2026-12-23
+
+### Added
+- `image_view_events.is_bot` (migration `2026_12_23_100000`): recorded on each post view from
+  `UserAgentParser::isBot`, with an empty user agent counted as a bot; null means unknown.
+- `php artisan view-events:classify`: backfills `is_bot` on older views by pairing each one
+  with a `site_visits` row for the same post up to 10 seconds earlier, one day at a time.
+  Views without a matching visit (e.g. from the engagement commands) stay unknown.
+
+### Changed
+- Stats page: "Views" counts people only; new "Bot views" metric (chart, table column);
+  a note gives the views without browser details; the all-time panel splits views into
+  people and bots.
+
 ## [1.1.30] - 2026-12-22
 
 ### Removed

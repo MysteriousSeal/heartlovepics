@@ -109,7 +109,7 @@ class GalleryActivityService
      * and zero filled: one entry per day, per month for the year, or per hour for
      * today (all 24, so the hours still to come are zero).
      *
-     * @return array{posts: list<int>, likes: list<int>, comments: list<int>, views: list<int>, labels: list<string>, since: Carbon}
+     * @return array{posts: list<int>, likes: list<int>, comments: list<int>, views: list<int>, bot_views: list<int>, unknown_views: int, labels: list<string>, since: Carbon}
      */
     public function trendForUser(User $user, string $range): array
     {
@@ -130,7 +130,11 @@ class GalleryActivityService
             'posts' => $count(Image::query()->where('user_id', $user->id)->where('is_published', true)),
             'likes' => $count(ImageLike::query()->whereHas('image', $ownImage)),
             'comments' => $count(Comment::query()->whereHas('image', $ownImage)),
-            'views' => $count(ImageViewEvent::query()->whereHas('image', $ownImage)),
+            // Views from people's browsers and from bots; views recorded without
+            // browser details (is_bot null) are only counted in unknown_views.
+            'views' => $count(ImageViewEvent::query()->where('is_bot', false)->whereHas('image', $ownImage)),
+            'bot_views' => $count(ImageViewEvent::query()->where('is_bot', true)->whereHas('image', $ownImage)),
+            'unknown_views' => ImageViewEvent::query()->whereNull('is_bot')->where('created_at', '>=', $since)->whereHas('image', $ownImage)->count(),
             'labels' => match ($range) {
                 'today' => array_map(fn (int $i) => sprintf('%02d:00', $i), range(0, 23)),
                 'year' => array_map(fn (int $i) => $since->copy()->addMonths($i)->format('M Y'), range(0, 11)),
@@ -148,12 +152,21 @@ class GalleryActivityService
         return $first && Carbon::parse($first)->startOfDay()->gt($since) ? Carbon::parse($first) : null;
     }
 
-    /** @return array{uploads: int, views: int, likes: int, comments: int} */
+    /** @return array{uploads: int, views: int, people_views: int, bot_views: int, likes: int, comments: int} */
     public function allTimeStatsForUser(User $user): array
     {
+        $viewsBySource = ImageViewEvent::query()
+            ->whereHas('image', fn (Builder $query) => $query->where('user_id', $user->id))
+            ->whereNotNull('is_bot')
+            ->selectRaw('is_bot, count(*) as total')
+            ->groupBy('is_bot')
+            ->pluck('total', 'is_bot');
+
         return [
             'uploads' => Image::where('user_id', $user->id)->where('is_published', true)->count(),
             'views' => (int) Image::where('user_id', $user->id)->sum('views'),
+            'people_views' => (int) ($viewsBySource[0] ?? 0),
+            'bot_views' => (int) ($viewsBySource[1] ?? 0),
             'likes' => ImageLike::whereHas('image', fn (Builder $query) => $query->where('user_id', $user->id))->count(),
             'comments' => Comment::whereHas('image', fn (Builder $query) => $query->where('user_id', $user->id))->count(),
         ];
