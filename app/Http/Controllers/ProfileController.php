@@ -290,6 +290,7 @@ class ProfileController extends Controller
             ->latest()
             ->limit(5)
             ->get();
+        $periodPosts = $activity->topPostsSince($user, $trend['since']);
         $showNsfw = NsfwPreference::isEnabled($request);
 
         return view('users.stats', compact(
@@ -308,6 +309,7 @@ class ProfileController extends Controller
             'viewsSince',
             'metric',
             'topPosts',
+            'periodPosts',
             'showNsfw',
         ) + $followData);
     }

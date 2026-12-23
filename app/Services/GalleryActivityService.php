@@ -8,6 +8,7 @@ use App\Models\ImageLike;
 use App\Models\ImageViewEvent;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -142,6 +143,32 @@ class GalleryActivityService
             },
             'since' => $since,
         ];
+    }
+
+    /**
+     * The user's published posts viewed most since $since, with the views,
+     * likes and comments they got in that period.
+     */
+    public function topPostsSince(User $user, Carbon $since, int $limit = 10): Collection
+    {
+        $inPeriod = fn (Builder $query) => $query->where('created_at', '>=', $since);
+
+        return Image::query()
+            ->where('user_id', $user->id)
+            ->where('is_published', true)
+            ->whereHas('viewEvents', $inPeriod)
+            ->withCount([
+                'viewEvents as period_views_count' => $inPeriod,
+                'viewEvents as period_people_views_count' => fn (Builder $query) => $inPeriod($query)->where('is_bot', false),
+                'viewEvents as period_bot_views_count' => fn (Builder $query) => $inPeriod($query)->where('is_bot', true),
+                'likes as period_likes_count' => $inPeriod,
+                'comments as period_comments_count' => $inPeriod,
+            ])
+            ->orderByDesc('period_views_count')
+            ->orderByDesc('views')
+            ->latest()
+            ->limit($limit)
+            ->get();
     }
 
     /** When the site's view history starts, if that is after $since (older records are deleted). */

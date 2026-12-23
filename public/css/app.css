@@ -15354,6 +15354,20 @@ html[data-image-layout="side_by_side"] .image-detail-media-primary.image-detail-
     text-decoration: underline;
 }
 
+.stats-top-rank {
+    flex-shrink: 0;
+    width: 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.stats-top--ranked > li:first-child .stats-top-rank {
+    color: var(--accent);
+}
+
 .stats-top-thumb {
     flex-shrink: 0;
     width: 3.5rem;
