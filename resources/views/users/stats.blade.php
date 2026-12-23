@@ -44,6 +44,7 @@
         };
     };
     $mostViews = max(1, (int) $topPosts->max('views'));
+    $mostPeriodViews = max(1, (int) $periodPosts->max('period_views_count'));
 @endphp
 
 @section('content')
@@ -185,6 +186,38 @@
                         </table>
                     </div>
                 </details>
+            </section>
+
+            <section class="stats-panel" id="top-period" aria-labelledby="stats-period-top-title">
+                <header class="stats-panel-header">
+                    <h2 class="stats-panel-title" id="stats-period-top-title">Top 10 posts {{ $inPeriod }}</h2>
+                    <p class="stats-panel-note">Views, likes and comments from the range above</p>
+                </header>
+                @if ($periodPosts->isEmpty())
+                    <p class="stats-panel-empty">None of your posts were viewed {{ $inPeriod }}.</p>
+                @else
+                    <ol class="stats-top stats-top--ranked">
+                        @foreach ($periodPosts as $post)
+                            <li>
+                                <a href="{{ route('images.show', $post->slug) }}" class="stats-top-post">
+                                    <span class="stats-top-rank" aria-hidden="true">{{ $loop->iteration }}</span>
+                                    <span class="stats-top-thumb {{ $post->is_nsfw && ! $showNsfw ? 'is-blurred' : '' }}">
+                                        <img src="{{ $post->thumbnail_url }}" alt="" width="56" height="56" loading="lazy">
+                                    </span>
+                                    <span class="stats-top-text">
+                                        <span class="stats-top-title">{{ $post->title }}</span>
+                                        <span class="stats-top-track" aria-hidden="true"><span style="width: {{ round($post->period_views_count / $mostPeriodViews * 100, 1) }}%"></span></span>
+                                        <span class="stats-top-meta">{{ number_format($post->period_people_views_count) }} from people · {{ number_format($post->period_bot_views_count) }} from bots · {{ number_format($post->period_likes_count) }} {{ \Illuminate\Support\Str::plural('like', $post->period_likes_count) }} · {{ number_format($post->period_comments_count) }} {{ \Illuminate\Support\Str::plural('comment', $post->period_comments_count) }}</span>
+                                    </span>
+                                    <span class="stats-top-views">
+                                        <strong>{{ number_format($post->period_views_count) }}</strong>
+                                        {{ \Illuminate\Support\Str::plural('view', $post->period_views_count) }}
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
             </section>
 
             <div class="stats-columns">

@@ -153,6 +153,43 @@ class StatsPageTest extends TestCase
         $this->assertSame(['Post 6', 'Post 5', 'Post 4', 'Post 3', 'Post 2'], $response->viewData('topPosts')->pluck('title')->all());
     }
 
+    public function test_lists_the_top_posts_of_the_chosen_range(): void
+    {
+        $old = $this->makeImage('Old Favorite', ['views' => 500]);
+        $fresh = $this->makeImage('Fresh Hit', ['views' => 3]);
+        $draft = $this->makeImage('Secret Draft', ['is_published' => false]);
+        $view = fn (Image $image, $at, ?bool $bot = false) => ImageViewEvent::query()->insert(['image_id' => $image->id, 'is_bot' => $bot, 'created_at' => $at]);
+        $view($old, now()->subDays(20));
+        $view($old, now()->subDays(20));
+        $view($old, now()->subDays(20));
+        $view($fresh, now()->subHour());
+        $view($fresh, now()->subHour(), true);
+        $view($draft, now()->subHour());
+        Comment::create(['image_id' => $fresh->id, 'author_name' => 'Guest', 'body' => 'Hi']);
+        foreach (range(1, 11) as $i) {
+            $view($this->makeImage("Filler {$i}"), now()->subDays(40));
+        }
+
+        $this->actingAs($this->member);
+        $today = $this->get('/users/maker/stats?range=today')->assertOk()
+            ->assertSee('Top 10 posts today')
+            ->assertSee('1 from people · 1 from bots · 0 likes · 1 comment');
+        $this->assertSame(['Fresh Hit'], $today->viewData('periodPosts')->pluck('title')->all());
+
+        $month = $this->get('/users/maker/stats?range=30')->viewData('periodPosts');
+        $this->assertSame(['Old Favorite', 'Fresh Hit'], $month->pluck('title')->all());
+        $this->assertSame(3, $month->first()->period_views_count);
+
+        $this->assertCount(10, $this->get('/users/maker/stats?range=year')->viewData('periodPosts'));
+        $this->get('/users/maker/stats?range=7')->assertSee('Top 10 posts in the last 7 days');
+    }
+
+    public function test_top_posts_of_the_range_can_be_empty(): void
+    {
+        $this->actingAs($this->member)->get('/users/maker/stats?range=today')->assertOk()
+            ->assertSee('None of your posts were viewed today.');
+    }
+
     public function test_nsfw_thumbnails_follow_the_18_plus_setting(): void
     {
         $this->makeImage('Spicy', ['views' => 3, 'is_nsfw' => true]);
