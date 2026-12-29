@@ -121,11 +121,11 @@ class ImageController extends Controller
                 $this->demoteCurrentMainToExtra($image);
             } elseif ($removeMain || $image->file_path === $oldMainPaths['file_path']) {
                 if ($image->file_path === $oldMainPaths['file_path']) {
-                    $this->deleteStoredPaths($oldMainPaths['file_path'], $oldMainPaths['thumbnail_path']);
+                    $this->deleteStoredPaths($image, $oldMainPaths['file_path'], $oldMainPaths['thumbnail_path']);
                 }
             }
 
-            $converted = $this->imageConversion->storeAsWebp($newCover);
+            $converted = $this->imageConversion->onDisk($image->mediaDisk())->storeAsWebp($newCover);
             $image->forceFill([
                 'file_path' => $converted['path'],
                 'thumbnail_path' => $converted['thumbnail_path'],
@@ -199,10 +199,10 @@ class ImageController extends Controller
 
     private function deleteImageFiles(Image $image): void
     {
-        Storage::disk('public')->delete($image->file_path);
+        Storage::disk($image->mediaDisk())->delete($image->file_path);
 
         if ($image->thumbnail_path && $image->thumbnail_path !== $image->file_path) {
-            Storage::disk('public')->delete($image->thumbnail_path);
+            Storage::disk($image->mediaDisk())->delete($image->thumbnail_path);
         }
     }
 
@@ -219,7 +219,7 @@ class ImageController extends Controller
 
         foreach ($files as $file) {
             $position++;
-            $converted = $this->imageConversion->storeAsWebp($file);
+            $converted = $this->imageConversion->onDisk($image->mediaDisk())->storeAsWebp($file);
 
             ImageFile::create([
                 'image_id' => $image->id,
@@ -294,7 +294,7 @@ class ImageController extends Controller
 
         if ($slots === []) {
             if ($removeMain && ! $mainIncluded) {
-                $this->deleteStoredPaths($oldMainPaths['file_path'] ?? null, $oldMainPaths['thumbnail_path'] ?? null);
+                $this->deleteStoredPaths($image, $oldMainPaths['file_path'] ?? null, $oldMainPaths['thumbnail_path'] ?? null);
             }
 
             return;
@@ -331,7 +331,7 @@ class ImageController extends Controller
                 ->all();
 
             if (! in_array($previousMainPath, $pathsInUse, true)) {
-                $this->deleteStoredPaths($previousMainPath, $previousMainThumb);
+                $this->deleteStoredPaths($image, $previousMainPath, $previousMainThumb);
             }
         }
     }
@@ -350,14 +350,14 @@ class ImageController extends Controller
         ]);
     }
 
-    private function deleteStoredPaths(?string $filePath, ?string $thumbnailPath): void
+    private function deleteStoredPaths(Image $image, ?string $filePath, ?string $thumbnailPath): void
     {
         if ($filePath) {
-            Storage::disk('public')->delete($filePath);
+            Storage::disk($image->mediaDisk())->delete($filePath);
         }
 
         if ($thumbnailPath && $thumbnailPath !== $filePath) {
-            Storage::disk('public')->delete($thumbnailPath);
+            Storage::disk($image->mediaDisk())->delete($thumbnailPath);
         }
     }
 
@@ -371,10 +371,10 @@ class ImageController extends Controller
         $files = $image->additionalImages()->whereIn('id', $ids)->get();
 
         foreach ($files as $file) {
-            Storage::disk('public')->delete($file->file_path);
+            Storage::disk($image->mediaDisk())->delete($file->file_path);
 
             if ($file->thumbnail_path && $file->thumbnail_path !== $file->file_path) {
-                Storage::disk('public')->delete($file->thumbnail_path);
+                Storage::disk($image->mediaDisk())->delete($file->thumbnail_path);
             }
 
             $file->delete();

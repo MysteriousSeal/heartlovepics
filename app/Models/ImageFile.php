@@ -32,12 +32,12 @@ class ImageFile extends Model
 
     public function getUrlAttribute(): string
     {
-        return '/storage/'.$this->file_path;
+        return $this->image->mediaUrl($this->file_path);
     }
 
     public function getThumbnailUrlAttribute(): string
     {
-        return '/storage/'.($this->thumbnail_path ?: $this->file_path);
+        return $this->image->mediaUrl($this->thumbnail_path ?: $this->file_path);
     }
 
     public function getDirectUrlAttribute(): string

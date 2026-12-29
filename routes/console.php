@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Image;
+use App\Services\PostMedia;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -7,6 +9,15 @@ use Illuminate\Support\Facades\Schedule;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Artisan::command('images:protect-private', function () {
+    $count = 0;
+    foreach (Image::withTrashed()->where('is_private', true)->lazyById() as $image) {
+        PostMedia::changeVisibility($image);
+        $count++;
+    }
+    $this->info("Checked {$count} private posts.");
+})->purpose('Move existing private post files out of public storage');
 
 Schedule::command('view-events:prune')->daily();
 Schedule::command('images:prune-trashed')->hourly();

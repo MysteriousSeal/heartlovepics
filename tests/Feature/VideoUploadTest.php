@@ -30,6 +30,7 @@ class VideoUploadTest extends TestCase
         }
 
         Storage::fake('public');
+        Storage::fake('private-posts');
         Storage::fake('local');
 
         $this->admin = User::factory()->create(['username' => 'boss']);
@@ -85,6 +86,21 @@ class VideoUploadTest extends TestCase
         $this->assertMatchesRegularExpression('/\sautoplay\s/', $html);
 
         $this->get('/')->assertSee('Video · 0:03')->assertSee('masonry-card-play', false);
+    }
+
+    public function test_private_video_and_preview_follow_visibility_changes(): void
+    {
+        $this->upload(['is_private' => 1])->assertOk();
+        $image = Image::firstOrFail();
+        $this->assertSame([], Storage::disk('public')->allFiles());
+        $this->get($image->video_url, ['Range' => 'bytes=0-9'])->assertStatus(206);
+        $this->get($image->video_preview_url)->assertOk();
+        $image->update(['is_private' => false]);
+        $paths = [$image->file_path, $image->thumbnail_path, $image->video_path, $image->video_preview_path];
+        Storage::disk('public')->assertExists($paths);
+        $image->update(['is_private' => true]);
+        Storage::disk('public')->assertMissing($paths);
+        Storage::disk('private-posts')->assertExists($paths);
     }
 
     public function test_a_short_silent_gallery_loop_is_made(): void

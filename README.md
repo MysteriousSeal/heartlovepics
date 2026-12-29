@@ -51,7 +51,20 @@ content is supported behind an age-confirmation gate and is blurred by default.
 - **Frontend:** Server-rendered Blade + vanilla JS (no SPA framework), Vite + Tailwind for
   the asset pipeline
 - **Database:** SQLite by default (swap via `.env`, standard Laravel database config)
-- **Storage:** local disk (`storage/app/public`, served via the `public/storage` symlink)
+- **Storage:** public files use the `public/storage` symlink. Private post files live in
+  `storage/app/private-posts` and are served through an owner-only route.
+
+### Upgrading private media
+
+After deploying, refresh Laravel's configuration and route caches if enabled and restart
+long-running queue workers. Run `php artisan images:protect-private` once for existing
+private posts. It is safe to repeat. Include both storage directories in backups and
+give the web process and video worker read/write access to both directories. Keep
+them on the same filesystem for fast renames. Purge any cached copies of previously
+public files from your CDN.
+
+Use the post editor or save an individual Image model to change privacy. Bulk SQL
+updates bypass the file moves. Public URLs are restored when the post becomes public.
 
 ## Getting started
 

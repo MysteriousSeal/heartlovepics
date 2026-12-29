@@ -95,7 +95,7 @@ class ImageApiController extends Controller
             'views' => $image->views,
             'additional_images' => $image->additionalImages->map(fn ($file) => [
                 'id' => $file->id,
-                'url' => url('/storage/'.$file->file_path),
+                'url' => $file->direct_url,
             ]),
             'created_at' => $image->created_at,
             'updated_at' => $image->updated_at,

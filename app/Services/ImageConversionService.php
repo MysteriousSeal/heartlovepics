@@ -10,6 +10,16 @@ use RuntimeException;
 
 class ImageConversionService
 {
+    private string $disk = 'public';
+
+    public function onDisk(string $disk): self
+    {
+        $service = clone $this;
+        $service->disk = $disk;
+
+        return $service;
+    }
+
     private const WEBP_QUALITY = 85;
 
     private const DIRECTORY = 'images';
@@ -46,8 +56,8 @@ class ImageConversionService
         $filename = Str::uuid().'.gif';
         $path = self::DIRECTORY.'/'.$filename;
 
-        Storage::disk('public')->makeDirectory(self::DIRECTORY);
-        Storage::disk('public')->putFileAs(self::DIRECTORY, $file, $filename);
+        Storage::disk($this->disk)->makeDirectory(self::DIRECTORY);
+        Storage::disk($this->disk)->putFileAs(self::DIRECTORY, $file, $filename);
 
         $image = $this->prepareForWebp($this->loadImageFromUpload($file));
         $width = imagesx($image);
@@ -138,7 +148,7 @@ class ImageConversionService
 
     private function loadImageFromStoragePath(string $relativePath): GdImage
     {
-        $absolutePath = Storage::disk('public')->path($relativePath);
+        $absolutePath = Storage::disk($this->disk)->path($relativePath);
 
         if (! is_file($absolutePath)) {
             throw new RuntimeException("Image file not found: {$relativePath}");
@@ -169,9 +179,9 @@ class ImageConversionService
 
     private function writeWebp(GdImage $image, string $relativePath, string $directory): void
     {
-        Storage::disk('public')->makeDirectory($directory);
+        Storage::disk($this->disk)->makeDirectory($directory);
 
-        if (! imagewebp($image, Storage::disk('public')->path($relativePath), self::WEBP_QUALITY)) {
+        if (! imagewebp($image, Storage::disk($this->disk)->path($relativePath), self::WEBP_QUALITY)) {
             throw new RuntimeException('Failed to save image as WebP.');
         }
     }

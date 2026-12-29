@@ -38,6 +38,13 @@ return [
             'report' => false,
         ],
 
+        'private-posts' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private-posts'),
+            'permissions' => ['dir' => ['private' => 0770], 'file' => ['private' => 0660]],
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

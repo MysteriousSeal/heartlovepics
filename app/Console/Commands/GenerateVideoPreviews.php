@@ -30,7 +30,7 @@ class GenerateVideoPreviews extends Command
         $failed = 0;
 
         $query->orderBy('id')->each(function (Image $image) use ($videos, &$made, &$failed) {
-            $path = ProcessVideo::makePreview($videos, $image->video_path);
+            $path = ProcessVideo::makePreview($videos, $image->video_path, $image->mediaDisk());
 
             if (! $path) {
                 $failed++;
@@ -40,7 +40,7 @@ class GenerateVideoPreviews extends Command
             }
 
             if ($image->video_preview_path) {
-                Storage::disk('public')->delete($image->video_preview_path);
+                Storage::disk($image->mediaDisk())->delete($image->video_preview_path);
             }
 
             $image->forceFill(['video_preview_path' => $path])->save();

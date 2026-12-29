@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\PostMedia;
 use App\Support\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -277,7 +278,7 @@ class Image extends Model
 
     public function additionalImages(): HasMany
     {
-        return $this->hasMany(ImageFile::class)->orderBy('position');
+        return $this->hasMany(ImageFile::class)->chaperone()->orderBy('position');
     }
 
     public function hasAdditionalImages(): bool
@@ -287,9 +288,28 @@ class Image extends Model
             : $this->additionalImages()->exists();
     }
 
+    protected function performUpdate(Builder $query)
+    {
+        if ($this->isDirty('is_private')) {
+            return PostMedia::changeVisibility($this, fn () => parent::performUpdate($query));
+        }
+
+        return parent::performUpdate($query);
+    }
+
+    public function mediaDisk(): string
+    {
+        return PostMedia::disk((bool) $this->is_private);
+    }
+
+    public function mediaUrl(string $path): string
+    {
+        return $this->is_private ? "/private-media/{$this->id}/{$path}" : '/storage/'.$path;
+    }
+
     public function getUrlAttribute(): string
     {
-        return '/storage/'.$this->file_path;
+        return $this->mediaUrl($this->file_path);
     }
 
     public const VIDEO_PROCESSING = 'processing';
@@ -310,14 +330,14 @@ class Image extends Model
 
     public function getVideoUrlAttribute(): ?string
     {
-        return $this->video_path ? '/storage/'.$this->video_path : null;
+        return $this->video_path ? $this->mediaUrl($this->video_path) : null;
     }
 
     /** Silent loop of the video's start for gallery cards, once converted. */
     public function getVideoPreviewUrlAttribute(): ?string
     {
         return $this->isPlayableVideo() && $this->video_preview_path
-            ? '/storage/'.$this->video_preview_path
+            ? $this->mediaUrl($this->video_preview_path)
             : null;
     }
 
@@ -339,7 +359,7 @@ class Image extends Model
 
     public function getThumbnailUrlAttribute(): string
     {
-        return '/storage/'.($this->thumbnail_path ?: $this->file_path);
+        return $this->mediaUrl($this->thumbnail_path ?: $this->file_path);
     }
 
     public function getThumbnailDirectUrlAttribute(): string
@@ -376,11 +396,11 @@ class Image extends Model
 
     public function fileSize(): ?int
     {
-        if (! $this->file_path || ! Storage::disk('public')->exists($this->file_path)) {
+        if (! $this->file_path || ! Storage::disk($this->mediaDisk())->exists($this->file_path)) {
             return null;
         }
 
-        return Storage::disk('public')->size($this->file_path);
+        return Storage::disk($this->mediaDisk())->size($this->file_path);
     }
 
     public function formattedFileSize(): ?string
@@ -407,7 +427,7 @@ class Image extends Model
             return;
         }
 
-        [$width, $height] = self::readDimensionsFromPath($this->file_path);
+        [$width, $height] = $this->readDimensionsFromPath($this->file_path);
 
         if ($width && $height) {
             $this->forceFill([
@@ -418,9 +438,9 @@ class Image extends Model
     }
 
     /** @return array{0: ?int, 1: ?int} */
-    public static function readDimensionsFromPath(string $filePath): array
+    private function readDimensionsFromPath(string $filePath): array
     {
-        $absolutePath = Storage::disk('public')->path($filePath);
+        $absolutePath = Storage::disk($this->mediaDisk())->path($filePath);
 
         if (! is_file($absolutePath)) {
             return [null, null];

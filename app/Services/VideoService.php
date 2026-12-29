@@ -82,7 +82,7 @@ class VideoService
      *
      * @return array{path: string, thumbnail_path: string, width: int, height: int}
      */
-    public function makePoster(string $absolutePath, int $duration): array
+    public function makePoster(string $absolutePath, int $duration, string $disk = 'public'): array
     {
         $at = $duration >= 2 ? min(1.0, $duration * 0.1) : 0;
         $frame = tempnam(sys_get_temp_dir(), 'poster').'.png';
@@ -98,18 +98,18 @@ class VideoService
                 throw new RuntimeException('Could not read a frame from this video.');
             }
 
-            return $this->images->storeAsWebp(new UploadedFile($frame, 'poster.png', 'image/png', null, true));
+            return $this->images->onDisk($disk)->storeAsWebp(new UploadedFile($frame, 'poster.png', 'image/png', null, true));
         } finally {
             @unlink($frame);
         }
     }
 
-    /** @return array{path: string} Path on the public disk. */
-    public function transcode(string $sourceAbsolutePath): array
+    /** @return array{path: string} Path on the selected disk. */
+    public function transcode(string $sourceAbsolutePath, string $disk = 'public'): array
     {
-        Storage::disk('public')->makeDirectory(self::VIDEO_DIRECTORY);
+        Storage::disk($disk)->makeDirectory(self::VIDEO_DIRECTORY);
         $path = self::VIDEO_DIRECTORY.'/'.Str::uuid().'.mp4';
-        $target = Storage::disk('public')->path($path);
+        $target = Storage::disk($disk)->path($path);
         $max = self::MAX_DIMENSION;
 
         $result = Process::timeout(1800)->run([
@@ -138,13 +138,13 @@ class VideoService
      * A tiny silent loop of the first PREVIEW_SECONDS for gallery cards, cut
      * from the converted MP4 (already upright and web-safe).
      *
-     * @return array{path: string} Path on the public disk.
+     * @return array{path: string} Path on the selected disk.
      */
-    public function makePreview(string $videoAbsolutePath): array
+    public function makePreview(string $videoAbsolutePath, string $disk = 'public'): array
     {
-        Storage::disk('public')->makeDirectory(self::PREVIEW_DIRECTORY);
+        Storage::disk($disk)->makeDirectory(self::PREVIEW_DIRECTORY);
         $path = self::PREVIEW_DIRECTORY.'/'.Str::uuid().'.mp4';
-        $target = Storage::disk('public')->path($path);
+        $target = Storage::disk($disk)->path($path);
         $width = self::PREVIEW_WIDTH;
 
         $result = Process::timeout(300)->run([

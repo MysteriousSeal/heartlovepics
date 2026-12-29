@@ -7,6 +7,16 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.36] - 2026-12-29
+
+### Privacy
+- Making a post private moves images, thumbnails, extra pages, videos and previews
+  outside public storage. The server returns 404 for the old URLs and checks ownership
+  on private requests. Publishing again restores the original static URLs.
+- Run `php artisan images:protect-private` after deployment for existing private posts.
+  See the README for storage permissions and cache considerations. Previously cached
+  copies may remain available until they expire.
+
 ## [1.1.35] - 2026-12-23
 
 ### Performance

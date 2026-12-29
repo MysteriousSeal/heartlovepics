@@ -24,23 +24,23 @@ class PruneTrashedImages extends Command
 
         foreach ($images as $image) {
             foreach ($image->additionalImages as $extra) {
-                Storage::disk('public')->delete($extra->file_path);
+                Storage::disk($image->mediaDisk())->delete($extra->file_path);
 
                 if ($extra->thumbnail_path && $extra->thumbnail_path !== $extra->file_path) {
-                    Storage::disk('public')->delete($extra->thumbnail_path);
+                    Storage::disk($image->mediaDisk())->delete($extra->thumbnail_path);
                 }
 
                 $extra->delete();
             }
 
-            Storage::disk('public')->delete($image->file_path);
+            Storage::disk($image->mediaDisk())->delete($image->file_path);
 
             if ($image->video_preview_path) {
-                Storage::disk('public')->delete($image->video_preview_path);
+                Storage::disk($image->mediaDisk())->delete($image->video_preview_path);
             }
 
             if ($image->video_path) {
-                Storage::disk('public')->delete($image->video_path);
+                Storage::disk($image->mediaDisk())->delete($image->video_path);
             }
 
             if ($image->video_source_path) {
@@ -48,7 +48,7 @@ class PruneTrashedImages extends Command
             }
 
             if ($image->thumbnail_path && $image->thumbnail_path !== $image->file_path) {
-                Storage::disk('public')->delete($image->thumbnail_path);
+                Storage::disk($image->mediaDisk())->delete($image->thumbnail_path);
             }
 
             $image->forceDelete();

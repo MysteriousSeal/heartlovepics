@@ -3,9 +3,11 @@
 namespace App\Jobs;
 
 use App\Models\Image;
+use App\Services\PostMedia;
 use App\Services\VideoService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
@@ -29,26 +31,39 @@ class ProcessVideo implements ShouldQueue
             return;
         }
 
-        $converted = $videos->transcode($videos->sourceAbsolutePath($image->video_source_path));
+        // Privacy can change during transcoding. Publish only after rechecking the post.
+        $source = $image->video_source_path;
+        $path = $videos->transcode($videos->sourceAbsolutePath($source), PostMedia::PRIVATE_DISK)['path'];
+        $preview = self::makePreview($videos, $path, PostMedia::PRIVATE_DISK);
 
-        $videos->deleteSource($image->video_source_path);
+        DB::transaction(function () use ($path, $preview) {
+            $image = Image::withTrashed()->lockForUpdate()->findOrFail($this->imageId);
+            if (! $image->is_private) {
+                PostMedia::move($path, false);
+                if ($preview) {
+                    PostMedia::move($preview, false);
+                }
+            }
 
-        $image->forceFill([
-            'video_path' => $converted['path'],
-            'video_source_path' => null,
-            'video_status' => Image::VIDEO_READY,
-            'video_preview_path' => self::makePreview($videos, $converted['path']),
-        ])->save();
+            $image->forceFill([
+                'video_path' => $path,
+                'video_source_path' => null,
+                'video_status' => Image::VIDEO_READY,
+                'video_preview_path' => $preview,
+            ])->save();
+        });
+
+        $videos->deleteSource($source);
     }
 
     /**
      * The gallery loop is a nice-to-have: if it can't be made, the post still
      * goes live and the gallery shows the still poster.
      */
-    public static function makePreview(VideoService $videos, string $videoPath): ?string
+    public static function makePreview(VideoService $videos, string $videoPath, string $disk): ?string
     {
         try {
-            return $videos->makePreview(Storage::disk('public')->path($videoPath))['path'];
+            return $videos->makePreview(Storage::disk($disk)->path($videoPath), $disk)['path'];
         } catch (Throwable $exception) {
             Log::warning('Video preview failed for '.$videoPath.': '.$exception->getMessage());
 

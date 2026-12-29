@@ -20,7 +20,7 @@ class GenerateImageThumbnails extends Command
         $failed = 0;
 
         foreach ($images as $image) {
-            if (! Storage::disk('public')->exists($image->file_path)) {
+            if (! Storage::disk($image->mediaDisk())->exists($image->file_path)) {
                 $this->warn("Skipping missing file: {$image->file_path} (image #{$image->id})");
                 $failed++;
 
@@ -29,10 +29,10 @@ class GenerateImageThumbnails extends Command
 
             try {
                 if ($image->thumbnail_path && $image->thumbnail_path !== $image->file_path) {
-                    Storage::disk('public')->delete($image->thumbnail_path);
+                    Storage::disk($image->mediaDisk())->delete($image->thumbnail_path);
                 }
 
-                $result = $conversion->generateThumbnailForFile(
+                $result = $conversion->onDisk($image->mediaDisk())->generateThumbnailForFile(
                     $image->file_path,
                     basename($image->file_path)
                 );

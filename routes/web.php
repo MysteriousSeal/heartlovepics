@@ -30,10 +30,18 @@ use App\Http\Controllers\LikeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PreferenceController;
+use App\Http\Controllers\PrivateMediaController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/private-media/{image}/{path}', PrivateMediaController::class)
+    ->whereNumber('image')->where('path', '(?:images|videos)/[\w./-]+')
+    ->withoutMiddleware(\App\Http\Middleware\RecordSiteVisit::class);
+Route::get('/storage/{missing}', [PrivateMediaController::class, 'missing'])
+    ->where('missing', '(?:images|videos)/.+')
+    ->withoutMiddleware(\App\Http\Middleware\RecordSiteVisit::class);
 
 Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
