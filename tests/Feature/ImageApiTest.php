@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Image;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ImageApiTest extends TestCase
@@ -33,6 +34,47 @@ class ImageApiTest extends TestCase
             'user_id' => User::factory()->create(['username' => 'poster'])->id,
         ])->save();
         $this->image = $image;
+    }
+
+    public function test_patch_privacy_moves_files_and_restores_the_original_urls(): void
+    {
+        $public = Storage::fake('public');
+        $private = Storage::fake('private-posts');
+        $paths = [$this->image->file_path, $this->image->thumbnail_path];
+        foreach ($paths as $path) {
+            $public->put($path, 'original');
+        }
+
+        $endpoint = '/api/admin/images/old-title';
+        $this->withToken(self::TOKEN)->patchJson($endpoint, ['is_private' => true])
+            ->assertOk()->assertJsonPath('is_private', true);
+        $public->assertMissing($paths);
+        $private->assertExists($paths);
+        $this->get('/storage/images/a.webp')->assertNotFound();
+        $this->get('/images/old-title')->assertNotFound();
+
+        $this->patchJson($endpoint, ['alt_text' => 'Updated caption'])
+            ->assertOk()->assertJsonPath('is_private', true);
+        $this->getJson($endpoint)->assertOk()
+            ->assertJsonPath('url', url("/private-media/{$this->image->id}/images/a.webp"));
+
+        $this->patchJson($endpoint, ['is_private' => false])
+            ->assertOk()->assertJsonPath('is_private', false);
+        $private->assertMissing($paths);
+        foreach ($paths as $path) {
+            $this->assertSame('original', $public->get($path));
+        }
+        $this->getJson($endpoint)->assertOk()->assertJsonPath('url', url('/storage/images/a.webp'));
+        $this->get('/images/old-title')->assertOk();
+    }
+
+    public function test_privacy_requires_authorization_and_a_boolean(): void
+    {
+        $endpoint = '/api/admin/images/old-title';
+        $this->patchJson($endpoint, ['is_private' => true])->assertUnauthorized();
+        $this->withToken(self::TOKEN)->patchJson($endpoint, ['is_private' => 'private'])
+            ->assertUnprocessable()->assertJsonValidationErrors('is_private');
+        $this->assertFalse($this->image->fresh()->is_private);
     }
 
     public function test_patch_title_also_regenerates_the_slug(): void

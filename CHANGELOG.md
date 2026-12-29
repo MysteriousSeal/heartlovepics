@@ -7,6 +7,13 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.37] - 2026-12-29
+
+### Admin API
+- `PATCH /api/admin/images/{slug}` accepts an optional boolean `is_private` and returns
+  the saved value. Privacy changes move files just as they do in the post editor.
+  Omitting the field preserves privacy. The draft or published state stays unchanged.
+
 ## [1.1.36] - 2026-12-29
 
 ### Privacy

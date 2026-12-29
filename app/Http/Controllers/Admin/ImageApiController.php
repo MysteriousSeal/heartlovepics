@@ -104,8 +104,8 @@ class ImageApiController extends Controller
 
     /**
      * Partial metadata update for a post — title, description, meta description, tags, artist
-     * credit, NSFW flagging. Not a replacement for the full admin edit form:
-     * this intentionally can't touch the image files or publish state.
+     * credit, NSFW flagging and privacy. Saving a privacy change moves the media
+     * via the Image model. File replacement and draft publication remain separate.
      * Artist links live on the Artist record now (see ArtistApiController),
      * not per-post — this only sets which artist a post credits.
      */
@@ -119,6 +119,7 @@ class ImageApiController extends Controller
             'alt_text' => ['sometimes', 'nullable', 'string', 'max:125'],
             // Blank or null goes back to the automatic description.
             'meta_description' => ['sometimes', 'nullable', 'string', 'max:160'],
+            'is_private' => ['sometimes', 'boolean'],
             'is_nsfw' => ['sometimes', 'boolean'],
             'content_warning' => ['sometimes', 'nullable', 'string', 'max:100'],
             'artist_name' => ['sometimes', 'nullable', 'string', 'max:100'],
@@ -165,6 +166,7 @@ class ImageApiController extends Controller
             'description' => $image->description,
             'alt_text' => $image->alt_text,
             'meta_description' => $image->meta_description,
+            'is_private' => $image->is_private,
             'is_nsfw' => $image->is_nsfw,
             'media_type' => $image->media_type,
             'video_url' => $image->video_url ? url($image->video_url) : null,
