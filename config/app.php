@@ -24,7 +24,7 @@ return [
     |
     */
 
-    'version' => '1.1.40',
+    'version' => '1.1.41',
 
     /*
     |--------------------------------------------------------------------------
@@ -128,6 +128,22 @@ return [
     | Supported drivers: "file", "cache"
     |
     */
+
+    /*
+    |--------------------------------------------------------------------------
+    | Site Maintenance Switch
+    |--------------------------------------------------------------------------
+    |
+    | MAINTENANCE_MODE=true in .env blocks the whole site (pages, admin, API)
+    | for everyone, admins included, with a 503 "back soon" page. The optional
+    | MAINTENANCE_MESSAGE is shown on that page. With cached config, run
+    | `php artisan config:cache` (or deploy.sh) after changing .env.
+    |
+    */
+
+    'maintenance_mode' => (bool) env('MAINTENANCE_MODE', false),
+
+    'maintenance_message' => env('MAINTENANCE_MESSAGE'),
 
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),

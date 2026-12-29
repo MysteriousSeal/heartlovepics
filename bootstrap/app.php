@@ -32,6 +32,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        // MAINTENANCE_MODE in .env: blocks every request, admins included.
+        // Inside SecurityHeaders so the 503 page keeps those headers.
+        $middleware->append(\App\Http\Middleware\BlockDuringMaintenance::class);
 
         $middleware->web(append: [
             \App\Http\Middleware\RecordSiteVisit::class,
