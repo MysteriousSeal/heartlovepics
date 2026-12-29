@@ -7,6 +7,14 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.40] - 2026-12-29
+
+### Fix
+- Media moves preserve existing directory permissions. This fixes HTTP 500 errors
+  when PHP-FPM can write to a shared public directory but cannot change its mode.
+  Relocation errors now distinguish destination conflicts, directory creation failures
+  and failed renames. No migration or automatic visibility change is involved.
+
 ## [1.1.39] - 2026-12-29
 
 ### Fix

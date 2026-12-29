@@ -68,6 +68,50 @@ class ImageApiTest extends TestCase
         $this->get('/images/old-title')->assertOk();
     }
 
+    public function test_restoring_a_post_preserves_shared_directory_permissions(): void
+    {
+        $public = Storage::fake('public', ['visibility' => 'public']);
+        $private = Storage::fake('private-posts');
+        $this->image->update(['is_private' => true]);
+        $private->put($this->image->file_path, 'original');
+        $private->put($this->image->thumbnail_path, 'thumbnail');
+        $public->makeDirectory('images/thumbnails');
+        $permissions = [];
+        foreach (['images', 'images/thumbnails'] as $directory) {
+            chmod($public->path($directory), 02775);
+            clearstatcache();
+            $permissions[$directory] = fileperms($public->path($directory)) & 07777;
+        }
+
+        $this->withToken(self::TOKEN)->patchJson('/api/admin/images/old-title', ['is_private' => false])
+            ->assertOk()->assertJsonPath('is_private', false);
+
+        clearstatcache();
+        foreach (['images', 'images/thumbnails'] as $directory) {
+            $this->assertSame($permissions[$directory], fileperms($public->path($directory)) & 07777);
+        }
+        $public->assertExists([$this->image->file_path, $this->image->thumbnail_path]);
+    }
+
+    public function test_restore_conflict_rolls_back_earlier_moves_without_overwriting_files(): void
+    {
+        $public = Storage::fake('public');
+        $private = Storage::fake('private-posts');
+        $this->image->update(['is_private' => true]);
+        $private->put($this->image->file_path, 'original');
+        $private->put($this->image->thumbnail_path, 'thumbnail');
+        $public->put($this->image->thumbnail_path, 'existing file');
+
+        $this->withToken(self::TOKEN)->patchJson('/api/admin/images/old-title', ['is_private' => false])
+            ->assertServerError();
+
+        $this->assertTrue($this->image->fresh()->is_private);
+        $public->assertMissing($this->image->file_path);
+        $this->assertSame('original', $private->get($this->image->file_path));
+        $this->assertSame('thumbnail', $private->get($this->image->thumbnail_path));
+        $this->assertSame('existing file', $public->get($this->image->thumbnail_path));
+    }
+
     public function test_privacy_requires_authorization_and_a_boolean(): void
     {
         $endpoint = '/api/admin/images/old-title';

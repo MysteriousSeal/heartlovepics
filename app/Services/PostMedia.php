@@ -65,13 +65,24 @@ class PostMedia
             return false;
         }
 
+        if ($to->exists($path)) {
+            throw new RuntimeException("Cannot relocate post file {$path}: destination already exists.");
+        }
+
+        // Flysystem chmods existing directories on makeDirectory(). PHP-FPM can
+        // write to shared, group-writable directories without owning them.
+        $directory = dirname($path);
+        if (! $to->directoryExists($directory) && ! $to->makeDirectory($directory)
+            && ! $to->directoryExists($directory)) {
+            throw new RuntimeException("Cannot create post media directory {$directory}.");
+        }
+
         if (! $private && $from->getVisibility($path) !== 'public' && ! $from->setVisibility($path, 'public')) {
             throw new RuntimeException("Cannot publish post file {$path}.");
         }
 
-        if ($to->exists($path) || ! $to->makeDirectory(dirname($path))
-            || ! rename($from->path($path), $to->path($path))) {
-            throw new RuntimeException("Cannot relocate post file {$path}.");
+        if (! rename($from->path($path), $to->path($path))) {
+            throw new RuntimeException("Cannot rename post file {$path} during relocation.");
         }
 
         return true;
