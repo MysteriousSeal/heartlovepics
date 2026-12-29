@@ -7,6 +7,17 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.41] - 2026-12-29
+
+### Added
+- Maintenance switch in `.env`: `MAINTENANCE_MODE=true` (optional `MAINTENANCE_MESSAGE`)
+  answers every request, admins and the API included, with a standalone 503 page
+  (`BlockDuringMaintenance`, `resources/views/maintenance.blade.php`). Run
+  `php artisan config:cache` after changing `.env`.
+- While it is on, the `public/storage` link is removed so uploaded images are blocked too, and
+  restored when it is turned off (`PublicStorageLink`). `php artisan maintenance:sync`
+  applies this right away. `phpunit.xml` forces it off in tests.
+
 ## [1.1.40] - 2026-12-29
 
 ### Fix
