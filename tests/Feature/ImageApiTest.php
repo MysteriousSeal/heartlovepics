@@ -56,7 +56,7 @@ class ImageApiTest extends TestCase
         $this->patchJson($endpoint, ['alt_text' => 'Updated caption'])
             ->assertOk()->assertJsonPath('is_private', true);
         $this->getJson($endpoint)->assertOk()
-            ->assertJsonPath('url', url("/private-media/{$this->image->id}/images/a.webp"));
+            ->assertJsonPath('url', url("/private-media/{$this->image->id}/images/a.webp/view"));
 
         $this->patchJson($endpoint, ['is_private' => false])
             ->assertOk()->assertJsonPath('is_private', false);

@@ -7,6 +7,13 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.39] - 2026-12-29
+
+### Fix
+- Private media links now end in `/view` so Nginx forwards them to Laravel for
+  owner authorization instead of looking for static files. Refresh cached routes
+  and configuration when deploying. No file migration is needed for this fix.
+
 ## [1.1.38] - 2026-12-29
 
 ### Profiles

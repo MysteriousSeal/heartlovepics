@@ -24,6 +24,21 @@
                 <div class="changelog-entry-marker" aria-hidden="true"></div>
                 <div class="changelog-entry-card">
                     <header class="changelog-entry-heading">
+                        <span class="changelog-version">v1.1.39</span>
+                        <time class="changelog-date" datetime="2026-12-29">December 29, 2026</time>
+                    </header>
+                    <ul class="changelog-list">
+                        <li>
+                            <span class="changelog-tag changelog-tag-fix">Fix</span>
+                            <span class="changelog-text">Fixed a problem that prevented you from seeing images and videos in your own private posts.</span>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            <li class="changelog-entry">
+                <div class="changelog-entry-marker" aria-hidden="true"></div>
+                <div class="changelog-entry-card">
+                    <header class="changelog-entry-heading">
                         <span class="changelog-version">v1.1.38</span>
                         <time class="changelog-date" datetime="2026-12-29">December 29, 2026</time>
                     </header>

@@ -49,11 +49,12 @@ class PrivateMediaTest extends TestCase
             ->assertRedirect()->assertSessionHasNoErrors();
         $image->refresh();
         $this->assertTrue($image->is_private);
-        $this->assertSame("/private-media/{$image->id}/{$image->file_path}", $image->url);
+        $this->assertSame("/private-media/{$image->id}/{$image->file_path}/view", $image->url);
         $this->assertSame($image->mediaUrl($page->file_path), $image->additionalImages->first()->url);
         foreach ($paths as $path) {
             Storage::disk('public')->assertMissing($path);
             $this->get('/storage/'.$path)->assertNotFound();
+            $this->assertStringEndsWith('/view', $image->mediaUrl($path));
             $response = $this->get($image->mediaUrl($path))->assertOk()->assertHeader('X-Robots-Tag', 'noindex, noarchive');
             $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
         }
@@ -88,7 +89,7 @@ class PrivateMediaTest extends TestCase
         $image = $this->upload(true);
         $this->artisan('images:generate-thumbnails')->assertSuccessful();
         $this->assertSame([], Storage::disk('public')->allFiles());
-        $this->get($image->url)->assertOk();
+        $this->get($image->url)->assertOk()->assertHeader('Content-Type', 'image/webp');
         $this->get($image->thumbnail_url)->assertOk();
         $this->get($image->additionalImages->first()->url)->assertOk();
         Storage::disk('private-posts')->put('images/other.webp', 'unrelated');

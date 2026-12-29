@@ -304,7 +304,8 @@ class Image extends Model
 
     public function mediaUrl(string $path): string
     {
-        return $this->is_private ? "/private-media/{$this->id}/{$path}" : '/storage/'.$path;
+        // Keep the extension away from the end so Nginx forwards private media to Laravel.
+        return $this->is_private ? "/private-media/{$this->id}/{$path}/view" : '/storage/'.$path;
     }
 
     public function getUrlAttribute(): string

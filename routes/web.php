@@ -36,7 +36,7 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/private-media/{image}/{path}', PrivateMediaController::class)
+Route::get('/private-media/{image}/{path}/view', PrivateMediaController::class)
     ->whereNumber('image')->where('path', '(?:images|videos)/[\w./-]+')
     ->withoutMiddleware(\App\Http\Middleware\RecordSiteVisit::class);
 Route::get('/storage/{missing}', [PrivateMediaController::class, 'missing'])

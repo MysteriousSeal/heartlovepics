@@ -93,6 +93,8 @@ class VideoUploadTest extends TestCase
         $this->upload(['is_private' => 1])->assertOk();
         $image = Image::firstOrFail();
         $this->assertSame([], Storage::disk('public')->allFiles());
+        $this->assertStringEndsWith('/view', $image->video_url);
+        $this->assertStringEndsWith('/view', $image->video_preview_url);
         $this->get($image->video_url, ['Range' => 'bytes=0-9'])->assertStatus(206);
         $this->get($image->video_preview_url)->assertOk();
         $image->update(['is_private' => false]);
