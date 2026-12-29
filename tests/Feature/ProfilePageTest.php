@@ -58,6 +58,57 @@ class ProfilePageTest extends TestCase
             ->assertJson(['offset' => 20, 'has_more' => false]);
     }
 
+    public function test_owner_can_switch_between_public_and_private_posts_without_drafts(): void
+    {
+        $this->makeImage('Open work');
+        $this->makeImage('Hidden work', ['is_private' => true]);
+        $this->makeImage('Private draft', ['is_private' => true, 'is_published' => false]);
+
+        $this->actingAs($this->member)->get('/users/maker?sort=likes')
+            ->assertOk()->assertViewHas('uploadCount', 2)
+            ->assertSee('Public <span>1</span>', false)->assertSee('Private <span>1</span>', false)
+            ->assertSee('visibility=private&amp;sort=likes#your-posts', false)
+            ->assertSee('Open work')->assertDontSee('Hidden work')->assertDontSee('Private draft');
+
+        $this->get('/users/maker?visibility=private')
+            ->assertOk()->assertSee('Hidden work')->assertDontSee('Open work')
+            ->assertDontSee('Private draft')->assertSee('noindex, nofollow');
+    }
+
+    public function test_visibility_query_never_exposes_private_posts_to_visitors(): void
+    {
+        $this->makeImage('Open work');
+        $this->makeImage('Hidden work', ['is_private' => true]);
+        $url = '/users/maker?visibility=private';
+        $this->get($url)->assertOk()->assertViewHas('uploadCount', 1)
+            ->assertDontSee('Post visibility')->assertSee('Open work')->assertDontSee('Hidden work');
+        $this->actingAs(User::factory()->create(['username' => 'visitor']))
+            ->getJson($url)->assertOk()->assertSee('Open work')->assertDontSee('Hidden work');
+    }
+
+    public function test_private_sort_and_infinite_scroll_stay_in_the_private_gallery(): void
+    {
+        $this->makeImage('Open work', ['views' => 999]);
+        foreach (range(1, 21) as $i) {
+            $this->makeImage("Hidden work {$i}", ['views' => $i, 'is_private' => true]);
+        }
+
+        $url = '/users/maker?visibility=private&sort=views';
+        $this->actingAs($this->member)->get($url)->assertOk()
+            ->assertSee('visibility=private&amp;sort=likes#your-posts', false)
+            ->assertSee('visibility=private&amp;sort=views&amp;page=2', false)
+            ->assertSeeInOrder(['Hidden work 21', 'Hidden work 20'])->assertDontSee('Open work');
+        $this->getJson($url.'&page=2')->assertOk()->assertJson(['offset' => 20, 'has_more' => false])
+            ->assertSee('Hidden work 1')->assertDontSee('Open work');
+    }
+
+    public function test_empty_public_gallery_links_to_the_owners_private_posts(): void
+    {
+        $this->makeImage('Hidden work', ['is_private' => true]);
+        $this->actingAs($this->member)->get('/users/maker')->assertOk()
+            ->assertSee('You have no public posts.')->assertSee('View private posts')->assertDontSee('Hidden work');
+    }
+
     public function test_profile_can_sort_by_views(): void
     {
         $this->makeImage('Quiet Post', ['views' => 3]);

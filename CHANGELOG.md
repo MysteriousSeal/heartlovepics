@@ -7,6 +7,13 @@ end-user-facing rewrite of the same releases). This file instead follows the com
 history directly, so entries are more technical. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are UTC commit dates.
 
+## [1.1.38] - 2026-12-29
+
+### Profiles
+- Split the owner's published posts into Public and Private tabs with separate counts.
+  The gallery defaults to Public and keeps the selected visibility when sorting or
+  loading more posts. Visitors see only public posts. Drafts remain separate.
+
 ## [1.1.37] - 2026-12-29
 
 ### Admin API

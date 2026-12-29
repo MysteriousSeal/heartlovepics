@@ -37,11 +37,13 @@ class ProfileController extends Controller
         $isOwner = $request->user()?->is($user) ?? false;
         $sort = in_array($request->query('sort'), ['views', 'likes'], true) ? $request->query('sort') : 'latest';
 
+        $showPrivate = $isOwner && $request->query('visibility') === 'private';
+
         // 20 per page with infinite scroll, like the homepage.
         $images = Image::query()
             ->where('user_id', $user->id)
             ->where('is_published', true)
-            ->when(! $isOwner, fn ($query) => $query->where('is_private', false))
+            ->where('is_private', $showPrivate)
             ->with(['user', 'artist'])
             ->withCount(['likes', 'comments', 'bookmarks', 'additionalImages'])
             ->when($sort === 'views', fn ($query) => $query->orderByDesc('views'))
@@ -77,7 +79,8 @@ class ProfileController extends Controller
         }
 
         $ogImage = $user->og_image_url ?? $activity->defaultOgImageUrl();
-        $uploadCount = $images->total();
+        $uploadCount = $isOwner ? $this->uploadedImagesCount($user, $user) : $images->total();
+        $privateCount = $showPrivate ? $images->total() : $uploadCount - $images->total();
         $likedCount = $this->likedImagesCount($user);
         $bookmarkCount = $isOwner ? $this->bookmarkedImagesCount($user) : 0;
         $draftCount = $isOwner ? $this->draftImagesCount($user) : 0;
@@ -91,6 +94,8 @@ class ProfileController extends Controller
             'user',
             'images',
             'sort',
+            'showPrivate',
+            'privateCount',
             'ageConfirmed',
             'showGalleryAuthors',
             'showGalleryArtists',
