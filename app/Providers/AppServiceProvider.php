@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Tag;
 use App\Services\CronLogService;
 use App\Services\NotificationService;
+use App\Support\PublicStorageLink;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -29,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Singleton so scheduled-task listeners and commands share open-run state.
         $this->app->singleton(CronLogService::class);
+        $this->app->bind(PublicStorageLink::class, fn () => PublicStorageLink::default());
     }
 
     /**
